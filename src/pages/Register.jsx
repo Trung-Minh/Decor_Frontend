@@ -36,9 +36,38 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+    if (!emailRegex.test(formData.email)) {
+      return toast.warning("Email không hợp lệ (phải là @gmail.com)!");
+    }
+
+    if (
+      formData.fullname.trim().length < 4 ||
+      formData.fullname.trim().length > 50
+    ) {
+      return toast.warning("Họ tên phải từ 4 đến 50 ký tự!");
+    }
+
+    if (formData.phone) {
+      const phoneRegex = /^(0[3|5|7|8|9])[0-9]{8}$/;
+      if (!phoneRegex.test(formData.phone)) {
+        return toast.warning(
+          "Số điện thoại không đúng định dạng 10 số tại Việt Nam!",
+        );
+      }
+    }
+
+    if (!passwordRegex.test(formData.password)) {
+      return toast.warning(
+        "Mật khẩu phải chứa ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường và số!",
+      );
+    }
+
     if (formData.password !== formData.confirmPassword) {
-      toast.error("Mật khẩu xác nhận không khớp!");
-      return;
+      return toast.error("Mật khẩu xác nhận không khớp!");
     }
 
     try {

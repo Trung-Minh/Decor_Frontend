@@ -37,6 +37,7 @@ export default function Login() {
         const userData = JSON.parse(decodeURIComponent(userParam));
         loginStore(userData, accessToken, refreshToken); // Lưu cả 2
         toast.success("Đăng nhập bằng Google thành công!");
+
         navigate("/");
       } catch (error) {
         toast.error("Đăng nhập bằng Google thất bại: " + error.message);

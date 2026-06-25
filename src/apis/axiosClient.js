@@ -10,8 +10,29 @@ const axiosClient = axios.create({
 // Trước khi gửi Request: Tự động đính kèm Access Token
 axiosClient.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken;
-  if (token) {
+  const hasStorage = localStorage.getItem("decor-auth-storage");
+
+  if (!hasStorage && useAuthStore.getState().isAuthenticated) {
+    useAuthStore.getState().logout();
+    delete config.headers.Authorization;
+
+    sessionStorage.setItem(
+      "logout_reason",
+      "Phiên đăng nhập đã bị thay đổi hoặc xóa bỏ!",
+    );
+    window.location.href = "/";
+    return config;
+  }
+
+  if (
+    token &&
+    token !== "undefined" &&
+    token !== "null" &&
+    token.startsWith("ey")
+  ) {
     config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    delete config.headers.Authorization;
   }
   return config;
 });
@@ -22,30 +43,33 @@ axiosClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Nếu lỗi 401 (Hết hạn Access Token) và chưa từng retry
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
+
       try {
         const refreshToken = useAuthStore.getState().refreshToken;
 
-        // Gọi API cấp lại Token mới
         const res = await axios.post(
           "http://localhost:5000/api/v1/auth/refresh-token",
           { refreshToken },
         );
 
-        // Cập nhật Token mới vào Zustand Store
-        useAuthStore
-          .getState()
-          .setTokens(res.data.accessToken, res.data.refreshToken);
+        const newAccessToken = res.data?.accessToken;
+        const newRefreshToken = res.data?.refreshToken;
 
-        // Gắn Token mới vào Request cũ và gọi lại
-        originalRequest.headers.Authorization = `Bearer ${res.data.accessToken}`;
-        return axios(originalRequest);
+        // Cập nhật Token mới vào Zustand Store
+        useAuthStore.getState().setTokens(newAccessToken, newRefreshToken);
+
+        return axiosClient(originalRequest);
       } catch (refreshError) {
-        // Nếu Refresh Token cũng hết hạn (sau 3 ngày) -> Đăng xuất cưỡng chế
+        // Nếu Refresh Token cũng hết hạn -> Đăng xuất cưỡng chế
         useAuthStore.getState().logout();
-        window.location.href = "/login";
+
+        sessionStorage.setItem(
+          "logout_reason",
+          "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!",
+        );
+        window.location.href = "/";
         return Promise.reject(refreshError);
       }
     }
