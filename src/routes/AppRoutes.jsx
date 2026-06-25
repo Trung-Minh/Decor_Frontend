@@ -1,4 +1,7 @@
+import { useEffect } from "react";
+import { toast } from "react-toastify";
 import { Routes, Route } from "react-router-dom";
+
 import MainLayout from "../layouts/MainLayout";
 
 // Import các trang của bạn
@@ -9,9 +12,19 @@ import Cart from "../pages/Cart";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Profile from "../pages/Profile";
+
 // import AdminLayout from '../layouts/AdminLayout';
 
 export default function AppRoutes() {
+  useEffect(() => {
+    const logoutReason = sessionStorage.getItem("logout_reason");
+
+    if (logoutReason) {
+      toast.warning(logoutReason);
+      sessionStorage.removeItem("logout_reason");
+    }
+  }, []);
+
   return (
     <Routes>
       {/* KHU VỰC KHÁCH HÀNG (Dùng MainLayout) */}

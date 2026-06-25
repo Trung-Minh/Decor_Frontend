@@ -1,38 +1,37 @@
-import axios from "axios";
-import { useAuthStore } from "../store/useAuthStore";
-
-const API_URL = import.meta.env.VITE_API_URL + "/users";
-
-// Tự động đính kèm Token vào Header
-const getAuthHeader = () => {
-  const token = useAuthStore.getState().user?.token;
-  return { headers: { Authorization: `Bearer ${token}` } };
-};
+// client/src/apis/user.api.js
+import axiosClient from "./axiosClient";
 
 export const getProfileApi = async () => {
-  const res = await axios.get(`${API_URL}/profile`, getAuthHeader());
-  return res.data;
+  const res = await axiosClient.get("/users/profile");
+  return res;
 };
 
-export const updateProfileApi = async (data) => {
-  const res = await axios.put(`${API_URL}/profile`, data, getAuthHeader());
-  return res.data;
+export const updateProfileApi = async (payload) => {
+  const res = await axiosClient.put("/users/profile", payload);
+  return res;
 };
 
-export const addAddressApi = async (data) => {
-  const res = await axios.post(
-    `${API_URL}/profile/addresses`,
-    data,
-    getAuthHeader(),
+export const addAddressApi = async (payload) => {
+  const res = await axiosClient.post("/users/profile/addresses", payload);
+  return res;
+};
+
+export const updateAddressApi = async (addressId, payload) => {
+  const res = await axiosClient.put(
+    `/users/profile/addresses/${addressId}`,
+    payload,
   );
-  return res.data;
+  return res;
+};
+
+export const deleteAddressApi = async (addressId) => {
+  const res = await axiosClient.delete(`/users/profile/addresses/${addressId}`);
+  return res;
 };
 
 export const setDefaultAddressApi = async (addressId) => {
-  const res = await axios.put(
-    `${API_URL}/profile/addresses/${addressId}/default`,
-    {},
-    getAuthHeader(),
+  const res = await axiosClient.put(
+    `/users/profile/addresses/${addressId}/default`,
   );
-  return res.data;
+  return res;
 };
