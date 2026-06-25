@@ -1,0 +1,220 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Box,
+  Container,
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  InputAdornment,
+  IconButton,
+  Checkbox,
+  FormControlLabel,
+} from "@mui/material";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
+import { toast } from "react-toastify";
+
+import { registerApi } from "../apis/auth.api";
+
+export default function Register() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
+    fullname: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    if (formData.password !== formData.confirmPassword) {
+      toast.error("Mật khẩu xác nhận không khớp!");
+      return;
+    }
+
+    try {
+      // Gọi API thật
+      await registerApi({
+        fullname: formData.fullname,
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password,
+      });
+
+      toast.success("Tạo tài khoản thành công! Vui lòng đăng nhập.");
+      navigate("/login");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Lỗi đăng ký!");
+    }
+  };
+
+  return (
+    <Box
+      display="flex"
+      bgcolor="background.default"
+      py={6}
+      sx={{
+        minHeight: "100vh",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <Container maxWidth="sm">
+        <Paper elevation={3} sx={{ borderRadius: 3, p: { xs: 3, sm: 5 } }}>
+          <Box mb={4}>
+            <Typography
+              variant="h4"
+              fontWeight="bold"
+              color="text.primary"
+              gutterBottom
+              sx={{ textAlign: "center" }}
+            >
+              Create an Account
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Join us to manage your wishlist and track orders
+            </Typography>
+          </Box>
+
+          <form onSubmit={handleRegister}>
+            <TextField
+              fullWidth
+              label="Full Name"
+              name="fullname"
+              value={formData.fullname}
+              onChange={handleChange}
+              margin="normal"
+              required
+            />
+
+            <TextField
+              fullWidth
+              label="Email Address"
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={handleChange}
+              margin="normal"
+              required
+            />
+
+            <TextField
+              fullWidth
+              label="Phone Number"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              margin="normal"
+            />
+
+            <TextField
+              fullWidth
+              label="Password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              value={formData.password}
+              onChange={handleChange}
+              margin="normal"
+              required
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        edge="end"
+                      >
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+
+            <TextField
+              fullWidth
+              label="Confirm Password"
+              name="confirmPassword"
+              type={showPassword ? "text" : "password"}
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              margin="normal"
+              required
+            />
+
+            <Box mt={2} mb={3}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    color="primary"
+                    checked={agreeTerms}
+                    onChange={(e) => setAgreeTerms(e.target.checked)}
+                  />
+                }
+                label={
+                  <Typography variant="body2" color="text.secondary">
+                    I agree to the{" "}
+                    <Typography
+                      component="span"
+                      color="primary.main"
+                      sx={{
+                        cursor: "pointer",
+                        "&:hover": { textDecoration: "underline" },
+                      }}
+                    >
+                      Terms & Conditions
+                    </Typography>
+                  </Typography>
+                }
+              />
+            </Box>
+
+            <Button
+              type="submit"
+              variant="contained"
+              fullWidth
+              size="large"
+              disabled={!agreeTerms}
+              sx={{
+                borderRadius: 2,
+                bgcolor: "primary.main",
+                fontWeight: "bold",
+                py: 1.5,
+              }}
+              disableElevation
+            >
+              Create Account
+            </Button>
+          </form>
+
+          <Typography
+            variant="body2"
+            align="center"
+            color="text.secondary"
+            sx={{ mt: 4 }}
+          >
+            Already have an account?{" "}
+            <Typography
+              component={Link}
+              to="/login"
+              color="primary.main"
+              sx={{ textDecoration: "none", fontWeight: "bold" }}
+            >
+              Sign In
+            </Typography>
+          </Typography>
+        </Paper>
+      </Container>
+    </Box>
+  );
+}
