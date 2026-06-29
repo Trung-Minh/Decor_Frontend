@@ -20,12 +20,8 @@ import { useCartStore } from "../store/useCartStore";
 
 export function ProductInfo({ product }) {
   const [quantity, setQuantity] = useState(1);
-  const [selectedColor, setSelectedColor] = useState(
-    product.colors?.[0]?.name || "Default",
-  );
-  const [selectedSize, setSelectedSize] = useState(
-    product.sizes?.[0] || "Standard",
-  );
+  const [selectedColor, setSelectedColor] = useState(product.colors?.[0]?.name);
+  const [selectedSize, setSelectedSize] = useState(product.sizes?.[0]);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
   // Trạng thái hiệu ứng nút
@@ -43,8 +39,6 @@ export function ProductInfo({ product }) {
 
   const handleAddToCart = () => {
     setIsAddingToCart(true); // Bật trạng thái loading
-
-    // 🛠️ SỬA TẠI ĐÂY: Trích xuất URL ảnh đại diện từ mảng chuỗi đã được map ở trang chi tiết
     const cartImageUrl = product.images?.[0] || "/images/placeholder.avif";
 
     // Đóng gói dữ liệu sản phẩm phẳng đúng chuẩn hệ thống

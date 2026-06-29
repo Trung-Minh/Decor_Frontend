@@ -17,7 +17,9 @@ import { Visibility, VisibilityOff, Google } from "@mui/icons-material";
 import { toast } from "react-toastify";
 
 import { loginApi } from "../apis/auth.api";
+import { getProfileApi } from "../apis/user.api";
 import { useAuthStore } from "../store/useAuthStore";
+import { useCartStore } from "../store/useCartStore";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -33,15 +35,27 @@ export default function Login() {
     const userParam = searchParams.get("user");
 
     if (accessToken && refreshToken && userParam) {
-      try {
-        const userData = JSON.parse(decodeURIComponent(userParam));
-        loginStore(userData, accessToken, refreshToken); // Lưu cả 2
-        toast.success("Đăng nhập bằng Google thành công!");
+      // Đưa vào 1 hàm async nhỏ để xử lý gọi API Profile
+      const processGoogleLogin = async () => {
+        try {
+          const userData = JSON.parse(decodeURIComponent(userParam));
 
-        navigate("/");
-      } catch (error) {
-        toast.error("Đăng nhập bằng Google thất bại: " + error.message);
-      }
+          // Cập nhật AuthStore
+          loginStore(userData, accessToken, refreshToken);
+
+          const profileData = await getProfileApi();
+          useCartStore
+            .getState()
+            .mergeCartOnLogin(profileData.cart_items || []);
+
+          toast.success("Đăng nhập bằng Google thành công!");
+          navigate("/");
+        } catch (error) {
+          toast.error("Lỗi xác thực dữ liệu từ Google: " + error.message);
+        }
+      };
+
+      processGoogleLogin();
     }
   }, [searchParams, navigate, loginStore]);
 
@@ -54,6 +68,8 @@ export default function Login() {
     try {
       const res = await loginApi(formData);
       loginStore(res.user, res.accessToken, res.refreshToken);
+
+      useCartStore.getState().mergeCartOnLogin(res.user.cart_items || []);
 
       toast.success(`Welcome back, ${res.user.fullname}!`);
       navigate("/");

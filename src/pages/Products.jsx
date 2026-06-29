@@ -91,16 +91,18 @@ export default function Products() {
             : "/images/placeholder.jpg";
 
           return {
-            id: item._id, // MongoDB ObjectId
+            id: item._id,
             name: item.name,
             price: item.price,
-            originalPrice: item.price * 1.2, // Tạm thời giả lập giá gốc (discount 20%)
-            rating: 5, // Tạm thời giả lập vì chưa có module reviews
+            originalPrice: item.price * 1.2,
+            rating: 5,
             reviewCount: 0,
             image: imageUrl,
-            isNew: true, // Tạm thời set true (có thể tính toán dựa vào created_at)
+            isNew: true,
             category_id: item.category?._id,
-            category_name: item.category?.name, // Dùng tên để filter tạm với sidebar mock data
+            category_name: item.category?.name,
+            colors: item.colors || [],
+            sizes: item.sizes?.map((size) => size.name) || [],
           };
         });
 
@@ -374,7 +376,12 @@ export default function Products() {
                 }}
               >
                 {sortedProducts.map((product) => (
-                  <ProductCard key={product.id} {...product} />
+                  <ProductCard
+                    key={product.id}
+                    {...product}
+                    colors={product.colors}
+                    sizes={product.sizes}
+                  />
                 ))}
               </Box>
             ) : (
@@ -392,7 +399,13 @@ export default function Products() {
             {/* Nút Tải thêm */}
             {!isLoading && sortedProducts.length > 0 && (
               <Box sx={{ display: "flex", justifyContent: "center", mt: 6 }}>
-                <Button variant="outlined" size="large" sx={{ px: 4 }}>
+                <Button
+                  component={Link}
+                  to="/products?category=all"
+                  variant="outlined"
+                  size="large"
+                  sx={{ px: 4 }}
+                >
                   Load More Products
                 </Button>
               </Box>

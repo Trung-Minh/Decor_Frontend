@@ -24,6 +24,8 @@ export function ProductCard({
   image,
   isNew,
   className,
+  colors,
+  sizes,
 }) {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -52,7 +54,10 @@ export function ProductCard({
       image: displayImageUrl,
     };
 
-    addToCart(productData, 1, "Default");
+    const defaultColor = colors?.[0]?.name;
+    const defaultSize = sizes?.[0];
+
+    addToCart(productData, 1, defaultColor, defaultSize);
 
     // Hiệu ứng delay nút
     setTimeout(() => setIsAdding(false), 1000);

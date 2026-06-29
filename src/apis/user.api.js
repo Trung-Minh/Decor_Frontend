@@ -35,3 +35,8 @@ export const setDefaultAddressApi = async (addressId) => {
   );
   return res;
 };
+
+export const syncCartApi = async (payload) => {
+  const res = await axiosClient.put("/users/cart", payload);
+  return res;
+};

@@ -92,7 +92,7 @@ export default function Cart() {
               <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
                 {cartItems.map((item) => (
                   <Card
-                    key={`${item.id}-${item.color}`}
+                    key={`${item.id}-${item.color}-${item.size}`}
                     variant="outlined"
                     sx={{ borderRadius: 2 }}
                   >
@@ -143,6 +143,9 @@ export default function Cart() {
                         <Typography variant="body2" color="text.secondary">
                           Color: {item.color}
                         </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          Size: {item.size}
+                        </Typography>
                         <Typography
                           variant="subtitle1"
                           fontWeight="bold"
@@ -176,7 +179,7 @@ export default function Cart() {
                           <IconButton
                             size="small"
                             onClick={() =>
-                              updateQuantity(item.id, item.color, -1)
+                              updateQuantity(item.id, item.color, item.size, -1)
                             }
                             disabled={item.quantity <= 1}
                           >
@@ -188,7 +191,7 @@ export default function Cart() {
                           <IconButton
                             size="small"
                             onClick={() =>
-                              updateQuantity(item.id, item.color, 1)
+                              updateQuantity(item.id, item.color, item.size, 1)
                             }
                           >
                             <AddIcon fontSize="small" />
@@ -197,7 +200,9 @@ export default function Cart() {
 
                         <IconButton
                           color="error"
-                          onClick={() => removeFromCart(item.id, item.color)}
+                          onClick={() =>
+                            removeFromCart(item.id, item.color, item.size)
+                          }
                           sx={{ ml: { sm: "auto" } }}
                         >
                           <DeleteIcon />
