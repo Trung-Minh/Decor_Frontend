@@ -2,6 +2,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { useCartStore } from "./useCartStore";
+
 export const useAuthStore = create(
   persist(
     (set) => ({
@@ -21,13 +23,15 @@ export const useAuthStore = create(
       setTokens: (accessToken, refreshToken) =>
         set({ accessToken, refreshToken }),
 
-      logout: () =>
+      logout: () => {
         set({
           user: null,
           accessToken: null,
           refreshToken: null,
           isAuthenticated: false,
-        }),
+        });
+        useCartStore.getState().clearCart();
+      },
 
       updateUser: (updatedData) =>
         set((state) => ({

@@ -1,3 +1,5 @@
+// client/src/components/Footer.jsx
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Box,
@@ -9,14 +11,40 @@ import {
   InputAdornment,
   Stack,
   Divider,
+  Fab,
+  Zoom,
 } from "@mui/material";
 
+import MailIcon from "@mui/icons-material/Mail";
+import TwitterIcon from "@mui/icons-material/Twitter";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
-import TwitterIcon from "@mui/icons-material/Twitter";
-import MailIcon from "@mui/icons-material/Mail";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 
 export function Footer() {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const toggleVisibility = () => {
+      if (window.scrollY > 300) {
+        setIsVisible(true);
+      } else {
+        setIsVisible(false);
+      }
+    };
+
+    window.addEventListener("scroll", toggleVisibility);
+    return () => window.removeEventListener("scroll", toggleVisibility);
+  }, []);
+
+  // Hàm xử lý cuộn mượt mà lên đầu trang
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
   // Style chung cho các đường link trong Footer
   const linkStyle = {
     textDecoration: "none",
@@ -250,6 +278,30 @@ export function Footer() {
             )}
           </Stack>
         </Box>
+
+        {/* 🛠️ NÚT SCROLL TO TOP LƠ LỬNG */}
+        <Zoom in={isVisible}>
+          <Fab
+            color="primary"
+            size="medium"
+            onClick={scrollToTop}
+            aria-label="scroll back to top"
+            sx={{
+              position: "fixed",
+              bottom: { xs: 20, md: 40 }, // Cách đáy màn hình
+              right: { xs: 20, md: 40 }, // Cách mép phải màn hình
+              zIndex: 9999,
+              boxShadow: 3,
+              "&:hover": {
+                bgcolor: "primary.dark",
+                transform: "scale(1.1)", // Hiệu ứng phóng to nhẹ khi di chuột
+                transition: "all 0.2s ease-in-out",
+              },
+            }}
+          >
+            <KeyboardArrowUpIcon />
+          </Fab>
+        </Zoom>
       </Container>
     </Box>
   );

@@ -3,19 +3,25 @@ import { toast } from "react-toastify";
 import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
+import { getProfileApi } from "../apis/user.api";
+import { useAuthStore } from "../store/useAuthStore";
+import { useCartStore } from "../store/useCartStore";
 
 // Import các trang của bạn
 import Home from "../pages/Home";
-import Products from "../pages/Products";
-import ProductDetail from "../pages/ProductDetail";
 import Cart from "../pages/Cart";
 import Login from "../pages/Login";
-import Register from "../pages/Register";
 import Profile from "../pages/Profile";
+import Products from "../pages/Products";
+import Register from "../pages/Register";
+import ProductDetail from "../pages/ProductDetail";
 
 // import AdminLayout from '../layouts/AdminLayout';
 
 export default function AppRoutes() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const setCartFromServer = useCartStore((state) => state.setCartFromServer);
+
   useEffect(() => {
     const logoutReason = sessionStorage.getItem("logout_reason");
 
@@ -24,6 +30,27 @@ export default function AppRoutes() {
       sessionStorage.removeItem("logout_reason");
     }
   }, []);
+
+  useEffect(() => {
+    const fetchLatestCart = async () => {
+      // Chỉ chạy khi user đã đăng nhập
+      if (isAuthenticated) {
+        try {
+          const profileData = await getProfileApi();
+          setCartFromServer(profileData.cart_items || []);
+        } catch (error) {
+          console.error("Lỗi đồng bộ giỏ hàng từ Server:", error);
+        }
+      }
+    };
+
+    fetchLatestCart();
+
+    window.addEventListener("focus", fetchLatestCart);
+
+    // Dọn dẹp bộ nhớ
+    return () => window.removeEventListener("focus", fetchLatestCart);
+  }, [isAuthenticated, setCartFromServer]);
 
   return (
     <Routes>
