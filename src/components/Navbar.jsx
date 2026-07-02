@@ -1,12 +1,12 @@
+// client/src/components/Navbar.jsx
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   Camera,
   ShoppingCart,
   User,
   Menu as MenuIcon,
-  X,
 } from "lucide-react";
 import {
   AppBar,
@@ -17,28 +17,22 @@ import {
   IconButton,
   Badge,
   Button,
-  Drawer,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Divider,
   alpha,
   Avatar,
 } from "@mui/material";
+import { toast } from "react-toastify";
+
+import { MobileDrawer } from "./MobileDrawer";
 
 import { useAuthStore } from "../store/useAuthStore";
 import { useCartStore } from "../store/useCartStore";
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
 
 export function Navbar() {
   const cartItems = useCartStore((state) => state.cartItems);
-  const cartItemCount = cartItems.length; // Số lượng loại SP
+  const cartItemCount = cartItems.length;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
 
-  // 2. Lấy dữ liệu user từ Auth Store
   const { user, isAuthenticated, logout } = useAuthStore();
 
   const handleLogout = () => {
@@ -142,21 +136,17 @@ export function Navbar() {
 
         {/* Right Actions */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          {/* Mobile Search Toggle */}
           <IconButton sx={{ display: { xs: "flex", md: "none" } }}>
             <Search size={20} />
           </IconButton>
 
-          {/* Cart Icon */}
           <IconButton component={Link} to="/carts" color="inherit">
             <Badge badgeContent={cartItemCount} color="error">
               <ShoppingCart fontSize="small" />
             </Badge>
           </IconButton>
 
-          {/* Hiển thị User/Đăng nhập */}
           {isAuthenticated ? (
-            // ĐÃ ĐĂNG NHẬP: Hiện Tên và Icon
             <Box
               sx={{ display: "flex", alignItems: "center", gap: 1.5, ml: 1 }}
             >
@@ -170,7 +160,6 @@ export function Navbar() {
                 <Typography variant="body2" fontWeight="bold">
                   Hi, {user.fullname}
                 </Typography>
-
                 <Avatar
                   component={Link}
                   to="/profile"
@@ -184,8 +173,6 @@ export function Navbar() {
                   }}
                 />
               </Box>
-
-              {/* Nút Đăng xuất */}
               <Button
                 onClick={handleLogout}
                 variant="outlined"
@@ -201,7 +188,6 @@ export function Navbar() {
               </Button>
             </Box>
           ) : (
-            // CHƯA ĐĂNG NHẬP: Hiện nút Đăng ký / Đăng nhập
             <>
               <IconButton
                 component={Link}
@@ -235,111 +221,14 @@ export function Navbar() {
         </Box>
       </Toolbar>
 
-      {/* Mobile Drawer */}
-      <Drawer
-        anchor="right"
-        open={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
-        disableAutoFocus={true}
-      >
-        <Box sx={{ width: 250, p: 2 }}>
-          <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
-            <IconButton onClick={() => setIsMenuOpen(false)}>
-              <X size={20} />
-            </IconButton>
-          </Box>
-
-          {isAuthenticated && (
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                mb: 3,
-              }}
-            >
-              <Avatar
-                component={Link}
-                to="/profile"
-                src={user?.avatar_url}
-                alt={user?.fullname}
-                sx={{
-                  width: 70,
-                  height: 70,
-                  mb: 1.5,
-                  bgcolor: "primary.main",
-                  fontSize: "2rem",
-                }}
-              />
-              <Typography variant="subtitle1" fontWeight="bold">
-                {user?.fullname}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {user?.email}
-              </Typography>
-            </Box>
-          )}
-          <Divider sx={{ mb: 2 }} />
-
-          <List>
-            {[
-              { label: "Decor", value: "all" },
-              { label: "Living Room", value: "Living Room" },
-              { label: "Lighting", value: "Lighting" },
-              { label: "Wall Art", value: "Wall Art" },
-            ].map((item) => (
-              <ListItem key={item.label} disablePadding>
-                <ListItemButton
-                  component={Link}
-                  to={`/products?category=${item.value}`}
-                  onClick={() => setIsMenuOpen(false)}
-                  sx={{
-                    borderRadius: 1,
-                    "&:hover": { bgcolor: "rgba(166, 95, 70, 0.08)" },
-                  }}
-                >
-                  <ListItemText primary={item.label} />
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </List>
-          <Divider sx={{ my: 2 }} />
-          {isAuthenticated ? (
-            <Box sx={{ px: 1 }}>
-              <Typography
-                variant="body2"
-                fontWeight="bold"
-                sx={{ mb: 2, textAlign: "center" }}
-              >
-                Hi, {user?.fullname || "User"}
-              </Typography>
-              <Button
-                onClick={() => {
-                  handleLogout();
-                  setIsMenuOpen(false);
-                }}
-                variant="contained"
-                color="error"
-                fullWidth
-                sx={{ textTransform: "none" }}
-              >
-                Logout
-              </Button>
-            </Box>
-          ) : (
-            <Button
-              component={Link}
-              to="/login"
-              onClick={() => setIsMenuOpen(false)}
-              variant="contained"
-              fullWidth
-              sx={{ textTransform: "none" }}
-            >
-              Sign In
-            </Button>
-          )}
-        </Box>
-      </Drawer>
+      {/* GỌI COMPONENT NGĂN KÉO VÀ TRUYỀN PROPS */}
+      <MobileDrawer
+        isMenuOpen={isMenuOpen}
+        setIsMenuOpen={setIsMenuOpen}
+        user={user}
+        isAuthenticated={isAuthenticated}
+        handleLogout={handleLogout}
+      />
     </AppBar>
   );
 }

@@ -146,7 +146,46 @@ export const useCartStore = create(
         if (isAuthenticated)
           syncCartApi({ action: "REMOVE", item: itemToRemove });
 
-        toast.error("Đã xóa sản phẩm khỏi giỏ hàng!");
+        const toastId = "undo-toast-" + id + color + size;
+
+        toast.error(
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <span>Đã xóa sản phẩm!</span>
+            <button
+              onClick={() => {
+                get().restoreItem(itemToRemove, indexToRemove);
+
+                toast.dismiss(toastId);
+              }}
+              style={{
+                backgroundColor: "white",
+                color: "#d32f2f",
+                border: "none",
+                borderRadius: "4px",
+                padding: "6px 12px",
+                fontWeight: "bold",
+                cursor: "pointer",
+                marginLeft: "15px",
+                transition: "opacity 0.2s",
+              }}
+              onMouseOver={(e) => (e.target.style.opacity = 0.8)}
+              onMouseOut={(e) => (e.target.style.opacity = 1)}
+            >
+              Hoàn tác
+            </button>
+          </div>,
+          {
+            toastId: toastId,
+            closeOnClick: false,
+            autoClose: 5000,
+          },
+        );
       },
 
       restoreItem: async (item, originalIndex) => {
