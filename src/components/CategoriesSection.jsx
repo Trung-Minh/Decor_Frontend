@@ -1,4 +1,5 @@
-import { useRef } from "react";
+// client/src/components/CategoriesSection.jsx
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Sofa,
@@ -9,206 +10,207 @@ import {
   Armchair,
   ChevronLeft,
   ChevronRight,
+  Grid as GridIcon,
 } from "lucide-react";
-import { Box, Container, Typography, IconButton, Paper } from "@mui/material";
+import {
+  Box,
+  Container,
+  Typography,
+  IconButton,
+  Paper,
+  CircularProgress,
+} from "@mui/material";
+import { getCategoriesApi } from "../apis/category.api";
 
-const categories = [
-  {
-    id: 1,
-    name: "Living Room",
+const categoryUIMap = {
+  "Living Room": {
     icon: Sofa,
-    itemCount: 248,
     bgColor: "rgba(166, 95, 70, 0.1)",
     iconColor: "#a65f46",
   },
-  {
-    id: 2,
-    name: "Lighting",
+  Lighting: {
     icon: Lamp,
-    itemCount: 156,
     bgColor: "rgba(74, 107, 93, 0.15)",
     iconColor: "#4a6b5d",
   },
-  {
-    id: 3,
-    name: "Vases & Planters",
+  "Vases & Planters": {
     icon: Flower2,
-    itemCount: 89,
     bgColor: "rgba(62, 54, 54, 0.08)",
     iconColor: "#3e3636",
   },
-  {
-    id: 4,
-    name: "Wall Art",
+  "Wall Art": {
     icon: Frame,
-    itemCount: 312,
-    bgColor: "rgba(141, 128, 120, 0.12)",
-    iconColor: "#8d8078",
+    bgColor: "rgba(204, 153, 102, 0.15)",
+    iconColor: "#cc9966",
   },
-  {
-    id: 5,
-    name: "Decorative",
+  Decorative: {
     icon: Sparkles,
-    itemCount: 175,
-    bgColor: "rgba(166, 95, 70, 0.1)",
-    iconColor: "#a65f46",
+    bgColor: "rgba(217, 184, 115, 0.2)",
+    iconColor: "#d9b873",
   },
-  {
-    id: 6,
-    name: "Furniture",
+  Furniture: {
     icon: Armchair,
-    itemCount: 423,
-    bgColor: "rgba(74, 107, 93, 0.15)",
-    iconColor: "#4a6b5d",
+    bgColor: "rgba(115, 135, 123, 0.15)",
+    iconColor: "#73877b",
   },
-];
+};
 
 export function CategoriesSection() {
-  const scrollRef = useRef(null);
+  const [categories, setCategories] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const scroll = (direction) => {
-    if (scrollRef.current) {
-      const scrollAmount = 300;
-      scrollRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const data = await getCategoriesApi();
+
+        const formattedData = data.map((cat) => {
+          const ui = categoryUIMap[cat.name] || {
+            icon: GridIcon,
+            bgColor: "rgba(0,0,0,0.05)",
+            iconColor: "#666",
+          };
+          return {
+            id: cat._id,
+            name: cat.name,
+            itemCount: cat.itemCount || 0,
+            icon: ui.icon,
+            bgColor: ui.bgColor,
+            iconColor: ui.iconColor,
+          };
+        });
+        setCategories(formattedData);
+      } catch (error) {
+        console.error("Lỗi tải danh mục:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   return (
     <Box
       component="section"
-      sx={{ py: { xs: 6, md: 8 }, bgcolor: "background.default" }}
+      sx={{ py: { xs: 6, md: 10 }, bgcolor: "background.default" }}
     >
       <Container maxWidth="lg">
-        {/* Header Phần danh mục */}
+        {/* Header Section */}
         <Box
           sx={{
             display: "flex",
-            alignItems: "center",
-            justifyContent: "between",
-            mb: 4,
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            mb: { xs: 4, md: 6 },
           }}
         >
-          <Box sx={{ flexGrow: 1 }}>
+          <Box>
             <Typography
-              variant="h4"
-              component="h2"
+              variant="h3"
               fontWeight="bold"
-              sx={{ fontSize: { xs: "1.5rem", md: "2rem" } }}
+              color="text.primary"
+              gutterBottom
             >
               Shop by Category
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              Find exactly what you're looking for
+            <Typography
+              variant="body1"
+              color="text.secondary"
+              sx={{ maxWidth: 600 }}
+            >
+              Discover our carefully curated collections designed to bring
+              warmth and character to every corner of your home.
             </Typography>
           </Box>
-
-          {/* Nút điều hướng cuộn trên Desktop */}
           <Box sx={{ display: { xs: "none", md: "flex" }, gap: 1 }}>
-            <IconButton
-              variant="outlined"
-              onClick={() => scroll("left")}
-              sx={{ border: "1px solid", borderColor: "divider" }}
-            >
-              <ChevronLeft size={18} />
+            <IconButton sx={{ border: "1px solid", borderColor: "divider" }}>
+              <ChevronLeft />
             </IconButton>
-            <IconButton
-              variant="outlined"
-              onClick={() => scroll("right")}
-              sx={{ border: "1px solid", borderColor: "divider" }}
-            >
-              <ChevronRight size={18} />
+            <IconButton sx={{ border: "1px solid", borderColor: "divider" }}>
+              <ChevronRight />
             </IconButton>
           </Box>
         </Box>
 
-        {/* Vùng cuộn ngang Danh mục */}
-        <Box
-          ref={scrollRef}
-          sx={{
-            display: "flex",
-            gap: 2,
-            overflowX: "auto",
-            pb: 2,
-            scrollSnapType: "x mandatory",
-            msOverflowStyle: "none" /* Ẩn thanh cuộn IE/Edge */,
-            scrollbarWidth: "none" /* Ẩn thanh cuộn Firefox */,
-            "&::-webkit-scrollbar": {
-              display: "none" /* Ẩn thanh cuộn Chrome/Safari */,
-            },
-          }}
-        >
-          {categories.map((category) => {
-            const Icon = category.icon;
-            return (
-              <Box
-                key={category.id}
-                component={Link}
-                to={`/products?category=${encodeURIComponent(category.name)}`}
-                sx={{
-                  textDecoration: "none",
-                  flexShrink: 0,
-                  scrollSnapAlign: "start",
-                  "&:hover .category-card": {
-                    borderColor: "primary.main",
-                    boxShadow: 3,
-                    transform: "translateY(-4px)",
-                  },
-                  "&:hover .category-icon": {
-                    transform: "scale(1.1)",
-                  },
-                }}
-              >
-                <Paper
-                  className="category-card"
-                  variant="outlined"
-                  sx={{
-                    width: { xs: 160, md: 192 },
-                    p: 3,
-                    borderRadius: 3,
-                    border: "1px solid",
-                    borderColor: "divider",
-                    transition: "all 0.3s ease",
-                  }}
+        {isLoading ? (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
+            <CircularProgress />
+          </Box>
+        ) : (
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "repeat(2, 1fr)",
+                sm: "repeat(3, 1fr)",
+                md: "repeat(6, 1fr)",
+              },
+              gap: { xs: 2, md: 3 },
+            }}
+          >
+            {categories.map((category) => {
+              const Icon = category.icon;
+              return (
+                <Box
+                  component={Link}
+                  to={`/products?category=${category.id}`}
+                  key={category.id}
+                  sx={{ textDecoration: "none" }}
                 >
-                  <Box
-                    className="category-icon"
+                  <Paper
+                    elevation={0}
+                    className="category-card"
                     sx={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 2,
-                      bgcolor: category.bgColor,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      mb: 2,
-                      color: category.iconColor,
-                      transition: "transform 0.3s ease",
+                      p: 3,
+                      borderRadius: 3,
+                      border: "1px solid",
+                      borderColor: "divider",
+                      transition: "all 0.3s ease",
+                      "&:hover": {
+                        borderColor: "primary.main",
+                        transform: "translateY(-4px)",
+                        boxShadow: "0 10px 40px -10px rgba(0,0,0,0.1)",
+                      },
+                      "&:hover .category-icon": { transform: "scale(1.1)" },
                     }}
                   >
-                    <Icon size={24} />
-                  </Box>
-                  <Typography
-                    variant="subtitle1"
-                    fontWeight="bold"
-                    color="text.primary"
-                  >
-                    {category.name}
-                  </Typography>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mt: 0.5 }}
-                  >
-                    {category.itemCount} items
-                  </Typography>
-                </Paper>
-              </Box>
-            );
-          })}
-        </Box>
+                    <Box
+                      className="category-icon"
+                      sx={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: 2,
+                        bgcolor: category.bgColor,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        mb: 2,
+                        color: category.iconColor,
+                        transition: "transform 0.3s ease",
+                      }}
+                    >
+                      <Icon size={24} />
+                    </Box>
+                    <Typography
+                      variant="subtitle1"
+                      fontWeight="bold"
+                      color="text.primary"
+                    >
+                      {category.name}
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ mt: 0.5 }}
+                    >
+                      {category.itemCount} items
+                    </Typography>
+                  </Paper>
+                </Box>
+              );
+            })}
+          </Box>
+        )}
       </Container>
     </Box>
   );
