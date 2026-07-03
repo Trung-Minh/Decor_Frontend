@@ -9,7 +9,6 @@ import { ProductSidebar } from "../components/ProductSidebar";
 import { ProductToolbar } from "../components/ProductToolbar";
 
 export default function Products() {
-  // Gọi "bộ não" ra sử dụng
   const {
     categories,
     selectedCategory,

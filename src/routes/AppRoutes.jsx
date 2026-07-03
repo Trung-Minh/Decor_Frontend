@@ -15,6 +15,7 @@ import Profile from "../pages/Profile";
 import Products from "../pages/Products";
 import Register from "../pages/Register";
 import ProductDetail from "../pages/ProductDetail";
+import Checkout from "../pages/Checkout";
 
 // import AdminLayout from '../layouts/AdminLayout';
 
@@ -63,6 +64,7 @@ export default function AppRoutes() {
         <Route path="register" element={<Register />} />
         <Route path="login" element={<Login />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="checkout" element={<Checkout />} />
       </Route>
 
       {/* KHU VỰC ADMIN (Dùng AdminLayout riêng sau này) */}

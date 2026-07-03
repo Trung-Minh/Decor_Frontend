@@ -292,6 +292,8 @@ export default function Cart() {
                   />
 
                   <Button
+                    component={Link}
+                    to="/checkout"
                     fullWidth
                     variant="contained"
                     size="large"

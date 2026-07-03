@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Box,
   Typography,
@@ -8,13 +9,14 @@ import {
   Divider,
   Rating,
 } from "@mui/material";
+
+import AddIcon from "@mui/icons-material/Add";
 import CheckIcon from "@mui/icons-material/Check";
+import RemoveIcon from "@mui/icons-material/Remove";
+import FlashOnIcon from "@mui/icons-material/FlashOn";
+import FavoriteIcon from "@mui/icons-material/Favorite";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import FlashOnIcon from "@mui/icons-material/FlashOn";
-import AddIcon from "@mui/icons-material/Add";
-import RemoveIcon from "@mui/icons-material/Remove";
 
 import { useCartStore } from "../store/useCartStore";
 
@@ -29,6 +31,7 @@ export function ProductInfo({ product }) {
   const [addedToCart, setAddedToCart] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
 
+  const navigate = useNavigate();
   const addToCart = useCartStore((state) => state.addToCart);
 
   const discount = product.originalPrice
@@ -66,12 +69,19 @@ export function ProductInfo({ product }) {
 
   const handleBuyNow = () => {
     setIsBuyingNow(true);
-    setTimeout(() => {
-      setIsBuyingNow(false);
-      alert(
-        `Proceeding to checkout with ${quantity} x ${product.name} (${selectedColor} / ${selectedSize})`,
-      );
-    }, 800);
+    const buyNowItem = {
+      product_id: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: quantity,
+      color: selectedColor,
+      size: selectedSize,
+      image: product.images?.[0],
+    };
+
+    navigate("/checkout", { state: { buyNowItems: [buyNowItem] } });
+
+    setTimeout(() => setIsBuyingNow(false), 500);
   };
 
   return (
@@ -305,7 +315,6 @@ export function ProductInfo({ product }) {
           variant="contained"
           size="large"
           onClick={handleBuyNow}
-          disabled={!product.inStock || isBuyingNow}
           startIcon={<FlashOnIcon />}
           sx={{
             width: "100%",

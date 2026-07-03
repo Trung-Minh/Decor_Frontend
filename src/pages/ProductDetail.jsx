@@ -12,12 +12,12 @@ import {
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 
-import { useProductDetail } from "../hooks/useProductDetail";
-import { ProductImageGallery } from "../components/ProductImageGallery";
 import { ProductInfo } from "../components/ProductInfo";
 import { ProductCard } from "../components/ProductCard";
-import { ProductCommitments } from "../components/ProductCommitments";
 import { ProductTabs } from "../components/ProductTabs";
+import { useProductDetail } from "../hooks/useProductDetail";
+import { ProductCommitments } from "../components/ProductCommitments";
+import { ProductImageGallery } from "../components/ProductImageGallery";
 
 export default function ProductDetail() {
   const {
