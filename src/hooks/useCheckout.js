@@ -1,11 +1,11 @@
 // client/src/hooks/useCheckout.js
+import { toast } from "react-toastify";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { toast } from "react-toastify";
+
+import { createOrderApi } from "../apis/order.api";
 import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
-import { createOrderApi } from "../apis/order.api";
-// 🛠️ THÊM IMPORT API:
 import { getProfileApi, addAddressApi } from "../apis/user.api";
 
 export function useCheckout() {
@@ -14,12 +14,15 @@ export function useCheckout() {
   const { user } = useAuthStore();
 
   const buyNowItems = location.state?.buyNowItems;
-  const cartItems = useCartStore((state) => state.cartItems);
-  const clearCart = useCartStore((state) => state.clearCart);
+  const selectedCartItems = location.state?.selectedCartItems;
 
-  const checkoutItems = buyNowItems || cartItems;
+  const removePurchasedItems = useCartStore(
+    (state) => state.removePurchasedItems,
+  );
 
-  // 🛠️ 1. GỌI API LẤY DANH SÁCH ĐỊA CHỈ TRỰC TIẾP
+  const checkoutItems = buyNowItems || selectedCartItems || [];
+
+  // GỌI API LẤY DANH SÁCH ĐỊA CHỈ TRỰC TIẾP
   const [addresses, setAddresses] = useState([]);
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -97,7 +100,7 @@ export function useCheckout() {
       // Lấy toàn bộ thông tin địa chỉ từ mảng
       const fullAddress = addresses.find((a) => a._id === selectedAddressId);
 
-      // 🛠️ LỌC LẠI: Chỉ lấy đúng 5 trường mà Backend cần
+      // LỌC LẠI: Chỉ lấy đúng 5 trường mà Backend cần
       const delivery_address = {
         receiver_name: fullAddress.receiver_name,
         receiver_phone: fullAddress.receiver_phone,
@@ -125,7 +128,10 @@ export function useCheckout() {
 
       const res = await createOrderApi(payload);
 
-      if (!buyNowItems) clearCart();
+      if (!buyNowItems && selectedCartItems) {
+        removePurchasedItems(selectedCartItems);
+      }
+
       toast.success("Khởi tạo đơn hàng thành công!");
 
       if (res.payUrl) window.location.href = res.payUrl;
