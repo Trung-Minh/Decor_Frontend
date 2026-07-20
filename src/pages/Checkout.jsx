@@ -248,7 +248,7 @@ export default function Checkout() {
                     </Box>
                     <Box sx={{ textAlign: "right" }}>
                       <Typography fontWeight="bold" color="primary.main">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        {(item.price * item.quantity).toLocaleString("vi-VN")} đ
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
                         x{item.quantity}

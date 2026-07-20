@@ -24,7 +24,7 @@ export function ProductImageGallery({ images, productName }) {
           position: "relative",
           aspectRatio: "1/1",
           bgcolor: "secondary.light",
-          borderRadius: 3,
+          borderRadius: 1.5,
           overflow: "hidden",
           "&:hover .gallery-btn": { opacity: 1 },
         }}
@@ -102,7 +102,7 @@ export function ProductImageGallery({ images, productName }) {
             color: "white",
             px: 2,
             py: 0.5,
-            borderRadius: 10,
+            borderRadius: 5,
             fontSize: "0.875rem",
           }}
         >
@@ -129,7 +129,7 @@ export function ProductImageGallery({ images, productName }) {
               width: 80,
               height: 80,
               flexShrink: 0,
-              borderRadius: 2,
+              borderRadius: 1,
               overflow: "hidden",
               cursor: "pointer",
               border: "2px solid",

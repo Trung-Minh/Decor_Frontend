@@ -21,6 +21,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { useProfileLogic } from "../hooks/useProfileLogic";
 
 // Import components con
+import OrderHistoryTab from "../components/OrderHistoryTab";
 import PersonalInfoTab from "../components/PersonalInfoTab";
 import AddressFormDialog from "../components/AddressFormDialog";
 import DeleteConfirmDialog from "../components/DeleteConfirmDialog";
@@ -65,7 +66,7 @@ export default function Profile() {
         <Typography variant="h4" fontWeight="bold" sx={{ mb: 4 }}>
           Thông tin tài khoản
         </Typography>
-        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
+        <Paper variant="outlined" sx={{ borderRadius: 1, overflow: "hidden" }}>
           <Box
             sx={{
               borderBottom: 1,
@@ -86,10 +87,15 @@ export default function Profile() {
                 label="Địa chỉ giao hàng"
                 sx={{ fontWeight: "bold", textTransform: "none" }}
               />
+              <Tab
+                label="Đơn hàng của tôi"
+                sx={{ fontWeight: "bold", textTransform: "none" }}
+              />
             </Tabs>
           </Box>
 
           <Box sx={{ p: { xs: 3, md: 5 } }}>
+            {/* {{ Thông tin cá nhân }} */}
             {tabValue === 0 && (
               <PersonalInfoTab
                 profileData={profileData}
@@ -98,6 +104,7 @@ export default function Profile() {
               />
             )}
 
+            {/* {{ Địa chỉ giao hàng }} */}
             {tabValue === 1 && (
               <Box>
                 <Box
@@ -115,6 +122,7 @@ export default function Profile() {
                     startIcon={<AddIcon />}
                     variant="outlined"
                     onClick={handleOpenAddDialog}
+                    sx={{ borderRadius: 0.5 }}
                   >
                     Thêm mới
                   </Button>
@@ -137,7 +145,7 @@ export default function Profile() {
                         key={addr._id}
                         variant="outlined"
                         sx={{
-                          borderRadius: 2,
+                          borderRadius: 0.5,
                           borderColor: addr.is_default
                             ? "primary.main"
                             : "divider",
@@ -218,6 +226,9 @@ export default function Profile() {
                 )}
               </Box>
             )}
+
+            {/* {{ Đơn hàng của tôi }} */}
+            {tabValue === 2 && <OrderHistoryTab />}
           </Box>
         </Paper>
       </Container>

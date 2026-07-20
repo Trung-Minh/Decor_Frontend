@@ -149,6 +149,7 @@ export function useCheckout() {
 
       const formattedItems = checkoutItems.map((item) => ({
         product_id: item.product_id || item.id,
+        image: item.image,
         name: item.name,
         price: item.price,
         quantity: item.quantity,
@@ -172,7 +173,7 @@ export function useCheckout() {
       toast.success("Khởi tạo đơn hàng thành công!");
 
       if (res.payUrl) window.location.href = res.payUrl;
-      else navigate("/checkout/success");
+      else navigate("/profile");
     } catch (error) {
       toast.error(error.response?.data?.message || "Lỗi tạo đơn hàng!");
     } finally {

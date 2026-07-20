@@ -62,7 +62,7 @@ export function ProductCard({
       className={className}
       sx={{
         position: "relative",
-        borderRadius: 3,
+        borderRadius: 1,
         transition: "0.3s",
         "&:hover": {
           boxShadow: 6,
@@ -191,7 +191,6 @@ export function ProductCard({
           {name}
         </Typography>
         <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, mt: 1 }}>
-          {/* 🛠️ SỬA FORMAT GIÁ */}
           <Typography variant="h6" fontWeight="bold">
             {price.toLocaleString("vi-VN")} đ
           </Typography>
@@ -211,7 +210,7 @@ export function ProductCard({
           onClick={handleAddToCart}
           disabled={isAdding}
           startIcon={<ShoppingCart size={18} />}
-          sx={{ mt: 2, display: { xs: "flex", md: "none" } }}
+          sx={{ mt: 2, display: { xs: "flex", md: "none" }, borderRadius: 0.5 }}
         >
           {isAdding ? "Đã thêm!" : "Thêm vào giỏ"}
         </Button>

@@ -43,26 +43,22 @@ export function ProductInfo({ product }) {
     : 0;
 
   const handleAddToCart = () => {
-    setIsAddingToCart(true); // Bật trạng thái loading
+    setIsAddingToCart(true);
     const cartImageUrl = product.images?.[0] || "/images/placeholder.avif";
 
-    // Đóng gói dữ liệu sản phẩm phẳng đúng chuẩn hệ thống
     const productData = {
       id: product.id,
       name: product.name,
       price: product.price,
-      image: cartImageUrl, // Chuỗi URL duy nhất
+      image: cartImageUrl,
     };
 
-    // Truyền đầy đủ các tham số bao gồm cả Màu sắc và Kích thước vào Store
     addToCart(productData, quantity, selectedColor, selectedSize);
 
-    // Tạo hiệu ứng UI cho đẹp (chờ 0.5s rồi hiện chữ Added to Cart)
     setTimeout(() => {
       setIsAddingToCart(false);
       setAddedToCart(true);
 
-      // Sau 2s đưa nút trở về trạng thái ban đầu
       setTimeout(() => {
         setAddedToCart(false);
       }, 2000);
@@ -150,7 +146,6 @@ export function ProductInfo({ product }) {
 
       {/* Price */}
       <Box sx={{ display: "flex", alignItems: "baseline", gap: 2 }}>
-        {/* 🛠️ SỬA FORMAT GIÁ */}
         <Typography variant="h4" fontWeight="bold" color="text.primary">
           {product.price.toLocaleString("vi-VN")} đ
         </Typography>
@@ -234,7 +229,7 @@ export function ProductInfo({ product }) {
                 onClick={() => setSelectedSize(size)}
                 disableElevation
                 sx={{
-                  borderRadius: 2,
+                  borderRadius: 1,
                   color: selectedSize === size ? "white" : "text.primary",
                   borderColor:
                     selectedSize === size ? "primary.main" : "divider",
@@ -292,7 +287,7 @@ export function ProductInfo({ product }) {
             startIcon={
               addedToCart ? <CheckIcon color="success" /> : <ShoppingCartIcon />
             }
-            sx={{ flex: 1, minWidth: 200, py: 1.5, borderRadius: 2 }}
+            sx={{ flex: 1, minWidth: 200, py: 1.5, borderRadius: 1 }}
             disableElevation
           >
             {addedToCart
@@ -329,7 +324,7 @@ export function ProductInfo({ product }) {
           sx={{
             width: "100%",
             py: 1.5,
-            borderRadius: 2,
+            borderRadius: 1,
             bgcolor: "primary.main",
             "&:hover": { bgcolor: "primary.dark" },
           }}

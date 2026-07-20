@@ -22,16 +22,16 @@ export function ProductCommitments() {
             gap: 2,
             p: 2,
             bgcolor: "secondary.light",
-            borderRadius: 2,
+            borderRadius: 1,
           }}
         >
           <LocalShippingIcon color="primary" fontSize="large" />
           <Box>
             <Typography variant="subtitle1" fontWeight="bold">
-              Free Shipping
+              Miễn phí vận chuyển
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              On orders over $50
+              Cho đơn hàng trên 1.000.000đ
             </Typography>
           </Box>
         </Box>
@@ -42,16 +42,16 @@ export function ProductCommitments() {
             gap: 2,
             p: 2,
             bgcolor: "secondary.light",
-            borderRadius: 2,
+            borderRadius: 1,
           }}
         >
           <ReplayIcon color="primary" fontSize="large" />
           <Box>
             <Typography variant="subtitle1" fontWeight="bold">
-              Easy Returns
+              Chính sách hoàn trả
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              30-day return policy
+              Hoàn trả trong vòng 3 ngày
             </Typography>
           </Box>
         </Box>
@@ -62,16 +62,16 @@ export function ProductCommitments() {
             gap: 2,
             p: 2,
             bgcolor: "secondary.light",
-            borderRadius: 2,
+            borderRadius: 1,
           }}
         >
           <SecurityIcon color="primary" fontSize="large" />
           <Box>
             <Typography variant="subtitle1" fontWeight="bold">
-              Secure Payment
+              Thanh toán an toàn
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              100% encrypted
+              100% được mã hóa
             </Typography>
           </Box>
         </Box>

@@ -12,15 +12,14 @@ export function HeroSection() {
         <Box
           sx={{
             position: "relative",
-            borderRadius: 4,
+            borderRadius: 2,
             overflow: "hidden",
-            bgcolor: "secondary.light", // Sử dụng màu nền sáng nhẹ từ Theme
+            bgcolor: "secondary.light",
             display: "flex",
             flexDirection: { xs: "column", lg: "row" },
             minHeight: { xs: 400, md: 500 },
           }}
         >
-          {/* CỘT NỘI DUNG (Nằm bên trái trên Desktop, bên dưới trên Mobile) */}
           <Box
             sx={{
               flex: 1,

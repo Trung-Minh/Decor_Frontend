@@ -66,7 +66,7 @@ export function ProductSidebar({
                 bgcolor: isActive ? "rgba(166, 95, 70, 0.08)" : "transparent",
                 px: 2,
                 py: 1.5,
-                borderRadius: 2,
+                borderRadius: 1,
                 "&:hover": { bgcolor: "rgba(166, 95, 70, 0.04)" },
                 textTransform: "none",
               }}
@@ -93,41 +93,41 @@ export function ProductSidebar({
           control={
             <Checkbox
               size="small"
-              checked={priceFilters.includes("under500k")}
-              onChange={() => handlePriceToggle("under500k")}
+              checked={priceFilters.includes("under50k")}
+              onChange={() => handlePriceToggle("under50k")}
             />
           }
-          label="Dưới 500.000đ"
+          label="Dưới 50.000đ"
         />
         <FormControlLabel
           control={
             <Checkbox
               size="small"
-              checked={priceFilters.includes("500k-1m")}
-              onChange={() => handlePriceToggle("500k-1m")}
+              checked={priceFilters.includes("50k-100k")}
+              onChange={() => handlePriceToggle("50k-100k")}
             />
           }
-          label="500.000đ - 1.000.000đ"
+          label="50.000đ - 100.000đ"
         />
         <FormControlLabel
           control={
             <Checkbox
               size="small"
-              checked={priceFilters.includes("1m-2m")}
-              onChange={() => handlePriceToggle("1m-2m")}
+              checked={priceFilters.includes("100k-200k")}
+              onChange={() => handlePriceToggle("100k-200k")}
             />
           }
-          label="1.000.000đ - 2.000.000đ"
+          label="100.000đ - 200.000đ"
         />
         <FormControlLabel
           control={
             <Checkbox
               size="small"
-              checked={priceFilters.includes("over2m")}
-              onChange={() => handlePriceToggle("over2m")}
+              checked={priceFilters.includes("over200k")}
+              onChange={() => handlePriceToggle("over200k")}
             />
           }
-          label="Trên 2.000.000đ"
+          label="Trên 200.000đ"
         />
       </FormGroup>
       <Divider sx={{ mb: 4 }} />
@@ -179,7 +179,7 @@ export function ProductSidebar({
             "&::-webkit-scrollbar-track": { background: "transparent" },
             "&::-webkit-scrollbar-thumb": {
               backgroundColor: "rgba(0,0,0,0.1)",
-              borderRadius: "10px",
+              borderRadius: "5px",
             },
             "&::-webkit-scrollbar-thumb:hover": {
               backgroundColor: "rgba(0,0,0,0.2)",

@@ -1,6 +1,6 @@
 // client/src/components/CategoriesSection.jsx
-import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 import {
   Sofa,
   Lamp,
@@ -20,6 +20,7 @@ import {
   Paper,
   CircularProgress,
 } from "@mui/material";
+
 import { getCategoriesApi } from "../apis/category.api";
 
 const categoryUIMap = {
@@ -162,7 +163,7 @@ export function CategoriesSection() {
                     className="category-card"
                     sx={{
                       p: 3,
-                      borderRadius: 3,
+                      borderRadius: 1,
                       border: "1px solid",
                       borderColor: "divider",
                       transition: "all 0.3s ease",
@@ -179,7 +180,7 @@ export function CategoriesSection() {
                       sx={{
                         width: 48,
                         height: 48,
-                        borderRadius: 2,
+                        borderRadius: 1,
                         bgcolor: category.bgColor,
                         display: "flex",
                         alignItems: "center",

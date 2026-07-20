@@ -28,7 +28,7 @@ export function ProductTabs({ product, tabValue, setTabValue }) {
       </Box>
 
       {tabValue === "description" && (
-        <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 3 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 1 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 3 }}>
             Chi tiết sản phẩm
           </Typography>
@@ -41,7 +41,7 @@ export function ProductTabs({ product, tabValue, setTabValue }) {
       {tabValue === "reviews" && <ProductReviews product={product} />}
 
       {tabValue === "shipping" && (
-        <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 3 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 1 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>
             Giao hàng & Hoàn trả
           </Typography>

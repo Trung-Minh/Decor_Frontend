@@ -109,12 +109,12 @@ export function useProducts() {
     const matchesPrice =
       priceFilters.length === 0 ||
       priceFilters.some((range) => {
-        if (range === "under50") return product.price < 50;
-        if (range === "50-100")
-          return product.price >= 50 && product.price <= 100;
-        if (range === "100-200")
-          return product.price > 100 && product.price <= 200;
-        if (range === "over200") return product.price > 200;
+        if (range === "under50k") return product.price < 50000;
+        if (range === "50k-100k")
+          return product.price >= 50000 && product.price <= 100000;
+        if (range === "100k-200k")
+          return product.price > 100000 && product.price <= 200000;
+        if (range === "over200k") return product.price > 200000;
         return false;
       });
 
