@@ -1,3 +1,4 @@
+// client/src/components/ProductCard.jsx
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCartStore } from "../store/useCartStore";
@@ -12,7 +13,7 @@ import {
   Rating,
   Button,
 } from "@mui/material";
-import { Heart, ShoppingCart } from "lucide-react"; // Hoặc icon hệ thống của bạn
+import { Heart, ShoppingCart } from "lucide-react";
 
 export function ProductCard({
   id,
@@ -31,7 +32,6 @@ export function ProductCard({
   const [isAdding, setIsAdding] = useState(false);
 
   const addToCart = useCartStore((state) => state.addToCart);
-
   let displayImageUrl = "/images/placeholder.avif";
 
   if (typeof image === "string") {
@@ -46,20 +46,10 @@ export function ProductCard({
   const handleAddToCart = (e) => {
     e.preventDefault();
     setIsAdding(true);
-
-    const productData = {
-      id,
-      name,
-      price,
-      image: displayImageUrl,
-    };
-
+    const productData = { id, name, price, image: displayImageUrl };
     const defaultColor = colors?.[0]?.name;
     const defaultSize = sizes?.[0];
-
     addToCart(productData, 1, defaultColor, defaultSize);
-
-    // Hiệu ứng delay nút
     setTimeout(() => setIsAdding(false), 1000);
   };
 
@@ -97,8 +87,6 @@ export function ProductCard({
           alt={name}
           sx={{ aspectRatio: "1/1", transition: "transform 0.5s ease" }}
         />
-
-        {/* Badges */}
         <Box
           sx={{
             position: "absolute",
@@ -126,8 +114,6 @@ export function ProductCard({
             />
           )}
         </Box>
-
-        {/* Wishlist Button */}
         <IconButton
           onClick={(e) => {
             e.preventDefault();
@@ -148,8 +134,6 @@ export function ProductCard({
             fill={isWishlisted ? "red" : "none"}
           />
         </IconButton>
-
-        {/* Quick Add Overlay (Desktop) */}
         <Box
           className="quick-add-btn"
           sx={{
@@ -171,14 +155,11 @@ export function ProductCard({
             disabled={isAdding}
             startIcon={<ShoppingCart size={18} />}
           >
-            {isAdding ? "Added!" : "Add to Cart"}
+            {isAdding ? "Đã thêm!" : "Thêm vào giỏ"}
           </Button>
         </Box>
       </Box>
-
-      {/* Content */}
       <CardContent sx={{ p: 2 }}>
-        {/* Rating */}
         <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
           <Rating
             value={rating}
@@ -191,8 +172,6 @@ export function ProductCard({
             ({reviewCount})
           </Typography>
         </Box>
-
-        {/* Name */}
         <Typography
           component={Link}
           to={`/productDetail?id=${id}`}
@@ -211,11 +190,10 @@ export function ProductCard({
         >
           {name}
         </Typography>
-
-        {/* Price */}
         <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, mt: 1 }}>
+          {/* 🛠️ SỬA FORMAT GIÁ */}
           <Typography variant="h6" fontWeight="bold">
-            ${price.toFixed(2)}
+            {price.toLocaleString("vi-VN")} đ
           </Typography>
           {originalPrice && (
             <Typography
@@ -223,12 +201,10 @@ export function ProductCard({
               color="text.secondary"
               sx={{ textDecoration: "line-through" }}
             >
-              ${originalPrice.toFixed(2)}
+              {originalPrice.toLocaleString("vi-VN")} đ
             </Typography>
           )}
         </Box>
-
-        {/* Mobile Add to Cart */}
         <Button
           variant="contained"
           fullWidth
@@ -237,7 +213,7 @@ export function ProductCard({
           startIcon={<ShoppingCart size={18} />}
           sx={{ mt: 2, display: { xs: "flex", md: "none" } }}
         >
-          {isAdding ? "Added!" : "Add to Cart"}
+          {isAdding ? "Đã thêm!" : "Thêm vào giỏ"}
         </Button>
       </CardContent>
     </Card>

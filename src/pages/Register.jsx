@@ -107,17 +107,18 @@ export default function Register() {
               gutterBottom
               sx={{ textAlign: "center" }}
             >
-              Create an Account
+              Đăng kí
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Join us to manage your wishlist and track orders
+              Tham gia cùng chúng tôi để quản lý danh sách ưa thích và theo dõi
+              đơn hàng
             </Typography>
           </Box>
 
           <form onSubmit={handleRegister}>
             <TextField
               fullWidth
-              label="Full Name"
+              label="Họ và tên"
               name="fullname"
               value={formData.fullname}
               onChange={handleChange}
@@ -127,7 +128,7 @@ export default function Register() {
 
             <TextField
               fullWidth
-              label="Email Address"
+              label="Địa chỉ Email"
               name="email"
               type="email"
               value={formData.email}
@@ -138,7 +139,7 @@ export default function Register() {
 
             <TextField
               fullWidth
-              label="Phone Number"
+              label="Số điện thoại"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
@@ -147,7 +148,7 @@ export default function Register() {
 
             <TextField
               fullWidth
-              label="Password"
+              label="Mật khẩu"
               name="password"
               type={showPassword ? "text" : "password"}
               value={formData.password}
@@ -172,7 +173,7 @@ export default function Register() {
 
             <TextField
               fullWidth
-              label="Confirm Password"
+              label="Xác nhận Mật khẩu"
               name="confirmPassword"
               type={showPassword ? "text" : "password"}
               value={formData.confirmPassword}
@@ -192,7 +193,7 @@ export default function Register() {
                 }
                 label={
                   <Typography variant="body2" color="text.secondary">
-                    I agree to the{" "}
+                    Tôi đồng ý với{" "}
                     <Typography
                       component="span"
                       color="primary.main"
@@ -201,7 +202,7 @@ export default function Register() {
                         "&:hover": { textDecoration: "underline" },
                       }}
                     >
-                      Terms & Conditions
+                      Điều khoản & Điều kiện
                     </Typography>
                   </Typography>
                 }
@@ -222,7 +223,7 @@ export default function Register() {
               }}
               disableElevation
             >
-              Create Account
+              Đăng ký
             </Button>
           </form>
 
@@ -232,14 +233,14 @@ export default function Register() {
             color="text.secondary"
             sx={{ mt: 4 }}
           >
-            Already have an account?{" "}
+            Đã có tài khoản?{" "}
             <Typography
               component={Link}
               to="/login"
               color="primary.main"
               sx={{ textDecoration: "none", fontWeight: "bold" }}
             >
-              Sign In
+              Đăng nhập
             </Typography>
           </Typography>
         </Paper>

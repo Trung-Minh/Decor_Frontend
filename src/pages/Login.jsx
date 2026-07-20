@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Box,
@@ -29,6 +29,33 @@ export default function Login() {
 
   const loginStore = useAuthStore((state) => state.login);
 
+  const handleRedirectAfterLogin = useCallback(() => {
+    const returnUrl = sessionStorage.getItem("returnUrl");
+    const pendingBuyNow = sessionStorage.getItem("pendingBuyNow");
+    const pendingCartCheckout = sessionStorage.getItem("pendingCartCheckout");
+
+    sessionStorage.removeItem("returnUrl");
+    sessionStorage.removeItem("pendingBuyNow");
+    sessionStorage.removeItem("pendingCartCheckout");
+
+    if (returnUrl === "/checkout") {
+      if (pendingBuyNow) {
+        navigate("/checkout", {
+          state: { buyNowItems: JSON.parse(pendingBuyNow) },
+        });
+        return;
+      }
+      if (pendingCartCheckout) {
+        navigate("/checkout", {
+          state: { selectedCartItems: JSON.parse(pendingCartCheckout) },
+        });
+        return;
+      }
+    }
+
+    navigate("/");
+  }, [navigate]);
+
   useEffect(() => {
     const accessToken = searchParams.get("accessToken");
     const refreshToken = searchParams.get("refreshToken");
@@ -49,7 +76,8 @@ export default function Login() {
             .mergeCartOnLogin(profileData.cart_items || []);
 
           toast.success("Đăng nhập bằng Google thành công!");
-          navigate("/");
+
+          handleRedirectAfterLogin();
         } catch (error) {
           toast.error("Lỗi xác thực dữ liệu từ Google: " + error.message);
         }
@@ -57,7 +85,7 @@ export default function Login() {
 
       processGoogleLogin();
     }
-  }, [searchParams, navigate, loginStore]);
+  }, [searchParams, navigate, loginStore, handleRedirectAfterLogin]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -72,7 +100,7 @@ export default function Login() {
       useCartStore.getState().mergeCartOnLogin(res.user.cart_items || []);
 
       toast.success(`Welcome back, ${res.user.fullname}!`);
-      navigate("/");
+      handleRedirectAfterLogin();
     } catch (error) {
       toast.error(error.response?.data?.message || "Đăng nhập thất bại");
     }
@@ -106,17 +134,18 @@ export default function Login() {
               gutterBottom
               sx={{ textAlign: "center" }}
             >
-              Welcome Back
+              Đăng nhập
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Enter your credentials to access your account
+              Chào mừng bạn quay trở lại! Vui lòng nhập thông tin đăng nhập của
+              bạn để tiếp tục.
             </Typography>
           </Box>
 
           <form onSubmit={handleLogin}>
             <TextField
               fullWidth
-              label="Email Address"
+              label="Địa chỉ Email"
               name="email"
               type="email"
               value={formData.email}
@@ -127,7 +156,7 @@ export default function Login() {
 
             <TextField
               fullWidth
-              label="Password"
+              label="Mật khẩu"
               name="password"
               type={showPassword ? "text" : "password"}
               value={formData.password}
@@ -160,7 +189,7 @@ export default function Login() {
                 control={<Checkbox size="small" color="primary" />}
                 label={
                   <Typography variant="body2" color="text.secondary">
-                    Remember me
+                    Ghi nhớ đăng nhập
                   </Typography>
                 }
               />
@@ -175,7 +204,7 @@ export default function Login() {
                   "&:hover": { textDecoration: "underline" },
                 }}
               >
-                Forgot password?
+                Quên mật khẩu?
               </Typography>
             </Box>
 
@@ -192,7 +221,7 @@ export default function Login() {
               }}
               disableElevation
             >
-              Sign In
+              Đăng nhập
             </Button>
           </form>
 
@@ -216,7 +245,7 @@ export default function Login() {
               "&:hover": { borderColor: "primary.main" },
             }}
           >
-            Sign in with Google
+            Đăng nhập với Google
           </Button>
 
           <Typography
@@ -225,14 +254,14 @@ export default function Login() {
             color="text.secondary"
             sx={{ mt: 4 }}
           >
-            Don't have an account?{" "}
+            Chưa có tài khoản?{" "}
             <Typography
               component={Link}
               to="/register"
               color="primary.main"
               sx={{ textDecoration: "none", fontWeight: "bold" }}
             >
-              Sign Up
+              Đăng ký
             </Typography>
           </Typography>
         </Paper>

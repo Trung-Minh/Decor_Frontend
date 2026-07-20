@@ -47,7 +47,7 @@ export default function Products() {
           <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
             {isLoading
               ? "Loading..."
-              : `${sortedProducts.length} products available`}
+              : `${sortedProducts.length} sản phẩm hiện có`}
           </Typography>
         </Container>
       </Box>

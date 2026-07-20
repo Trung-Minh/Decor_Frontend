@@ -158,7 +158,7 @@ export function Navbar() {
                 }}
               >
                 <Typography variant="body2" fontWeight="bold">
-                  Hi, {user.fullname}
+                  Chào, {user.fullname}
                 </Typography>
                 <Avatar
                   component={Link}
@@ -184,7 +184,7 @@ export function Navbar() {
                   ml: 1,
                 }}
               >
-                Logout
+                Đăng xuất
               </Button>
             </Box>
           ) : (
@@ -206,7 +206,7 @@ export function Navbar() {
                   textTransform: "none",
                 }}
               >
-                Sign In
+                Đăng nhập
               </Button>
             </>
           )}

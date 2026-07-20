@@ -1,4 +1,3 @@
-// client/src/pages/Checkout.jsx
 import { useState } from "react";
 import {
   Box,
@@ -11,10 +10,6 @@ import {
   Radio,
   RadioGroup,
   CircularProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
 } from "@mui/material";
 import { toast } from "react-toastify";
 
@@ -23,8 +18,14 @@ import EditIcon from "@mui/icons-material/Edit";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
+import LocalOfferIcon from "@mui/icons-material/LocalOffer";
+import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
+import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 
+import VoucherDialog from "../components/VoucherDialog";
 import AddressFormDialog from "../components/AddressFormDialog";
+import AddressSelectionDialog from "../components/AddressSelectionDialog";
 
 import { useCheckout } from "../hooks/useCheckout";
 import { useAddressData } from "../hooks/useAddressData";
@@ -43,53 +44,52 @@ export default function Checkout() {
     shippingFee,
     total,
     addNewAddress,
+    selectedVoucherCode,
+    setSelectedVoucherCode,
+    isCalculatingShip,
   } = useCheckout();
 
-  // State cho Màn hình chọn địa chỉ
+  // Dialog States
   const [isSelectAddressOpen, setIsSelectAddressOpen] = useState(false);
-  const [tempAddressId, setTempAddressId] = useState(selectedAddressId);
-
-  // 🛠️ State cho Màn hình Thêm Địa Chỉ (AddressFormDialog)
+  const [isVoucherDialogOpen, setIsVoucherDialogOpen] = useState(false);
   const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
+
+  // Address Form States
   const [receiverName, setReceiverName] = useState("");
   const [receiverPhone, setReceiverPhone] = useState("");
   const [selectedProvince, setSelectedProvince] = useState("");
+  const [selectedDistrict, setSelectedDistrict] = useState("");
   const [selectedWard, setSelectedWard] = useState("");
   const [streetDetail, setStreetDetail] = useState("");
 
   const selectedAddress = addresses.find((a) => a._id === selectedAddressId);
+  const { getProvinceName, getDistrictName, getWardName } = useAddressData(
+    selectedProvince,
+    selectedDistrict,
+  );
 
-  const handleConfirmAddress = () => {
-    setSelectedAddressId(tempAddressId);
-    setIsSelectAddressOpen(false);
-  };
-
-  // 🛠️ Hàm mở Form thêm địa chỉ mới
   const handleOpenAddNewAddress = () => {
     setIsSelectAddressOpen(false);
     setReceiverName("");
     setReceiverPhone("");
     setSelectedProvince("");
+    setSelectedDistrict("");
     setSelectedWard("");
     setStreetDetail("");
     setIsAddressFormOpen(true);
   };
 
-  const { getProvinceName, getWardName } = useAddressData(selectedProvince);
-
-  // 🛠️ LOGIC LƯU ĐỊA CHỈ HOÀN CHỈNH
   const handleSaveNewAddress = async () => {
     if (
       !receiverName ||
       !receiverPhone ||
       !selectedProvince ||
       !selectedWard ||
+      !selectedDistrict ||
       !streetDetail
     ) {
       return toast.warning("Vui lòng điền đầy đủ thông tin địa chỉ!");
     }
-
-    // Đóng gói Payload
     const payload = {
       receiver_name: receiverName.trim(),
       receiver_phone: receiverPhone,
@@ -98,416 +98,455 @@ export default function Checkout() {
         code: String(selectedProvince),
         name: getProvinceName(selectedProvince),
       },
+      district: {
+        code: String(selectedDistrict),
+        name: getDistrictName(selectedDistrict),
+      },
       ward: { code: String(selectedWard), name: getWardName(selectedWard) },
     };
-
-    // Gọi hàm từ hook useCheckout, truyền payload và hàm callback để đóng form
-    addNewAddress(payload, () => {
-      setIsAddressFormOpen(false);
-    });
+    addNewAddress(payload, () => setIsAddressFormOpen(false));
   };
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 6 }}>
-      <Container maxWidth="lg">
-        <Typography variant="h4" fontWeight="bold" sx={{ mb: 4 }}>
-          Checkout
+    <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
+      <Container maxWidth="md" sx={{ pt: 6, pb: 4 }}>
+        <Typography
+          variant="h4"
+          fontWeight="bold"
+          sx={{ mb: 4, textAlign: "left" }}
+        >
+          Thanh toán đơn hàng
         </Typography>
 
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" },
-            gap: 4,
-          }}
-        >
-          {/* CỘT TRÁI */}
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-            {/* 1. Chọn địa chỉ */}
-            <Card variant="outlined" sx={{ borderRadius: 2 }}>
-              <CardContent>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 2,
-                  }}
-                >
-                  <Typography
-                    variant="h6"
-                    fontWeight="bold"
-                    sx={{ display: "flex", alignItems: "center", gap: 1 }}
-                  >
-                    <LocalShippingIcon color="primary" /> Shipping Address
-                  </Typography>
-
-                  {addresses.length > 0 && (
-                    <Button
-                      startIcon={<EditIcon />}
-                      size="small"
-                      onClick={() => {
-                        setTempAddressId(selectedAddressId);
-                        setIsSelectAddressOpen(true);
-                      }}
-                    >
-                      Thay đổi
-                    </Button>
-                  )}
-                </Box>
-
-                {selectedAddress ? (
-                  <Box
-                    sx={{
-                      p: 2,
-                      bgcolor: "rgba(166, 95, 70, 0.05)",
-                      borderRadius: 2,
-                      border: "1px solid",
-                      borderColor: "primary.light",
-                    }}
-                  >
-                    <Typography fontWeight="bold" fontSize="1.1rem">
-                      {selectedAddress.receiver_name} |{" "}
-                      {selectedAddress.receiver_phone}
-                    </Typography>
-                    <Typography
-                      variant="body1"
-                      color="text.secondary"
-                      sx={{ mt: 0.5 }}
-                    >
-                      {selectedAddress.street_detail},{" "}
-                      {selectedAddress.ward?.name},{" "}
-                      {selectedAddress.province?.name}
-                    </Typography>
-                  </Box>
-                ) : (
-                  <Box
-                    sx={{
-                      p: 3,
-                      textAlign: "center",
-                      bgcolor: "grey.50",
-                      borderRadius: 2,
-                    }}
-                  >
-                    <Typography color="text.secondary" mb={2}>
-                      Bạn chưa có địa chỉ giao hàng nào.
-                    </Typography>
-                    <Button
-                      variant="contained"
-                      startIcon={<AddIcon />}
-                      onClick={handleOpenAddNewAddress}
-                    >
-                      Thêm địa chỉ mới
-                    </Button>
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* 🛠️ MÀN HÌNH CHỌN ĐỊA CHỈ */}
-            <Dialog
-              open={isSelectAddressOpen}
-              onClose={() => setIsSelectAddressOpen(false)}
-              fullWidth
-              maxWidth="sm"
-            >
-              <DialogTitle fontWeight="bold">
-                Chọn địa chỉ giao hàng
-              </DialogTitle>
-              <DialogContent dividers>
-                <RadioGroup
-                  value={tempAddressId}
-                  onChange={(e) => setTempAddressId(e.target.value)}
-                >
-                  <Box
-                    sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-                  >
-                    {addresses.map((addr) => (
-                      <Box
-                        key={addr._id}
-                        onClick={() => setTempAddressId(addr._id)}
-                        sx={{
-                          border: "1px solid",
-                          borderColor:
-                            tempAddressId === addr._id
-                              ? "primary.main"
-                              : "divider",
-                          bgcolor:
-                            tempAddressId === addr._id
-                              ? "rgba(166, 95, 70, 0.04)"
-                              : "transparent",
-                          borderRadius: 2,
-                          p: 2,
-                          display: "flex",
-                          gap: 2,
-                          cursor: "pointer",
-                          transition: "all 0.2s",
-                        }}
-                      >
-                        <Radio value={addr._id} sx={{ mt: -1 }} />
-                        <Box>
-                          <Typography fontWeight="bold">
-                            {addr.receiver_name} | {addr.receiver_phone}
-                            {addr.is_default && (
-                              <span
-                                style={{
-                                  color: "red",
-                                  fontSize: "0.8rem",
-                                  marginLeft: "8px",
-                                }}
-                              >
-                                (Mặc định)
-                              </span>
-                            )}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary">
-                            {addr.street_detail}, {addr.ward?.name},{" "}
-                            {addr.province?.name}
-                          </Typography>
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                </RadioGroup>
-
-                <Button
-                  startIcon={<AddIcon />}
-                  fullWidth
-                  variant="outlined"
-                  sx={{ mt: 3, borderStyle: "dashed" }}
-                  onClick={handleOpenAddNewAddress}
-                >
-                  Thêm địa chỉ mới
-                </Button>
-              </DialogContent>
-              <DialogActions sx={{ p: 2 }}>
-                <Button
-                  onClick={() => setIsSelectAddressOpen(false)}
-                  color="inherit"
-                >
-                  Hủy
-                </Button>
-                <Button variant="contained" onClick={handleConfirmAddress}>
-                  Xác nhận
-                </Button>
-              </DialogActions>
-            </Dialog>
-
-            {/* 🛠️ GỌI COMPONENT ADDRESS FORM DIALOG ĐỂ THÊM MỚI */}
-            <AddressFormDialog
-              open={isAddressFormOpen}
-              onClose={() => setIsAddressFormOpen(false)}
-              editingAddressId={null} // Đang mode thêm mới
-              receiverName={receiverName}
-              setReceiverName={setReceiverName}
-              receiverPhone={receiverPhone}
-              setReceiverPhone={setReceiverPhone}
-              selectedProvince={selectedProvince}
-              setSelectedProvince={setSelectedProvince}
-              selectedWard={selectedWard}
-              setSelectedWard={setSelectedWard}
-              streetDetail={streetDetail}
-              setStreetDetail={setStreetDetail}
-              onSave={handleSaveNewAddress}
-            />
-
-            {/* 2. Chọn phương thức thanh toán */}
-            <Card variant="outlined" sx={{ borderRadius: 2 }}>
-              <CardContent>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+          {/* 1. SHIPPING ADDRESS */}
+          <Card variant="outlined" sx={{ borderRadius: 1 }}>
+            <CardContent>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  mb: 2,
+                }}
+              >
                 <Typography
                   variant="h6"
                   fontWeight="bold"
-                  sx={{ mb: 3, display: "flex", alignItems: "center", gap: 1 }}
+                  sx={{ display: "flex", alignItems: "center", gap: 1 }}
                 >
-                  <AccountBalanceWalletIcon color="primary" /> Payment Method
+                  <LocalShippingIcon color="primary" /> Địa chỉ giao hàng
                 </Typography>
-
-                <RadioGroup
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                >
-                  <Box
-                    sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+                {addresses.length > 0 && (
+                  <Button
+                    startIcon={<EditIcon />}
+                    size="small"
+                    onClick={() => setIsSelectAddressOpen(true)}
                   >
-                    <Box
-                      sx={{
-                        border: "1px solid",
-                        borderColor:
-                          paymentMethod === "cod" ? "primary.main" : "divider",
-                        borderRadius: 2,
-                        p: 2,
-                        display: "flex",
-                        alignItems: "center",
-                      }}
-                    >
-                      <Radio value="cod" />
-                      <Typography fontWeight="bold">
-                        Thanh toán khi nhận hàng (COD)
-                      </Typography>
-                    </Box>
+                    Thay đổi
+                  </Button>
+                )}
+              </Box>
 
-                    <Box
-                      sx={{
-                        border: "1px solid",
-                        borderColor:
-                          paymentMethod === "momo" ? "primary.main" : "divider",
-                        borderRadius: 2,
-                        p: 2,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1,
-                      }}
-                    >
-                      <Radio value="momo" />
-                      <QrCodeScannerIcon color="error" />
-                      <Typography fontWeight="bold">
-                        Thanh toán qua Ví MoMo
-                      </Typography>
-                    </Box>
-
-                    <Box
-                      sx={{
-                        border: "1px solid",
-                        borderColor:
-                          paymentMethod === "zalopay"
-                            ? "primary.main"
-                            : "divider",
-                        borderRadius: 2,
-                        p: 2,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1,
-                      }}
-                    >
-                      <Radio value="zalopay" />
-                      <QrCodeScannerIcon color="info" />
-                      <Typography fontWeight="bold">
-                        Thanh toán qua ZaloPay
-                      </Typography>
-                    </Box>
-                  </Box>
-                </RadioGroup>
-              </CardContent>
-            </Card>
-          </Box>
-
-          {/* CỘT PHẢI: ORDER SUMMARY */}
-          <Box>
-            <Card
-              variant="outlined"
-              sx={{ borderRadius: 2, position: "sticky", top: 100 }}
-            >
-              <CardContent sx={{ p: 3 }}>
-                <Typography variant="h6" fontWeight="bold" sx={{ mb: 3 }}>
-                  Order Summary
-                </Typography>
-
+              {selectedAddress ? (
                 <Box
                   sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 2,
-                    mb: 3,
+                    p: 2,
+                    bgcolor: "rgba(166, 95, 70, 0.05)",
+                    borderRadius: 0.5,
+                    border: "1px solid",
+                    borderColor: "primary.light",
                   }}
                 >
-                  {checkoutItems.map((item, idx) => (
-                    <Box
-                      key={idx}
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                      }}
-                    >
-                      <Box>
-                        <Typography
-                          variant="body2"
-                          fontWeight="bold"
-                          noWrap
-                          sx={{ maxWidth: 180 }}
-                        >
-                          {item.quantity}x {item.name}
-                        </Typography>
-                        {(item.color || item.size) && (
-                          <Typography variant="caption" color="text.secondary">
-                            {item.color} {item.size ? `/ ${item.size}` : ""}
-                          </Typography>
-                        )}
-                      </Box>
-                      <Typography variant="body2" fontWeight="bold">
-                        ${(item.price * item.quantity).toFixed(2)}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Box>
-
-                <Divider sx={{ mb: 2 }} />
-
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    mb: 1,
-                  }}
-                >
-                  <Typography color="text.secondary">Subtotal</Typography>
-                  <Typography fontWeight="bold">
-                    ${subtotal.toFixed(2)}
-                  </Typography>
-                </Box>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    mb: 2,
-                  }}
-                >
-                  <Typography color="text.secondary">Shipping</Typography>
-                  <Typography fontWeight="bold">
-                    {shippingFee === 0 ? "Free" : `$${shippingFee.toFixed(2)}`}
-                  </Typography>
-                </Box>
-
-                <Divider sx={{ mb: 2 }} />
-
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    mb: 3,
-                  }}
-                >
-                  <Typography variant="h6" fontWeight="bold">
-                    Total
+                  <Typography fontWeight="bold" fontSize="1.1rem">
+                    {selectedAddress.receiver_name} |{" "}
+                    {selectedAddress.receiver_phone}
                   </Typography>
                   <Typography
-                    variant="h6"
-                    fontWeight="bold"
-                    color="primary.main"
+                    variant="body1"
+                    color="text.secondary"
+                    sx={{ mt: 0.5 }}
                   >
-                    ${total.toFixed(2)}
+                    {selectedAddress.street_detail},{" "}
+                    {selectedAddress.ward?.name},{" "}
+                    {selectedAddress.district?.name},{" "}
+                    {selectedAddress.province?.name}
                   </Typography>
                 </Box>
-
-                <Button
-                  onClick={handlePlaceOrder}
-                  disabled={isProcessing}
-                  fullWidth
-                  variant="contained"
-                  size="large"
-                  sx={{ py: 1.5, fontWeight: "bold" }}
+              ) : (
+                <Box
+                  sx={{
+                    p: 3,
+                    textAlign: "center",
+                    bgcolor: "grey.50",
+                    borderRadius: 0.5,
+                  }}
                 >
-                  {isProcessing ? (
-                    <CircularProgress size={24} color="inherit" />
-                  ) : (
-                    "Place Order"
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
+                  <Typography color="text.secondary" mb={2}>
+                    Bạn chưa có địa chỉ giao hàng nào.
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddNewAddress}
+                  >
+                    Thêm địa chỉ mới
+                  </Button>
+                </Box>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* 2. ORDER ITEMS */}
+          <Box>
+            <Typography
+              variant="h6"
+              fontWeight="bold"
+              sx={{
+                mb: 2,
+                mt: 1,
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+              }}
+            >
+              <ShoppingBagOutlinedIcon color="primary" /> Sản phẩm thanh toán (
+              {checkoutItems.length})
+            </Typography>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+              {checkoutItems.map((item, idx) => (
+                <Card key={idx} variant="outlined" sx={{ borderRadius: 1 }}>
+                  <CardContent
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      p: { xs: 1.5, sm: 2 },
+                      "&:last-child": { pb: { xs: 1.5, sm: 2 } },
+                      gap: 2,
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={item.image || "/images/placeholder.avif"}
+                      alt={item.name}
+                      sx={{
+                        width: { xs: 60, sm: 80 },
+                        height: { xs: 60, sm: 80 },
+                        borderRadius: 1.5,
+                        objectFit: "cover",
+                        bgcolor: "grey.200",
+                      }}
+                    />
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography fontWeight="bold" noWrap>
+                        {item.name}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" noWrap>
+                        Phân loại: {item.color}{" "}
+                        {item.size ? `| ${item.size}` : ""}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ textAlign: "right" }}>
+                      <Typography fontWeight="bold" color="primary.main">
+                        ${(item.price * item.quantity).toFixed(2)}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        x{item.quantity}
+                      </Typography>
+                    </Box>
+                  </CardContent>
+                </Card>
+              ))}
+            </Box>
           </Box>
+
+          {/* 3. VOUCHER / PROMO CODE */}
+          <Card
+            variant="outlined"
+            sx={{
+              borderRadius: 1,
+              cursor: "pointer",
+              transition: "all 0.2s",
+              "&:hover": { bgcolor: "action.hover" },
+            }}
+            onClick={() => setIsVoucherDialogOpen(true)}
+          >
+            <CardContent
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                p: { xs: 1.5, sm: 2 },
+                "&:last-child": { pb: { xs: 1.5, sm: 2 } },
+              }}
+            >
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <LocalOfferIcon color="primary" />
+                <Typography variant="h6" fontWeight="bold">
+                  Khuyến mãi / Voucher
+                </Typography>
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                <Typography
+                  variant="body1"
+                  color={
+                    selectedVoucherCode ? "primary.main" : "text.secondary"
+                  }
+                  fontWeight={selectedVoucherCode ? "bold" : "normal"}
+                >
+                  {selectedVoucherCode || "Chọn voucher"}
+                </Typography>
+                <NavigateNextIcon color="action" />
+              </Box>
+            </CardContent>
+          </Card>
+
+          {/* 4. PAYMENT METHOD */}
+          <Card variant="outlined" sx={{ borderRadius: 1 }}>
+            <CardContent>
+              <Typography
+                variant="h6"
+                fontWeight="bold"
+                sx={{ mb: 3, display: "flex", alignItems: "center", gap: 1 }}
+              >
+                <AccountBalanceWalletIcon color="primary" /> Phương thức thanh
+                toán
+              </Typography>
+              <RadioGroup
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+              >
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <Box
+                    sx={{
+                      border: "1px solid",
+                      borderColor:
+                        paymentMethod === "cod" ? "primary.main" : "divider",
+                      borderRadius: 0.5,
+                      p: 2,
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Radio value="cod" />
+                    <Typography fontWeight="bold">
+                      Thanh toán khi nhận hàng (COD)
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      border: "1px solid",
+                      borderColor:
+                        paymentMethod === "momo" ? "primary.main" : "divider",
+                      borderRadius: 0.5,
+                      p: 2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    <Radio value="momo" />
+                    <QrCodeScannerIcon color="error" />
+                    <Typography fontWeight="bold">
+                      Thanh toán qua Ví MoMo
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      border: "1px solid",
+                      borderColor:
+                        paymentMethod === "zalopay"
+                          ? "primary.main"
+                          : "divider",
+                      borderRadius: 0.5,
+                      p: 2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    <Radio value="zalopay" />
+                    <QrCodeScannerIcon color="info" />
+                    <Typography fontWeight="bold">
+                      Thanh toán qua ZaloPay
+                    </Typography>
+                  </Box>
+                </Box>
+              </RadioGroup>
+            </CardContent>
+          </Card>
+
+          {/* 5. ORDER BREAKDOWN */}
+          <Card variant="outlined" sx={{ borderRadius: 1 }}>
+            <CardContent>
+              <Typography
+                variant="h6"
+                fontWeight="bold"
+                sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1 }}
+              >
+                <ReceiptLongIcon color="primary" /> Chi tiết thanh toán
+              </Typography>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  mb: 1.5,
+                }}
+              >
+                <Typography color="text.secondary">
+                  Tổng tiền hàng ({checkoutItems.length} sản phẩm)
+                </Typography>
+                <Typography fontWeight="bold">
+                  {subtotal.toLocaleString("vi-VN")} đ
+                </Typography>
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  mb: 1.5,
+                }}
+              >
+                <Typography color="text.secondary">Phí vận chuyển</Typography>
+                <Typography fontWeight="bold">
+                  {isCalculatingShip ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : shippingFee === 0 ? (
+                    "Miễn phí"
+                  ) : (
+                    `${shippingFee.toLocaleString("vi-VN")} đ`
+                  )}
+                </Typography>
+              </Box>
+
+              {selectedVoucherCode && (
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    mb: 1.5,
+                  }}
+                >
+                  <Typography color="text.secondary">
+                    Voucher áp dụng
+                  </Typography>
+                  <Typography fontWeight="bold" color="success.main">
+                    -{selectedVoucherCode}
+                  </Typography>
+                </Box>
+              )}
+
+              <Divider sx={{ my: 2 }} />
+              <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                <Typography variant="h6" fontWeight="bold">
+                  Tổng thanh toán
+                </Typography>
+                <Typography variant="h5" fontWeight="bold" color="primary.main">
+                  {total.toLocaleString("vi-VN")} đ
+                </Typography>
+              </Box>
+            </CardContent>
+          </Card>
         </Box>
       </Container>
+
+      {/* STICKY BOTTOM BAR */}
+      <Box
+        sx={{
+          position: "sticky",
+          bottom: 0,
+          bgcolor: "background.paper",
+          boxShadow: "0 -4px 15px rgba(0,0,0,0.05)",
+          borderTop: "1px solid",
+          borderColor: "divider",
+          zIndex: 1000,
+          p: 1.5,
+        }}
+      >
+        <Container maxWidth="md">
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "flex-end",
+              gap: 3,
+            }}
+          >
+            <Box sx={{ textAlign: "right" }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                fontWeight="bold"
+                sx={{ display: "block", mb: -0.5 }}
+              >
+                Tổng thanh toán
+              </Typography>
+              <Typography
+                variant="h5"
+                fontWeight="bold"
+                color="primary.main"
+                sx={{ lineHeight: 1.2 }}
+              >
+                {total.toLocaleString("vi-VN")} đ
+              </Typography>
+            </Box>
+            <Button
+              onClick={handlePlaceOrder}
+              disabled={isProcessing || isCalculatingShip}
+              variant="contained"
+              size="large"
+              sx={{
+                py: 1.2,
+                px: { xs: 4, sm: 6 },
+                fontWeight: "bold",
+                borderRadius: 1,
+              }}
+            >
+              {isProcessing ? (
+                <CircularProgress size={24} color="inherit" />
+              ) : (
+                "Đặt Hàng"
+              )}
+            </Button>
+          </Box>
+        </Container>
+      </Box>
+
+      {/* 🛠️ CÁC MODAL ĐÃ TÁCH RA COMPONENT */}
+      <AddressSelectionDialog
+        open={isSelectAddressOpen}
+        onClose={() => setIsSelectAddressOpen(false)}
+        addresses={addresses}
+        currentAddressId={selectedAddressId}
+        onConfirmAddress={setSelectedAddressId}
+        onOpenAddForm={handleOpenAddNewAddress}
+      />
+
+      <VoucherDialog
+        open={isVoucherDialogOpen}
+        onClose={() => setIsVoucherDialogOpen(false)}
+        selectedVoucherCode={selectedVoucherCode}
+        onApplyVoucher={setSelectedVoucherCode}
+      />
+
+      <AddressFormDialog
+        open={isAddressFormOpen}
+        onClose={() => setIsAddressFormOpen(false)}
+        editingAddressId={null}
+        receiverName={receiverName}
+        setReceiverName={setReceiverName}
+        receiverPhone={receiverPhone}
+        setReceiverPhone={setReceiverPhone}
+        selectedProvince={selectedProvince}
+        setSelectedProvince={setSelectedProvince}
+        selectedDistrict={selectedDistrict}
+        setSelectedDistrict={setSelectedDistrict}
+        selectedWard={selectedWard}
+        setSelectedWard={setSelectedWard}
+        streetDetail={streetDetail}
+        setStreetDetail={setStreetDetail}
+        onSave={handleSaveNewAddress}
+      />
     </Box>
   );
 }

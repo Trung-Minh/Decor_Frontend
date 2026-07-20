@@ -59,8 +59,10 @@ export function HeroSection() {
               color="text.secondary"
               sx={{ mb: 4, maxWidth: 480, lineHeight: 1.7 }}
             >
-              Discover curated pieces that blend timeless elegance with modern
-              comfort. Create spaces that tell your story.
+              Khám phá bộ sưu tập trang trí hiện đại của chúng tôi, được thiết
+              kế để nâng cao không gian sống của bạn với sự sang trọng và thoải
+              mái. Từ ảnh treo tường đến chậu hoa, mỗi món đồ đều được chế tác
+              tỉ mỉ để mang lại vẻ đẹp và chức năng tối ưu.
             </Typography>
 
             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
@@ -79,7 +81,7 @@ export function HeroSection() {
                   "&:hover": { transform: "translateX(4px)" },
                 }}
               >
-                Shop Now
+                Mua sắm ngay
               </Button>
               <Button
                 component={Link}
@@ -95,7 +97,7 @@ export function HeroSection() {
                   borderColor: "divider",
                 }}
               >
-                Explore Collection
+                Khám phá bộ sưu tập
               </Button>
             </Box>
           </Box>

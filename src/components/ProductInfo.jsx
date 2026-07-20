@@ -18,9 +18,11 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 
+import { useAuthStore } from "../store/useAuthStore";
 import { useCartStore } from "../store/useCartStore";
 
 export function ProductInfo({ product }) {
+  const { isAuthenticated } = useAuthStore();
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0]?.name);
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0]);
@@ -79,8 +81,15 @@ export function ProductInfo({ product }) {
       image: product.images?.[0],
     };
 
-    navigate("/checkout", { state: { buyNowItems: [buyNowItem] } });
+    if (!isAuthenticated) {
+      sessionStorage.setItem("pendingBuyNow", JSON.stringify([buyNowItem]));
+      sessionStorage.setItem("returnUrl", "/checkout");
+      navigate("/login");
+      setTimeout(() => setIsBuyingNow(false), 500);
+      return;
+    }
 
+    navigate("/checkout", { state: { buyNowItems: [buyNowItem] } });
     setTimeout(() => setIsBuyingNow(false), 500);
   };
 
@@ -91,7 +100,7 @@ export function ProductInfo({ product }) {
         {product.inStock ? (
           <Chip
             icon={<CheckIcon fontSize="small" />}
-            label="In Stock"
+            label="Sẵn hàng"
             size="small"
             sx={{
               bgcolor: "rgba(74, 107, 93, 0.15)",
@@ -104,7 +113,7 @@ export function ProductInfo({ product }) {
         )}
         {discount > 0 && (
           <Chip
-            label={`Save ${discount}%`}
+            label={`Giảm ${discount}%`}
             color="error"
             size="small"
             sx={{ fontWeight: "bold" }}
@@ -141,8 +150,9 @@ export function ProductInfo({ product }) {
 
       {/* Price */}
       <Box sx={{ display: "flex", alignItems: "baseline", gap: 2 }}>
+        {/* 🛠️ SỬA FORMAT GIÁ */}
         <Typography variant="h4" fontWeight="bold" color="text.primary">
-          ${product.price.toFixed(2)}
+          {product.price.toLocaleString("vi-VN")} đ
         </Typography>
         {product.originalPrice && (
           <Typography
@@ -150,7 +160,7 @@ export function ProductInfo({ product }) {
             color="text.secondary"
             sx={{ textDecoration: "line-through" }}
           >
-            ${product.originalPrice.toFixed(2)}
+            {product.originalPrice.toLocaleString("vi-VN")} đ
           </Typography>
         )}
       </Box>
@@ -241,7 +251,7 @@ export function ProductInfo({ product }) {
       {/* Quantity & Actions */}
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
         <Typography variant="subtitle2" fontWeight="bold">
-          Quantity
+          Số lượng
         </Typography>
 
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
@@ -286,10 +296,10 @@ export function ProductInfo({ product }) {
             disableElevation
           >
             {addedToCart
-              ? "Added to Cart"
+              ? "Đã thêm!"
               : isAddingToCart
-                ? "Adding..."
-                : "Add to Cart"}
+                ? "Đang thêm..."
+                : "Thêm vào giỏ"}
           </Button>
 
           <IconButton
@@ -325,7 +335,7 @@ export function ProductInfo({ product }) {
           }}
           disableElevation
         >
-          {isBuyingNow ? "Processing..." : "Buy Now"}
+          {isBuyingNow ? "Đang xử lý..." : "Mua ngay"}
         </Button>
       </Box>
 

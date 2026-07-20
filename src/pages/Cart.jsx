@@ -20,11 +20,14 @@ import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 
 import { useCartStore } from "../store/useCartStore";
+import { useAuthStore } from "../store/useAuthStore";
 
 export default function Cart() {
   const navigate = useNavigate();
   const { cartItems, updateQuantity, removeFromCart } = useCartStore();
   const [selectedKeys, setSelectedKeys] = useState([]);
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const getItemKey = (item) => `${item.id}-${item.color}-${item.size}`;
 
@@ -50,8 +53,8 @@ export default function Cart() {
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
-  const shippingFee = subtotal === 0 ? 0 : subtotal > 50 ? 0 : 15;
-  const total = subtotal + shippingFee;
+
+  const total = subtotal;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -63,6 +66,19 @@ export default function Cart() {
         "Vui lòng tick chọn ít nhất 1 sản phẩm để thanh toán!",
       );
     }
+
+    if (!isAuthenticated) {
+      sessionStorage.setItem(
+        "pendingCartCheckout",
+        JSON.stringify([...selectedCartItems]),
+      );
+      sessionStorage.setItem("returnUrl", "/checkout");
+      navigate("/login");
+
+      toast.warning("Vui lòng đăng nhập để thanh toán!");
+      return;
+    }
+
     navigate("/checkout", { state: { selectedCartItems } });
   };
 
@@ -74,18 +90,15 @@ export default function Cart() {
         fontWeight="bold"
         sx={{ mb: 3, display: { xs: "none", md: "block" } }}
       >
-        Order Summary
+        Tổng quan đơn hàng
       </Typography>
+
       <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
         <Typography color="text.secondary">
-          Subtotal ({selectedKeys.length} items)
+          Tạm tính ({selectedKeys.length} sản phẩm)
         </Typography>
-        <Typography fontWeight="bold">${subtotal.toFixed(2)}</Typography>
-      </Box>
-      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-        <Typography color="text.secondary">Shipping</Typography>
         <Typography fontWeight="bold">
-          {shippingFee === 0 ? "Free" : `$${shippingFee.toFixed(2)}`}
+          {subtotal.toLocaleString("vi-VN")} đ
         </Typography>
       </Box>
 
@@ -106,10 +119,10 @@ export default function Cart() {
 
       <Box sx={{ display: "flex", justifyContent: "space-between", mb: 3 }}>
         <Typography variant="h6" fontWeight="bold">
-          Total
+          Tổng cộng
         </Typography>
         <Typography variant="h5" fontWeight="bold" color="primary.main">
-          ${total.toFixed(2)}
+          {total.toLocaleString("vi-VN")} đ
         </Typography>
       </Box>
 
@@ -120,7 +133,7 @@ export default function Cart() {
         size="large"
         sx={{ py: 1.5, fontWeight: "bold", borderRadius: 1 }}
       >
-        Proceed to Checkout
+        Thanh toán ({selectedKeys.length})
       </Button>
     </>
   );
@@ -164,7 +177,7 @@ export default function Cart() {
             color="primary.main"
             sx={{ lineHeight: 1.2 }}
           >
-            ${total.toFixed(2)}
+            {total.toLocaleString("vi-VN")} đ
           </Typography>
         </Box>
         <Button
@@ -177,7 +190,7 @@ export default function Cart() {
             borderRadius: 1,
           }}
         >
-          Checkout ({selectedKeys.length})
+          Thanh toán ({selectedKeys.length})
         </Button>
       </Box>
     </Box>
@@ -209,7 +222,7 @@ export default function Cart() {
           fontWeight="bold"
           sx={{ mb: 4, textAlign: { xs: "center", md: "left" } }}
         >
-          Your Cart
+          Giỏ hàng
         </Typography>
 
         {cartItems.length === 0 ? (
@@ -218,7 +231,7 @@ export default function Cart() {
               sx={{ fontSize: 80, color: "text.disabled", mb: 2 }}
             />
             <Typography variant="h6" fontWeight="bold">
-              Your cart is empty
+              Giỏ hàng của bạn trống
             </Typography>
             <Button
               component={Link}
@@ -227,7 +240,7 @@ export default function Cart() {
               size="large"
               sx={{ mt: 3, bgcolor: "primary.main" }}
             >
-              Continue Shopping
+              Tiếp tục mua sắm
             </Button>
           </Box>
         ) : (
@@ -325,7 +338,7 @@ export default function Cart() {
                           color="primary.main"
                           sx={{ mt: 0.5 }}
                         >
-                          ${item.price.toFixed(2)}
+                          {item.price.toLocaleString("vi-VN")} đ
                         </Typography>
                       </Box>
 

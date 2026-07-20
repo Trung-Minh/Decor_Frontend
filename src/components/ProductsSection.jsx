@@ -69,15 +69,15 @@ export function ProductsSection() {
               color="text.primary"
               gutterBottom
             >
-              Featured Products
+              Sản phẩm mới
             </Typography>
             <Typography
               variant="body1"
               color="text.secondary"
               sx={{ maxWidth: 600 }}
             >
-              Explore our most popular and newly arrived items that our
-              customers are loving right now.
+              Khám phá những sản phẩm mới nhất và phổ biến nhất mà khách hàng
+              của chúng tôi đang yêu thích.
             </Typography>
           </Box>
           <Button
@@ -134,7 +134,7 @@ export function ProductsSection() {
               },
             }}
           >
-            Load More Products
+            Xem nhiều sản phẩm hơn
           </Button>
         </Box>
       </Container>

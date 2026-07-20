@@ -1,4 +1,3 @@
-// client/src/components/AddressFormDialog.jsx
 import {
   Dialog,
   DialogTitle,
@@ -9,7 +8,6 @@ import {
   Button,
   Autocomplete,
 } from "@mui/material";
-
 import { useAddressData } from "../hooks/useAddressData";
 
 export default function AddressFormDialog({
@@ -22,18 +20,23 @@ export default function AddressFormDialog({
   setReceiverPhone,
   selectedProvince,
   setSelectedProvince,
+  selectedDistrict,
+  setSelectedDistrict, // 🛠️ THÊM STATE QUẬN/HUYỆN
   selectedWard,
   setSelectedWard,
   streetDetail,
   setStreetDetail,
   onSave,
 }) {
-  const { provinces, wards } = useAddressData(selectedProvince);
+  const { provinces, districts, wards } = useAddressData(
+    selectedProvince,
+    selectedDistrict,
+  );
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle fontWeight="bold">
-        {editingAddressId ? "Edit Address" : "Add New Address"}
+        {editingAddressId ? "Chỉnh sửa địa chỉ" : "Thêm địa chỉ mới"}
       </DialogTitle>
       <DialogContent dividers>
         <Box
@@ -74,7 +77,8 @@ export default function AddressFormDialog({
               value={provinces.find((p) => p.code === selectedProvince) || null}
               onChange={(event, newValue) => {
                 setSelectedProvince(newValue ? newValue.code : "");
-                setSelectedWard("");
+                setSelectedDistrict(""); // Reset Quận khi đổi Tỉnh
+                setSelectedWard(""); // Reset Xã khi đổi Tỉnh
               }}
               isOptionEqualToValue={(option, value) =>
                 option.code === value.code
@@ -84,6 +88,28 @@ export default function AddressFormDialog({
               )}
             />
           </Box>
+
+          <Box sx={{ gridColumn: { xs: "1 / -1", sm: "span 1" } }}>
+            <Autocomplete
+              fullWidth
+              size="small"
+              options={districts}
+              getOptionLabel={(option) => option.name}
+              value={districts.find((d) => d.code === selectedDistrict) || null}
+              onChange={(event, newValue) => {
+                setSelectedDistrict(newValue ? newValue.code : "");
+                setSelectedWard(""); // Reset Xã khi đổi Quận
+              }}
+              disabled={!selectedProvince}
+              isOptionEqualToValue={(option, value) =>
+                option.code === value.code
+              }
+              renderInput={(params) => (
+                <TextField {...params} label="Quận/Huyện" required />
+              )}
+            />
+          </Box>
+
           <Box sx={{ gridColumn: { xs: "1 / -1", sm: "span 1" } }}>
             <Autocomplete
               fullWidth
@@ -94,10 +120,10 @@ export default function AddressFormDialog({
               onChange={(event, newValue) =>
                 setSelectedWard(newValue ? newValue.code : "")
               }
+              disabled={!selectedDistrict}
               isOptionEqualToValue={(option, value) =>
                 option.code === value.code
               }
-              disabled={!selectedProvince}
               renderInput={(params) => (
                 <TextField {...params} label="Phường/Xã" required />
               )}
@@ -118,10 +144,10 @@ export default function AddressFormDialog({
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
         <Button onClick={onClose} color="inherit">
-          Cancel
+          Hủy bỏ
         </Button>
         <Button onClick={onSave} variant="contained" disableElevation>
-          Save Address
+          Lưu địa chỉ
         </Button>
       </DialogActions>
     </Dialog>

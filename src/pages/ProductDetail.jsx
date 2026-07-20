@@ -104,7 +104,7 @@ export default function ProductDetail() {
 
         <Box sx={{ mt: 6 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
-            Product Overview
+            Tổng quan
           </Typography>
           <Typography
             variant="body1"
@@ -130,7 +130,7 @@ export default function ProductDetail() {
       {/* Khu vực Sản phẩm liên quan */}
       <Container maxWidth="lg">
         <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>
-          You May Also Like
+          Sản phẩm liên quan
         </Typography>
         <Box
           sx={{

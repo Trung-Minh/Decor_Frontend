@@ -1,9 +1,8 @@
-// client/src/hooks/useCheckout.js
 import { toast } from "react-toastify";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
-import { createOrderApi } from "../apis/order.api";
+import { createOrderApi, calculateShippingFeeApi } from "../apis/order.api"; // 🛠️ Import thêm hàm mới
 import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { getProfileApi, addAddressApi } from "../apis/user.api";
@@ -20,9 +19,10 @@ export function useCheckout() {
     (state) => state.removePurchasedItems,
   );
 
-  const checkoutItems = buyNowItems || selectedCartItems || [];
+  const checkoutItems = useMemo(() => {
+    return buyNowItems || selectedCartItems || [];
+  }, [buyNowItems, selectedCartItems]);
 
-  // GỌI API LẤY DANH SÁCH ĐỊA CHỈ TRỰC TIẾP
   const [addresses, setAddresses] = useState([]);
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -37,7 +37,6 @@ export function useCheckout() {
     fetchAddresses();
   }, [user]);
 
-  // 🛠️ 2. DERIVED STATE TỰ ĐỘNG CHỌN ĐỊA CHỈ MẶC ĐỊNH
   const defaultAddr = addresses.find((a) => a.is_default) || addresses[0];
   const [manualAddressId, setManualAddressId] = useState(null);
 
@@ -47,11 +46,15 @@ export function useCheckout() {
       : defaultAddr
         ? defaultAddr._id
         : "";
-
   const setSelectedAddressId = setManualAddressId;
 
   const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [selectedVoucherCode, setSelectedVoucherCode] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // THÊM STATES CHO SHIPPING FEE
+  const [shippingFee, setShippingFee] = useState(0);
+  const [isCalculatingShip, setIsCalculatingShip] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -69,22 +72,58 @@ export function useCheckout() {
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
-  const shippingFee = subtotal > 50 ? 0 : 15;
+
+  // EFFECT: TỰ ĐỘNG TÍNH PHÍ SHIP KHI ĐỔI ĐỊA CHỈ HOẶC ĐỔI MÓN HÀNG
+  useEffect(() => {
+    const fetchShippingFee = async () => {
+      if (!selectedAddressId || checkoutItems.length === 0) {
+        setShippingFee(0);
+        return;
+      }
+
+      // Tìm địa chỉ đang được chọn
+      const address = addresses.find((a) => a._id === selectedAddressId);
+      if (!address || !address.ward?.code || !address.district?.code) return;
+
+      setIsCalculatingShip(true);
+      try {
+        const formattedItems = checkoutItems.map((item) => ({
+          product_id: item.product_id || item.id,
+          quantity: item.quantity,
+        }));
+
+        const payload = {
+          items: formattedItems,
+          to_district_id: address.district.code,
+          to_ward_code: address.ward.code,
+        };
+
+        const res = await calculateShippingFeeApi(payload);
+        setShippingFee(res.shipping_fee || 0);
+      } catch (error) {
+        console.error("Lỗi tính phí ship:", error);
+        setShippingFee(30000);
+      } finally {
+        setIsCalculatingShip(false);
+      }
+    };
+
+    fetchShippingFee();
+  }, [selectedAddressId, addresses, checkoutItems]);
+
   const total = subtotal + shippingFee;
 
-  // 🛠️ 3. HÀM THÊM ĐỊA CHỈ MỚI TỪ FORM DIALOG
   const addNewAddress = async (payload, onSuccess) => {
     try {
       const res = await addAddressApi(payload);
-      setAddresses(res.user.addresses); // Cập nhật lại mảng địa chỉ ngay lập tức
+      setAddresses(res.user.addresses);
       toast.success("Đã thêm địa chỉ mới!");
 
-      // Tự động chọn luôn địa chỉ vừa thêm (thường nằm cuối mảng)
       const newAddressesList = res.user.addresses;
       if (newAddressesList.length > 0) {
         setManualAddressId(newAddressesList[newAddressesList.length - 1]._id);
       }
-      if (onSuccess) onSuccess(); // Đóng Modal
+      if (onSuccess) onSuccess();
     } catch (e) {
       toast.error(
         "Thêm địa chỉ thất bại: " + (e.response?.data?.message || ""),
@@ -97,15 +136,14 @@ export function useCheckout() {
       return toast.warning("Vui lòng chọn địa chỉ giao hàng!");
     setIsProcessing(true);
     try {
-      // Lấy toàn bộ thông tin địa chỉ từ mảng
       const fullAddress = addresses.find((a) => a._id === selectedAddressId);
 
-      // LỌC LẠI: Chỉ lấy đúng 5 trường mà Backend cần
       const delivery_address = {
         receiver_name: fullAddress.receiver_name,
         receiver_phone: fullAddress.receiver_phone,
         street_detail: fullAddress.street_detail,
         ward: fullAddress.ward,
+        district: fullAddress.district,
         province: fullAddress.province,
       };
 
@@ -118,7 +156,6 @@ export function useCheckout() {
         size: item.size,
       }));
 
-      // Payload gửi đi lúc này đã sạch sẽ, khớp 100% với Joi
       const payload = {
         items: formattedItems,
         delivery_address,
@@ -156,5 +193,8 @@ export function useCheckout() {
     shippingFee,
     total,
     addNewAddress,
+    selectedVoucherCode,
+    setSelectedVoucherCode,
+    isCalculatingShip,
   };
 }
