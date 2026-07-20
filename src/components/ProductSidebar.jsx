@@ -43,7 +43,7 @@ export function ProductSidebar({
 
       {/* Danh mục */}
       <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-        Categories
+        Danh mục
       </Typography>
       <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 4 }}>
         {categories.map((category) => {
@@ -86,55 +86,55 @@ export function ProductSidebar({
 
       {/* Lọc Giá */}
       <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-        Price Range
+        Khoảng giá
       </Typography>
       <FormGroup sx={{ mb: 4 }}>
         <FormControlLabel
           control={
             <Checkbox
               size="small"
-              checked={priceFilters.includes("under50")}
-              onChange={() => handlePriceToggle("under50")}
+              checked={priceFilters.includes("under500k")}
+              onChange={() => handlePriceToggle("under500k")}
             />
           }
-          label="Under $50"
+          label="Dưới 500.000đ"
         />
         <FormControlLabel
           control={
             <Checkbox
               size="small"
-              checked={priceFilters.includes("50-100")}
-              onChange={() => handlePriceToggle("50-100")}
+              checked={priceFilters.includes("500k-1m")}
+              onChange={() => handlePriceToggle("500k-1m")}
             />
           }
-          label="$50 - $100"
+          label="500.000đ - 1.000.000đ"
         />
         <FormControlLabel
           control={
             <Checkbox
               size="small"
-              checked={priceFilters.includes("100-200")}
-              onChange={() => handlePriceToggle("100-200")}
+              checked={priceFilters.includes("1m-2m")}
+              onChange={() => handlePriceToggle("1m-2m")}
             />
           }
-          label="$100 - $200"
+          label="1.000.000đ - 2.000.000đ"
         />
         <FormControlLabel
           control={
             <Checkbox
               size="small"
-              checked={priceFilters.includes("over200")}
-              onChange={() => handlePriceToggle("over200")}
+              checked={priceFilters.includes("over2m")}
+              onChange={() => handlePriceToggle("over2m")}
             />
           }
-          label="Over $200"
+          label="Trên 2.000.000đ"
         />
       </FormGroup>
       <Divider sx={{ mb: 4 }} />
 
       {/* Lọc Đánh giá */}
       <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-        Rating
+        Đánh giá
       </Typography>
       <FormGroup>
         {[5, 4, 3, 2, 1].map((rating) => (

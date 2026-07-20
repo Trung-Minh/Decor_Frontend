@@ -111,15 +111,15 @@ export function CategoriesSection() {
               color="text.primary"
               gutterBottom
             >
-              Shop by Category
+              Mua theo danh mục
             </Typography>
             <Typography
               variant="body1"
               color="text.secondary"
               sx={{ maxWidth: 600 }}
             >
-              Discover our carefully curated collections designed to bring
-              warmth and character to every corner of your home.
+              Khám phá bộ sưu tập được chọn lọc kỹ lưỡng, được thiết kế để mang
+              lại sự ấm áp và nét riêng tư cho từng góc nhà của bạn.
             </Typography>
           </Box>
           <Box sx={{ display: { xs: "none", md: "flex" }, gap: 1 }}>

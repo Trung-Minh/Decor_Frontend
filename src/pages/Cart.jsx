@@ -1,50 +1,209 @@
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import {
   Box,
   Container,
   Typography,
-  Grid,
   Card,
   CardContent,
   Button,
   IconButton,
   Divider,
   Breadcrumbs,
-  OutlinedInput,
-  InputAdornment,
+  Checkbox,
 } from "@mui/material";
-import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
 import RemoveIcon from "@mui/icons-material/Remove";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 
-import { useEffect } from "react";
 import { useCartStore } from "../store/useCartStore";
+import { useAuthStore } from "../store/useAuthStore";
 
 export default function Cart() {
-  // Lấy thẳng data và action từ Zustand Store
+  const navigate = useNavigate();
   const { cartItems, updateQuantity, removeFromCart } = useCartStore();
+  const [selectedKeys, setSelectedKeys] = useState([]);
 
-  // Tính toán tổng tiền
-  const subtotal = cartItems.reduce(
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const getItemKey = (item) => `${item.id}-${item.color}-${item.size}`;
+
+  const handleSelectItem = (key) => {
+    setSelectedKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  };
+
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedKeys(cartItems.map(getItemKey));
+    } else {
+      setSelectedKeys([]);
+    }
+  };
+
+  const selectedCartItems = cartItems.filter((item) =>
+    selectedKeys.includes(getItemKey(item)),
+  );
+
+  const subtotal = selectedCartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
-  // Nếu giỏ trống hoặc trên $50 thì freeship, ngược lại phí $15
-  const shippingFee = subtotal === 0 ? 0 : subtotal > 50 ? 0 : 15;
-  const total = subtotal + shippingFee;
+
+  const total = subtotal;
 
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: "instant",
-    });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
+  const handleProceedToCheckout = () => {
+    if (selectedCartItems.length === 0) {
+      return toast.warning(
+        "Vui lòng tick chọn ít nhất 1 sản phẩm để thanh toán!",
+      );
+    }
+
+    if (!isAuthenticated) {
+      sessionStorage.setItem(
+        "pendingCartCheckout",
+        JSON.stringify([...selectedCartItems]),
+      );
+      sessionStorage.setItem("returnUrl", "/checkout");
+      navigate("/login");
+
+      toast.warning("Vui lòng đăng nhập để thanh toán!");
+      return;
+    }
+
+    navigate("/checkout", { state: { selectedCartItems } });
+  };
+
+  // Khối Summary Content dùng chung để tái sử dụng
+  const summaryContent = (
+    <>
+      <Typography
+        variant="h5"
+        fontWeight="bold"
+        sx={{ mb: 3, display: { xs: "none", md: "block" } }}
+      >
+        Tổng quan đơn hàng
+      </Typography>
+
+      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
+        <Typography color="text.secondary">
+          Tạm tính ({selectedKeys.length} sản phẩm)
+        </Typography>
+        <Typography fontWeight="bold">
+          {subtotal.toLocaleString("vi-VN")} đ
+        </Typography>
+      </Box>
+
+      <Divider sx={{ mt: 2, mb: 1 }} />
+
+      {/* 🛠️ CHUYỂN NÚT CHỌN TẤT CẢ VÀO ĐÂY */}
+      <Box sx={{ display: "flex", alignItems: "center", ml: -1.5, mb: 1 }}>
+        <Checkbox
+          checked={
+            cartItems.length > 0 && selectedKeys.length === cartItems.length
+          }
+          onChange={handleSelectAll}
+        />
+        <Typography fontWeight="bold" color="text.secondary">
+          Chọn tất cả ({cartItems.length} sản phẩm)
+        </Typography>
+      </Box>
+
+      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 3 }}>
+        <Typography variant="h6" fontWeight="bold">
+          Tổng cộng
+        </Typography>
+        <Typography variant="h5" fontWeight="bold" color="primary.main">
+          {total.toLocaleString("vi-VN")} đ
+        </Typography>
+      </Box>
+
+      <Button
+        onClick={handleProceedToCheckout}
+        fullWidth
+        variant="contained"
+        size="large"
+        sx={{ py: 1.5, fontWeight: "bold", borderRadius: 1 }}
+      >
+        Thanh toán ({selectedKeys.length})
+      </Button>
+    </>
+  );
+
+  const compactBottomBar = (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 1,
+      }}
+    >
+      {/* NÚT CHỌN TẤT CẢ CHUYỂN XUỐNG ĐÂY */}
+      <Box sx={{ display: "flex", alignItems: "center", ml: -1.5 }}>
+        <Checkbox
+          checked={
+            cartItems.length > 0 && selectedKeys.length === cartItems.length
+          }
+          onChange={handleSelectAll}
+        />
+        <Typography variant="body2" fontWeight="bold" color="text.secondary">
+          Chọn tất cả ({cartItems.length})
+        </Typography>
+      </Box>
+
+      {/* TỔNG THANH TOÁN VÀ NÚT CHECKOUT */}
+      <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
+        <Box sx={{ textAlign: "right" }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            fontWeight="bold"
+            sx={{ display: "block", mb: -0.5 }}
+          >
+            Tổng thanh toán
+          </Typography>
+          <Typography
+            variant="h6"
+            fontWeight="bold"
+            color="primary.main"
+            sx={{ lineHeight: 1.2 }}
+          >
+            {total.toLocaleString("vi-VN")} đ
+          </Typography>
+        </Box>
+        <Button
+          onClick={handleProceedToCheckout}
+          variant="contained"
+          sx={{
+            py: 1,
+            px: { xs: 2, sm: 3 },
+            fontWeight: "bold",
+            borderRadius: 1,
+          }}
+        >
+          Thanh toán ({selectedKeys.length})
+        </Button>
+      </Box>
+    </Box>
+  );
+
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", pb: 10 }}>
-      {/* Breadcrumb */}
+    <Box
+      sx={{
+        bgcolor: "background.default",
+        minHeight: "100vh",
+        pb: 2,
+      }}
+    >
       <Container maxWidth="lg" sx={{ pt: 4, pb: 4 }}>
         <Breadcrumbs
           separator={<NavigateNextIcon fontSize="small" />}
@@ -58,69 +217,93 @@ export default function Cart() {
       </Container>
 
       <Container maxWidth="lg">
-        <Typography variant="h4" fontWeight="bold" sx={{ mb: 4 }}>
-          Your Cart
+        <Typography
+          variant="h4"
+          fontWeight="bold"
+          sx={{ mb: 4, textAlign: { xs: "center", md: "left" } }}
+        >
+          Giỏ hàng
         </Typography>
 
         {cartItems.length === 0 ? (
-          // Trạng thái giỏ hàng trống
           <Box sx={{ textAlign: "center", py: 8 }}>
             <ShoppingBagOutlinedIcon
               sx={{ fontSize: 80, color: "text.disabled", mb: 2 }}
             />
             <Typography variant="h6" fontWeight="bold">
-              Your cart is empty
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 4 }}>
-              Looks like you haven't added anything to your cart yet.
+              Giỏ hàng của bạn trống
             </Typography>
             <Button
               component={Link}
               to="/products"
               variant="contained"
               size="large"
-              sx={{ bgcolor: "primary.main" }}
+              sx={{ mt: 3, bgcolor: "primary.main" }}
             >
-              Continue Shopping
+              Tiếp tục mua sắm
             </Button>
           </Box>
         ) : (
-          // Giao diện khi có sản phẩm
-          <Grid container spacing={4}>
-            {/* Cột trái: Danh sách sản phẩm */}
-            <Grid xs={12} md={8}>
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                md: "7.5fr 4.5fr",
+                lg: "8fr 4fr",
+              },
+              gap: 3,
+              justifyItems: "center",
+            }}
+          >
+            {/* CỘT TRÁI: Căn giữa trên Mobile, tự bung full theo tỷ lệ lưới ở Desktop */}
+            <Box
+              sx={{
+                width: "100%",
+                maxWidth: { xs: "100%", sm: "640px", md: "100%" },
+              }}
+            >
+              {/* Danh sách các Item */}
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 {cartItems.map((item) => (
                   <Card
-                    key={`${item.id}-${item.color}-${item.size}`}
+                    key={getItemKey(item)}
                     variant="outlined"
-                    sx={{ borderRadius: 2 }}
+                    sx={{ borderRadius: 1, overflow: "hidden" }}
                   >
                     <CardContent
                       sx={{
                         display: "flex",
                         alignItems: "center",
-                        p: 2,
-                        "&:last-child": { pb: 2 },
-                        flexDirection: { xs: "column", sm: "row" },
-                        gap: 2,
+                        p: { xs: 1.5, sm: 2 },
+                        "&:last-child": { pb: { xs: 1.5, sm: 2 } },
+                        flexDirection: "row", // 🛠️ Luôn giữ layout ngang
+                        gap: { xs: 1.5, sm: 2 },
+                        textAlign: "left",
                       }}
                     >
+                      {/* Checkbox: Hiện trên mọi kích thước màn hình */}
+                      <Checkbox
+                        checked={selectedKeys.includes(getItemKey(item))}
+                        onChange={() => handleSelectItem(getItemKey(item))}
+                        sx={{ p: { xs: 0, sm: 1 } }}
+                      />
+
+                      {/* Ảnh sản phẩm: Thu nhỏ lại một chút trên mobile */}
                       <Box
                         component={Link}
                         to={`/productDetail?id=${item.id}`}
                         sx={{
                           display: "block",
                           flexShrink: 0,
-                          width: { xs: "100%", sm: 100 },
-                          height: 100,
-                          borderRadius: 1,
+                          width: { xs: 70, sm: 100 },
+                          height: { xs: 70, sm: 100 },
+                          borderRadius: 1.5,
                           overflow: "hidden",
                           textDecoration: "none",
                           bgcolor: "grey.200",
                         }}
                       >
-                        {/* Ảnh sản phẩm */}
                         <Box
                           component="img"
                           src={item.image || "/images/placeholder.avif"}
@@ -129,51 +312,64 @@ export default function Cart() {
                             width: "100%",
                             height: "100%",
                             objectFit: "cover",
-                            transition: "opacity 0.2s",
-                            "&:hover": { opacity: 0.8 },
                           }}
                         />
                       </Box>
 
-                      {/* Thông tin sản phẩm */}
-                      <Box sx={{ flex: 1 }}>
-                        <Typography variant="subtitle1" fontWeight="bold">
+                      {/* Thông tin: minWidth: 0 kết hợp noWrap để tạo dấu ... */}
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography
+                          variant="subtitle1"
+                          fontWeight="bold"
+                          noWrap
+                        >
                           {item.name}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          Color: {item.color}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          Size: {item.size}
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          noWrap
+                        >
+                          Color: {item.color} | Size: {item.size}
                         </Typography>
                         <Typography
                           variant="subtitle1"
                           fontWeight="bold"
                           color="primary.main"
-                          sx={{ mt: 1 }}
+                          sx={{ mt: 0.5 }}
                         >
-                          ${item.price.toFixed(2)}
+                          {item.price.toLocaleString("vi-VN")} đ
                         </Typography>
                       </Box>
 
-                      {/* Điều chỉnh số lượng & Xóa */}
+                      {/* Khối Hành động: Ép dọc giống Desktop */}
                       <Box
                         sx={{
                           display: "flex",
-                          flexDirection: { xs: "row", sm: "column" },
-                          alignItems: "center",
+                          flexDirection: "column",
+                          alignItems: "flex-end",
                           justifyContent: "space-between",
-                          gap: 2,
-                          width: { xs: "100%", sm: "auto" },
+                          gap: 1.5,
                         }}
                       >
+                        <IconButton
+                          color="error"
+                          onClick={() =>
+                            removeFromCart(item.id, item.color, item.size)
+                          }
+                          size="small"
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+
                         <Box
                           sx={{
                             display: "flex",
                             alignItems: "center",
                             border: "1px solid",
                             borderColor: "divider",
-                            borderRadius: 1,
+                            borderRadius: 1.5,
+                            bgcolor: "background.paper",
                           }}
                         >
                           <IconButton
@@ -182,10 +378,13 @@ export default function Cart() {
                               updateQuantity(item.id, item.color, item.size, -1)
                             }
                             disabled={item.quantity <= 1}
+                            sx={{ p: { xs: 0.5, sm: 1 } }}
                           >
                             <RemoveIcon fontSize="small" />
                           </IconButton>
-                          <Typography sx={{ px: 2, fontWeight: "bold" }}>
+                          <Typography
+                            sx={{ px: { xs: 1, sm: 1.5 }, fontWeight: "bold" }}
+                          >
                             {item.quantity}
                           </Typography>
                           <IconButton
@@ -193,118 +392,56 @@ export default function Cart() {
                             onClick={() =>
                               updateQuantity(item.id, item.color, item.size, 1)
                             }
+                            sx={{ p: { xs: 0.5, sm: 1 } }}
                           >
                             <AddIcon fontSize="small" />
                           </IconButton>
                         </Box>
-
-                        <IconButton
-                          color="error"
-                          onClick={() =>
-                            removeFromCart(item.id, item.color, item.size)
-                          }
-                          sx={{ ml: { sm: "auto" } }}
-                        >
-                          <DeleteIcon />
-                        </IconButton>
                       </Box>
                     </CardContent>
                   </Card>
                 ))}
               </Box>
-            </Grid>
+            </Box>
 
-            {/* Cột phải: Tóm tắt đơn hàng */}
-            <Grid xs={12} md={4}>
+            {/* 🛠️ CỘT PHẢI: Khối Order Summary. Chỉ hiện thị khi >= 900px (md) */}
+            <Box sx={{ width: "100%", display: { xs: "none", md: "block" } }}>
               <Card
                 variant="outlined"
-                sx={{ borderRadius: 2, position: "sticky", top: 100 }}
+                sx={{
+                  borderRadius: 1,
+                  position: "sticky",
+                  top: 100,
+                  p: 1,
+                  boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
+                }}
               >
-                <CardContent sx={{ p: 3 }}>
-                  <Typography variant="h6" fontWeight="bold" sx={{ mb: 3 }}>
-                    Order Summary
-                  </Typography>
-
-                  <Box
-                    sx={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      mb: 2,
-                    }}
-                  >
-                    <Typography color="text.secondary">Subtotal</Typography>
-                    <Typography fontWeight="bold">
-                      ${subtotal.toFixed(2)}
-                    </Typography>
-                  </Box>
-
-                  <Box
-                    sx={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      mb: 2,
-                    }}
-                  >
-                    <Typography color="text.secondary">Shipping</Typography>
-                    <Typography fontWeight="bold">
-                      {shippingFee === 0
-                        ? "Free"
-                        : `$${shippingFee.toFixed(2)}`}
-                    </Typography>
-                  </Box>
-
-                  <Divider sx={{ my: 2 }} />
-
-                  <Box
-                    sx={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      mb: 3,
-                    }}
-                  >
-                    <Typography variant="h6" fontWeight="bold">
-                      Total
-                    </Typography>
-                    <Typography
-                      variant="h6"
-                      fontWeight="bold"
-                      color="primary.main"
-                    >
-                      ${total.toFixed(2)}
-                    </Typography>
-                  </Box>
-
-                  <OutlinedInput
-                    fullWidth
-                    size="small"
-                    placeholder="Promo code"
-                    sx={{ mb: 3 }}
-                    endAdornment={
-                      <InputAdornment position="end">
-                        <Button
-                          variant="text"
-                          sx={{ minWidth: "auto", fontWeight: "bold" }}
-                        >
-                          Apply
-                        </Button>
-                      </InputAdornment>
-                    }
-                  />
-
-                  <Button
-                    fullWidth
-                    variant="contained"
-                    size="large"
-                    sx={{ py: 1.5, fontWeight: "bold" }}
-                  >
-                    Proceed to Checkout
-                  </Button>
-                </CardContent>
+                <CardContent>{summaryContent}</CardContent>
               </Card>
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         )}
       </Container>
+
+      {/* BOX ĐẶC BIỆT: Sticky Bottom Bar dành cho Màn hình nhỏ (<900px) */}
+      {cartItems.length > 0 && (
+        <Box
+          sx={{
+            display: { xs: "block", md: "none" },
+            position: "sticky",
+            bottom: 0,
+            bgcolor: "background.paper",
+            boxShadow: "0 -4px 15px rgba(0,0,0,0.05)",
+            borderTop: "1px solid",
+            borderColor: "divider",
+            zIndex: 1000,
+            p: 1.5,
+            mt: 4,
+          }}
+        >
+          <Container maxWidth="sm">{compactBottomBar}</Container>
+        </Box>
+      )}
     </Box>
   );
 }

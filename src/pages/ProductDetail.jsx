@@ -12,12 +12,12 @@ import {
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 
-import { useProductDetail } from "../hooks/useProductDetail";
-import { ProductImageGallery } from "../components/ProductImageGallery";
 import { ProductInfo } from "../components/ProductInfo";
 import { ProductCard } from "../components/ProductCard";
-import { ProductCommitments } from "../components/ProductCommitments";
 import { ProductTabs } from "../components/ProductTabs";
+import { useProductDetail } from "../hooks/useProductDetail";
+import { ProductCommitments } from "../components/ProductCommitments";
+import { ProductImageGallery } from "../components/ProductImageGallery";
 
 export default function ProductDetail() {
   const {
@@ -104,7 +104,7 @@ export default function ProductDetail() {
 
         <Box sx={{ mt: 6 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
-            Product Overview
+            Tổng quan
           </Typography>
           <Typography
             variant="body1"
@@ -130,7 +130,7 @@ export default function ProductDetail() {
       {/* Khu vực Sản phẩm liên quan */}
       <Container maxWidth="lg">
         <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>
-          You May Also Like
+          Sản phẩm liên quan
         </Typography>
         <Box
           sx={{

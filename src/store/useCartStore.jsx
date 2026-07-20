@@ -204,6 +204,24 @@ export const useCartStore = create(
         const { isAuthenticated } = useAuthStore.getState();
         if (isAuthenticated) syncCartApi({ action: "CLEAR" });
       },
+
+      removePurchasedItems: async (purchasedItems) => {
+        const currentItems = get().cartItems;
+        const newCart = currentItems.filter(
+          (cartItem) =>
+            !purchasedItems.some(
+              (pItem) =>
+                pItem.id === cartItem.id &&
+                pItem.color === cartItem.color &&
+                pItem.size === cartItem.size,
+            ),
+        );
+        set({ cartItems: newCart });
+
+        const { isAuthenticated } = useAuthStore.getState();
+        if (isAuthenticated)
+          syncCartApi({ action: "SYNC_ALL", cartItems: newCart });
+      },
     }),
     { name: "decor-ecommerce-cart" },
   ),

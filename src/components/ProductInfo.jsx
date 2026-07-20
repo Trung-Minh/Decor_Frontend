@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Box,
   Typography,
@@ -8,17 +9,20 @@ import {
   Divider,
   Rating,
 } from "@mui/material";
+
+import AddIcon from "@mui/icons-material/Add";
 import CheckIcon from "@mui/icons-material/Check";
+import RemoveIcon from "@mui/icons-material/Remove";
+import FlashOnIcon from "@mui/icons-material/FlashOn";
+import FavoriteIcon from "@mui/icons-material/Favorite";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import FlashOnIcon from "@mui/icons-material/FlashOn";
-import AddIcon from "@mui/icons-material/Add";
-import RemoveIcon from "@mui/icons-material/Remove";
 
+import { useAuthStore } from "../store/useAuthStore";
 import { useCartStore } from "../store/useCartStore";
 
 export function ProductInfo({ product }) {
+  const { isAuthenticated } = useAuthStore();
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0]?.name);
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0]);
@@ -29,6 +33,7 @@ export function ProductInfo({ product }) {
   const [addedToCart, setAddedToCart] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
 
+  const navigate = useNavigate();
   const addToCart = useCartStore((state) => state.addToCart);
 
   const discount = product.originalPrice
@@ -66,12 +71,26 @@ export function ProductInfo({ product }) {
 
   const handleBuyNow = () => {
     setIsBuyingNow(true);
-    setTimeout(() => {
-      setIsBuyingNow(false);
-      alert(
-        `Proceeding to checkout with ${quantity} x ${product.name} (${selectedColor} / ${selectedSize})`,
-      );
-    }, 800);
+    const buyNowItem = {
+      product_id: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: quantity,
+      color: selectedColor,
+      size: selectedSize,
+      image: product.images?.[0],
+    };
+
+    if (!isAuthenticated) {
+      sessionStorage.setItem("pendingBuyNow", JSON.stringify([buyNowItem]));
+      sessionStorage.setItem("returnUrl", "/checkout");
+      navigate("/login");
+      setTimeout(() => setIsBuyingNow(false), 500);
+      return;
+    }
+
+    navigate("/checkout", { state: { buyNowItems: [buyNowItem] } });
+    setTimeout(() => setIsBuyingNow(false), 500);
   };
 
   return (
@@ -81,7 +100,7 @@ export function ProductInfo({ product }) {
         {product.inStock ? (
           <Chip
             icon={<CheckIcon fontSize="small" />}
-            label="In Stock"
+            label="Sẵn hàng"
             size="small"
             sx={{
               bgcolor: "rgba(74, 107, 93, 0.15)",
@@ -94,7 +113,7 @@ export function ProductInfo({ product }) {
         )}
         {discount > 0 && (
           <Chip
-            label={`Save ${discount}%`}
+            label={`Giảm ${discount}%`}
             color="error"
             size="small"
             sx={{ fontWeight: "bold" }}
@@ -131,8 +150,9 @@ export function ProductInfo({ product }) {
 
       {/* Price */}
       <Box sx={{ display: "flex", alignItems: "baseline", gap: 2 }}>
+        {/* 🛠️ SỬA FORMAT GIÁ */}
         <Typography variant="h4" fontWeight="bold" color="text.primary">
-          ${product.price.toFixed(2)}
+          {product.price.toLocaleString("vi-VN")} đ
         </Typography>
         {product.originalPrice && (
           <Typography
@@ -140,7 +160,7 @@ export function ProductInfo({ product }) {
             color="text.secondary"
             sx={{ textDecoration: "line-through" }}
           >
-            ${product.originalPrice.toFixed(2)}
+            {product.originalPrice.toLocaleString("vi-VN")} đ
           </Typography>
         )}
       </Box>
@@ -231,7 +251,7 @@ export function ProductInfo({ product }) {
       {/* Quantity & Actions */}
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
         <Typography variant="subtitle2" fontWeight="bold">
-          Quantity
+          Số lượng
         </Typography>
 
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
@@ -276,10 +296,10 @@ export function ProductInfo({ product }) {
             disableElevation
           >
             {addedToCart
-              ? "Added to Cart"
+              ? "Đã thêm!"
               : isAddingToCart
-                ? "Adding..."
-                : "Add to Cart"}
+                ? "Đang thêm..."
+                : "Thêm vào giỏ"}
           </Button>
 
           <IconButton
@@ -305,7 +325,6 @@ export function ProductInfo({ product }) {
           variant="contained"
           size="large"
           onClick={handleBuyNow}
-          disabled={!product.inStock || isBuyingNow}
           startIcon={<FlashOnIcon />}
           sx={{
             width: "100%",
@@ -316,7 +335,7 @@ export function ProductInfo({ product }) {
           }}
           disableElevation
         >
-          {isBuyingNow ? "Processing..." : "Buy Now"}
+          {isBuyingNow ? "Đang xử lý..." : "Mua ngay"}
         </Button>
       </Box>
 

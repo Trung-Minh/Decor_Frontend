@@ -136,7 +136,7 @@ export function MobileDrawer({
               fontWeight="bold"
               sx={{ mb: 2, textAlign: "center" }}
             >
-              Hi, {user?.fullname || "User"}
+              Chào, {user?.fullname || "User"}
             </Typography>
             <Button
               onClick={() => {
@@ -148,7 +148,7 @@ export function MobileDrawer({
               fullWidth
               sx={{ textTransform: "none" }}
             >
-              Logout
+              Đăng xuất
             </Button>
           </Box>
         ) : (
@@ -160,7 +160,7 @@ export function MobileDrawer({
             fullWidth
             sx={{ textTransform: "none" }}
           >
-            Sign In
+            Đăng nhập
           </Button>
         )}
       </Box>

@@ -128,8 +128,9 @@ export function Footer() {
               color="text.secondary"
               sx={{ mb: 3, lineHeight: 1.6 }}
             >
-              Curating beautiful spaces with thoughtfully designed home decor
-              and furniture since 2018.
+              KaThoDe là cửa hàng trực tuyến hàng đầu về sản phẩm trang trí,
+              mang đến cho bạn những sản phẩm chất lượng cao và thiết kế độc đáo
+              để làm đẹp không gian sống của bạn.
             </Typography>
 
             <Stack direction="row" spacing={1}>
@@ -288,13 +289,13 @@ export function Footer() {
             aria-label="scroll back to top"
             sx={{
               position: "fixed",
-              bottom: { xs: 20, md: 40 }, // Cách đáy màn hình
-              right: { xs: 20, md: 40 }, // Cách mép phải màn hình
+              bottom: { xs: 80, md: 40 },
+              right: { xs: 5, md: 40 },
               zIndex: 9999,
               boxShadow: 3,
               "&:hover": {
                 bgcolor: "primary.dark",
-                transform: "scale(1.1)", // Hiệu ứng phóng to nhẹ khi di chuột
+                transform: "scale(1.1)",
                 transition: "all 0.2s ease-in-out",
               },
             }}

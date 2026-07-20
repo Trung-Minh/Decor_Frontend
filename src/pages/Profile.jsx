@@ -42,6 +42,8 @@ export default function Profile() {
     setReceiverPhone,
     selectedProvince,
     setSelectedProvince,
+    selectedDistrict,
+    setSelectedDistrict,
     selectedWard,
     setSelectedWard,
     streetDetail,
@@ -61,7 +63,7 @@ export default function Profile() {
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 6 }}>
       <Container maxWidth="md">
         <Typography variant="h4" fontWeight="bold" sx={{ mb: 4 }}>
-          My Account
+          Thông tin tài khoản
         </Typography>
         <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
           <Box
@@ -77,11 +79,11 @@ export default function Profile() {
               centered
             >
               <Tab
-                label="Personal Info"
+                label="Thông tin cá nhân"
                 sx={{ fontWeight: "bold", textTransform: "none" }}
               />
               <Tab
-                label="Addresses"
+                label="Địa chỉ giao hàng"
                 sx={{ fontWeight: "bold", textTransform: "none" }}
               />
             </Tabs>
@@ -107,14 +109,14 @@ export default function Profile() {
                   }}
                 >
                   <Typography variant="h6" fontWeight="bold">
-                    Saved Addresses
+                    Địa chỉ đã lưu
                   </Typography>
                   <Button
                     startIcon={<AddIcon />}
                     variant="outlined"
                     onClick={handleOpenAddDialog}
                   >
-                    Add New
+                    Thêm mới
                   </Button>
                 </Box>
 
@@ -163,7 +165,7 @@ export default function Profile() {
                               {addr.is_default && (
                                 <Chip
                                   icon={<CheckCircleIcon />}
-                                  label="Default"
+                                  label="Mặc định"
                                   size="small"
                                   color="primary"
                                   sx={{ height: 20 }}
@@ -175,7 +177,7 @@ export default function Profile() {
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
                               {addr.street_detail}, {addr.ward?.name},{" "}
-                              {addr.province?.name}
+                              {addr.district?.name}, {addr.province?.name}
                             </Typography>
                           </Box>
                           <Box
@@ -190,7 +192,7 @@ export default function Profile() {
                                 size="small"
                                 onClick={() => handleSetDefault(addr._id)}
                               >
-                                Set Default
+                                Đặt làm mặc định
                               </Button>
                             )}
                             <IconButton
@@ -231,6 +233,8 @@ export default function Profile() {
         setReceiverPhone={setReceiverPhone}
         selectedProvince={selectedProvince}
         setSelectedProvince={setSelectedProvince}
+        selectedDistrict={selectedDistrict}
+        setSelectedDistrict={setSelectedDistrict}
         selectedWard={selectedWard}
         setSelectedWard={setSelectedWard}
         streetDetail={streetDetail}

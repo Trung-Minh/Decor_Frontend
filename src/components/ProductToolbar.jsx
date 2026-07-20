@@ -9,12 +9,29 @@ import {
 } from "@mui/material";
 import { FilterList, GridView, ViewList } from "@mui/icons-material";
 
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+
 const sortOptions = [
-  { value: "featured", label: "Featured" },
-  { value: "newest", label: "Newest" },
-  { value: "price-low", label: "Price: Low to High" },
-  { value: "price-high", label: "Price: High to Low" },
-  { value: "rating", label: "Highest Rated" },
+  { value: "featured", label: "Nổi bật" },
+  { value: "newest", label: "Mới nhất" },
+  {
+    value: "price-low",
+    label: (
+      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+        Giá <ArrowUpwardIcon fontSize="small" />
+      </Box>
+    ),
+  },
+  {
+    value: "price-high",
+    label: (
+      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+        Giá <ArrowDownwardIcon fontSize="small" />
+      </Box>
+    ),
+  },
+  { value: "rating", label: "Đánh giá" },
 ];
 
 export function ProductToolbar({

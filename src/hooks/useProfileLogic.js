@@ -15,6 +15,7 @@ import {
 export function useProfileLogic() {
   const { accessToken, updateUser } = useAuthStore();
   const [tabValue, setTabValue] = useState(0);
+  const [selectedDistrict, setSelectedDistrict] = useState("");
 
   // States thông tin cá nhân
   const [profileData, setProfileData] = useState({
@@ -39,7 +40,10 @@ export function useProfileLogic() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [addressIdToDelete, setAddressIdToDelete] = useState(null);
 
-  const { getProvinceName, getWardName } = useAddressData(selectedProvince);
+  const { getProvinceName, getDistrictName, getWardName } = useAddressData(
+    selectedProvince,
+    selectedDistrict,
+  );
 
   // --- LOGIC FETCH DỮ LIỆU ---
   useEffect(() => {
@@ -109,6 +113,7 @@ export function useProfileLogic() {
     setReceiverName(profileData.fullname || "");
     setReceiverPhone(profileData.phone || "");
     setSelectedProvince("");
+    setSelectedDistrict("");
     setSelectedWard("");
     setStreetDetail("");
     setOpenDialog(true);
@@ -120,6 +125,7 @@ export function useProfileLogic() {
     setReceiverPhone(addr.receiver_phone || "");
     setStreetDetail(addr.street_detail);
     setSelectedProvince(addr.province?.code || "");
+    setSelectedDistrict(addr.district?.code || "");
     setSelectedWard(addr.ward?.code || "");
     setOpenDialog(true);
   };
@@ -164,6 +170,10 @@ export function useProfileLogic() {
       province: {
         code: String(selectedProvince),
         name: getProvinceName(selectedProvince),
+      },
+      district: {
+        code: String(selectedDistrict),
+        name: getDistrictName(selectedDistrict),
       },
       ward: { code: String(selectedWard), name: getWardName(selectedWard) },
     };
@@ -222,6 +232,8 @@ export function useProfileLogic() {
     setReceiverPhone,
     selectedProvince,
     setSelectedProvince,
+    selectedDistrict,
+    setSelectedDistrict,
     selectedWard,
     setSelectedWard,
     streetDetail,

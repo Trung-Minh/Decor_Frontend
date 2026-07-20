@@ -9,7 +9,6 @@ import { ProductSidebar } from "../components/ProductSidebar";
 import { ProductToolbar } from "../components/ProductToolbar";
 
 export default function Products() {
-  // Gọi "bộ não" ra sử dụng
   const {
     categories,
     selectedCategory,
@@ -48,7 +47,7 @@ export default function Products() {
           <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
             {isLoading
               ? "Loading..."
-              : `${sortedProducts.length} products available`}
+              : `${sortedProducts.length} sản phẩm hiện có`}
           </Typography>
         </Container>
       </Box>

@@ -21,16 +21,16 @@ export function ProductTabs({ product, tabValue, setTabValue }) {
             },
           }}
         >
-          <Tab label="Description" value="description" />
+          <Tab label="Chi tiết" value="description" />
           <Tab label={`Reviews (${product.reviewCount})`} value="reviews" />
-          <Tab label="Shipping & Returns" value="shipping" />
+          <Tab label="Giao hàng & Hoàn trả" value="shipping" />
         </Tabs>
       </Box>
 
       {tabValue === "description" && (
         <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 3 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 3 }}>
-            Product Description
+            Chi tiết sản phẩm
           </Typography>
           <Typography variant="body1" color="text.secondary" paragraph="true">
             {product.description}
@@ -43,25 +43,25 @@ export function ProductTabs({ product, tabValue, setTabValue }) {
       {tabValue === "shipping" && (
         <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 3 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>
-            Shipping & Returns
+            Giao hàng & Hoàn trả
           </Typography>
           <Typography variant="h6" fontWeight="bold" sx={{ mb: 1 }}>
-            Shipping Information
+            Thông tin giao hàng
           </Typography>
           <Box
             component="ul"
             sx={{ color: "text.secondary", pl: 3, mb: 4, "& li": { mb: 1 } }}
           >
-            <li>Free standard shipping on orders over $50</li>
-            <li>Standard shipping (5-7 business days): $7.99</li>
-            <li>Express shipping (2-3 business days): $14.99</li>
+            <li>Miễn phí vận chuyển tiêu chuẩn cho đơn hàng trên 1.000.000đ</li>
+            <li>Vận chuyển tiêu chuẩn (3-5 ngày làm việc): 30.000đ</li>
+            <li>Giao hàng hỏa tốc (1-2 ngày làm việc): Liên hệ GHN</li>
           </Box>
           <Typography variant="h6" fontWeight="bold" sx={{ mb: 1 }}>
-            Return Policy
+            Chính sách hoàn trả
           </Typography>
           <Typography variant="body1" color="text.secondary" paragraph="true">
-            We offer a 30-day return policy for all unused items in their
-            original packaging.
+            Chúng tôi cung cấp chính sách hoàn trả trong vòng 30 ngày cho tất cả
+            các sản phẩm chưa sử dụng và còn nguyên bao bì.
           </Typography>
         </Paper>
       )}

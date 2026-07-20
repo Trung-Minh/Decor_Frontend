@@ -29,7 +29,7 @@ export default function PersonalInfoTab({
         <TextField
           fullWidth
           size="small"
-          label="Avatar URL"
+          label="Đường dẫn Avatar"
           value={profileData.avatar_url || ""}
           onChange={(e) =>
             setProfileData({ ...profileData, avatar_url: e.target.value })
@@ -47,7 +47,7 @@ export default function PersonalInfoTab({
         <Box sx={{ gridColumn: { xs: "1 / -1", md: "span 2" } }}>
           <TextField
             fullWidth
-            label="Email Address"
+            label="Địa chỉ Email"
             disabled
             value={profileData.email}
           />
@@ -55,7 +55,7 @@ export default function PersonalInfoTab({
         <Box>
           <TextField
             fullWidth
-            label="Full Name"
+            label="Họ và tên"
             required
             value={profileData.fullname}
             onChange={(e) =>
@@ -66,7 +66,7 @@ export default function PersonalInfoTab({
         <Box>
           <TextField
             fullWidth
-            label="Phone Number"
+            label="Số điện thoại"
             value={profileData.phone}
             onChange={(e) =>
               setProfileData({ ...profileData, phone: e.target.value })
@@ -80,7 +80,7 @@ export default function PersonalInfoTab({
             size="large"
             sx={{ fontWeight: "bold", px: 4 }}
           >
-            Save Changes
+            Lưu thay đổi
           </Button>
         </Box>
       </Box>

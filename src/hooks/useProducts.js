@@ -57,7 +57,7 @@ export function useProducts() {
         setCategories([
           {
             id: "all",
-            name: "All Products",
+            name: "Tất cả sản phẩm",
             icon: GridView,
             itemCount: formattedCats.reduce((a, b) => a + b.itemCount, 0),
           },
