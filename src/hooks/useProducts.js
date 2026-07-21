@@ -1,8 +1,7 @@
 // client/src/hooks/useProducts.jsx
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getProductsApi } from "../apis/product.api";
-import { getCategoriesApi } from "../apis/category.api";
+
 import {
   GridView,
   Weekend,
@@ -12,6 +11,9 @@ import {
   AutoAwesome,
   Chair,
 } from "@mui/icons-material";
+
+import { getProductsApi } from "../apis/product.api";
+import { useCategoryStore } from "../store/useCategoryStore";
 
 const categoryIconMap = {
   "Living Room": Weekend,
@@ -26,28 +28,30 @@ export function useProducts() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCategory = searchParams.get("category") || "all";
 
-  // STATES
   const [productsData, setProductsData] = useState([]);
   const [categories, setCategories] = useState([
     { id: "all", name: "All Products", icon: GridView, itemCount: 0 },
   ]);
   const [isLoading, setIsLoading] = useState(true);
+
   const [viewMode, setViewMode] = useState("grid");
   const [sortBy, setSortBy] = useState("featured");
   const [searchQuery] = useState("");
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [priceFilters, setPriceFilters] = useState([]);
 
+  const fetchCategories = useCategoryStore((state) => state.fetchCategories);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
-  // FETCH API
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const catData = await getCategoriesApi();
+        const catData = await fetchCategories();
+
         const formattedCats = catData.map((cat) => ({
           id: cat._id,
           name: cat.name,
@@ -64,16 +68,20 @@ export function useProducts() {
           ...formattedCats,
         ]);
 
+        // Tối ưu hóa: Lấy dữ liệu sản phẩm từ API, bao gồm cả rating và reviewCount
         const prodData = await getProductsApi();
+
         const formattedProducts = prodData.map((item) => {
           const thumbnailObj =
             item.images?.find((img) => img.is_thumbnail) || item.images?.[0];
+
           return {
             id: item._id,
             name: item.name,
             price: item.price,
             originalPrice: item.price * 1.2,
-            rating: 5,
+            rating: item.rating,
+            reviewCount: item.reviewCount,
             image: thumbnailObj
               ? thumbnailObj.image_url
               : "/images/placeholder.jpg",
@@ -83,6 +91,7 @@ export function useProducts() {
             sizes: item.sizes?.map((size) => size.name) || [],
           };
         });
+
         setProductsData(formattedProducts);
       } catch (error) {
         console.error("Lỗi khi tải dữ liệu:", error);
@@ -91,7 +100,7 @@ export function useProducts() {
       }
     };
     fetchData();
-  }, []);
+  }, [fetchCategories]);
 
   const handlePriceToggle = (range) => {
     setPriceFilters((prev) =>
@@ -109,12 +118,12 @@ export function useProducts() {
     const matchesPrice =
       priceFilters.length === 0 ||
       priceFilters.some((range) => {
-        if (range === "under50") return product.price < 50;
-        if (range === "50-100")
-          return product.price >= 50 && product.price <= 100;
-        if (range === "100-200")
-          return product.price > 100 && product.price <= 200;
-        if (range === "over200") return product.price > 200;
+        if (range === "under50k") return product.price < 50000;
+        if (range === "50k-100k")
+          return product.price >= 50000 && product.price <= 100000;
+        if (range === "100k-200k")
+          return product.price > 100000 && product.price <= 200000;
+        if (range === "over200k") return product.price > 200000;
         return false;
       });
 
@@ -138,7 +147,6 @@ export function useProducts() {
 
   const currentCategory = categories.find((c) => c.id === selectedCategory);
 
-  // Return tất cả các state và hàm ra ngoài để Component sử dụng
   return {
     categories,
     selectedCategory,

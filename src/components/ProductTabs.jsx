@@ -2,7 +2,13 @@
 import { Box, Tabs, Tab, Paper, Typography } from "@mui/material";
 import { ProductReviews } from "./ProductReviews";
 
-export function ProductTabs({ product, tabValue, setTabValue }) {
+export function ProductTabs({
+  product,
+  tabValue,
+  setTabValue,
+  reviewsData,
+  onReviewSubmitted,
+}) {
   const handleTabChange = (event, newValue) => {
     setTabValue(newValue);
   };
@@ -27,8 +33,8 @@ export function ProductTabs({ product, tabValue, setTabValue }) {
         </Tabs>
       </Box>
 
-      {tabValue === "description" && (
-        <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 3 }}>
+      <Box sx={{ display: tabValue === "description" ? "block" : "none" }}>
+        <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 1 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 3 }}>
             Chi tiết sản phẩm
           </Typography>
@@ -36,12 +42,18 @@ export function ProductTabs({ product, tabValue, setTabValue }) {
             {product.description}
           </Typography>
         </Paper>
-      )}
+      </Box>
 
-      {tabValue === "reviews" && <ProductReviews product={product} />}
+      <Box sx={{ display: tabValue === "reviews" ? "block" : "none" }}>
+        <ProductReviews
+          product={product}
+          reviewsData={reviewsData}
+          onReviewSubmitted={onReviewSubmitted}
+        />
+      </Box>
 
-      {tabValue === "shipping" && (
-        <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 3 }}>
+      <Box sx={{ display: tabValue === "shipping" ? "block" : "none" }}>
+        <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 1 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>
             Giao hàng & Hoàn trả
           </Typography>
@@ -64,7 +76,7 @@ export function ProductTabs({ product, tabValue, setTabValue }) {
             các sản phẩm chưa sử dụng và còn nguyên bao bì.
           </Typography>
         </Paper>
-      )}
+      </Box>
     </>
   );
 }

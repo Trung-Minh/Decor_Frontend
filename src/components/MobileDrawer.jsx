@@ -1,6 +1,4 @@
 // client/src/components/MobileDrawer.jsx
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import {
   Drawer,
   Box,
@@ -15,7 +13,10 @@ import {
   Button,
 } from "@mui/material";
 import { X } from "lucide-react";
-import { getCategoriesApi } from "../apis/category.api";
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+
+import { useCategoryStore } from "../store/useCategoryStore";
 
 export function MobileDrawer({
   isMenuOpen,
@@ -24,20 +25,12 @@ export function MobileDrawer({
   isAuthenticated,
   handleLogout,
 }) {
-  const [categories, setCategories] = useState([]);
+  const categories = useCategoryStore((state) => state.categories);
+  const fetchCategories = useCategoryStore((state) => state.fetchCategories);
 
-  // 🛠️ Fetch danh mục thật từ DB để lấy ID chuẩn
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const data = await getCategoriesApi();
-        setCategories(data);
-      } catch (error) {
-        console.error("Lỗi tải danh mục navbar:", error);
-      }
-    };
     fetchCategories();
-  }, []);
+  }, [fetchCategories]);
 
   return (
     <Drawer

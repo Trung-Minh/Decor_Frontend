@@ -59,7 +59,10 @@ export function ProductToolbar({
         variant="outlined"
         startIcon={<FilterList />}
         onClick={() => setIsMobileFilterOpen(true)}
-        sx={{ display: { xs: "flex", lg: "none" }, textTransform: "none" }}
+        sx={{
+          display: { xs: "flex", lg: "none" },
+          textTransform: "none",
+        }}
       >
         Filters
       </Button>

@@ -78,7 +78,7 @@ export default function PersonalInfoTab({
             type="submit"
             variant="contained"
             size="large"
-            sx={{ fontWeight: "bold", px: 4 }}
+            sx={{ fontWeight: "bold", px: 4, borderRadius: 0.5 }}
           >
             Lưu thay đổi
           </Button>

@@ -1,5 +1,4 @@
 // client/src/components/ProductsSection.jsx
-import { useState, useEffect } from "react";
 import {
   Box,
   Container,
@@ -8,7 +7,10 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+
 import { ProductCard } from "./ProductCard";
+
 import { getProductsApi } from "../apis/product.api";
 
 export function ProductsSection() {
@@ -18,18 +20,20 @@ export function ProductsSection() {
   useEffect(() => {
     const fetchLatestProducts = async () => {
       try {
-        const data = await getProductsApi();
+        // Backend tự cắt 8 sản phẩm và tự tính toán rating sẵn
+        const topProducts = await getProductsApi({ limit: 8 });
 
-        const formattedData = data.slice(0, 8).map((item) => {
+        const formattedData = topProducts.map((item) => {
           const thumbnailObj =
             item.images?.find((img) => img.is_thumbnail) || item.images?.[0];
+
           return {
             id: item._id,
             name: item.name,
             price: item.price,
             originalPrice: item.price * 1.2,
-            rating: 5,
-            reviewCount: 0,
+            rating: item.rating,
+            reviewCount: item.reviewCount,
             image: thumbnailObj
               ? thumbnailObj.image_url
               : "/images/placeholder.jpg",

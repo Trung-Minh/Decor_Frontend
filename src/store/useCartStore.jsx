@@ -1,6 +1,8 @@
+// client/src/store/useCartStore.js
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { toast } from "react-toastify";
+import { persist } from "zustand/middleware";
+
 import { useAuthStore } from "./useAuthStore";
 import { syncCartApi } from "../apis/user.api";
 
@@ -37,10 +39,18 @@ export const useCartStore = create(
 
         set({ cartItems: mergedCart });
 
-        // Gộp xong thì gửi LỆNH SYNC_ALL để ghi đè làm mốc đồng bộ
         const { isAuthenticated } = useAuthStore.getState();
-        if (isAuthenticated)
-          syncCartApi({ action: "SYNC_ALL", cartItems: mergedCart });
+        if (isAuthenticated) {
+          try {
+            const res = await syncCartApi({
+              action: "SYNC_ALL",
+              cartItems: mergedCart,
+            });
+            if (res?.cart_items) set({ cartItems: res.cart_items });
+          } catch (error) {
+            console.error(error);
+          }
+        }
       },
 
       addToCart: async (
@@ -74,7 +84,7 @@ export const useCartStore = create(
         set({ cartItems: newCart });
         toast.success(`Đã thêm ${product.name} vào giỏ hàng!`);
 
-        // Gửi LỆNH ADD
+        // CHỈ GỌI DUY NHẤT API SYNC_CART - KHÔNG GỌI PROFILE
         const { isAuthenticated } = useAuthStore.getState();
         if (isAuthenticated) {
           try {
@@ -110,7 +120,6 @@ export const useCartStore = create(
 
         set({ cartItems: newCart });
 
-        // Gửi LỆNH UPDATE
         const { isAuthenticated } = useAuthStore.getState();
         if (isAuthenticated && updatedItem) {
           try {
@@ -141,10 +150,18 @@ export const useCartStore = create(
         );
         set({ cartItems: newCart });
 
-        // Gửi LỆNH REMOVE
         const { isAuthenticated } = useAuthStore.getState();
-        if (isAuthenticated)
-          syncCartApi({ action: "REMOVE", item: itemToRemove });
+        if (isAuthenticated) {
+          try {
+            const res = await syncCartApi({
+              action: "REMOVE",
+              item: itemToRemove,
+            });
+            if (res?.cart_items) set({ cartItems: res.cart_items });
+          } catch (error) {
+            console.error(error);
+          }
+        }
 
         const toastId = "undo-toast-" + id + color + size;
 
@@ -160,7 +177,6 @@ export const useCartStore = create(
             <button
               onClick={() => {
                 get().restoreItem(itemToRemove, indexToRemove);
-
                 toast.dismiss(toastId);
               }}
               style={{
@@ -195,14 +211,28 @@ export const useCartStore = create(
         set({ cartItems: newCart });
 
         const { isAuthenticated } = useAuthStore.getState();
-        if (isAuthenticated) syncCartApi({ action: "ADD", item: item });
+        if (isAuthenticated) {
+          try {
+            const res = await syncCartApi({ action: "ADD", item: item });
+            if (res?.cart_items) set({ cartItems: res.cart_items });
+          } catch (error) {
+            console.error(error);
+          }
+        }
         toast.success("Đã khôi phục sản phẩm vào giỏ!");
       },
 
       clearCart: async () => {
         set({ cartItems: [] });
         const { isAuthenticated } = useAuthStore.getState();
-        if (isAuthenticated) syncCartApi({ action: "CLEAR" });
+        if (isAuthenticated) {
+          try {
+            const res = await syncCartApi({ action: "CLEAR" });
+            if (res?.cart_items) set({ cartItems: res.cart_items });
+          } catch (error) {
+            console.error(error);
+          }
+        }
       },
 
       removePurchasedItems: async (purchasedItems) => {
@@ -219,8 +249,17 @@ export const useCartStore = create(
         set({ cartItems: newCart });
 
         const { isAuthenticated } = useAuthStore.getState();
-        if (isAuthenticated)
-          syncCartApi({ action: "SYNC_ALL", cartItems: newCart });
+        if (isAuthenticated) {
+          try {
+            const res = await syncCartApi({
+              action: "SYNC_ALL",
+              cartItems: newCart,
+            });
+            if (res?.cart_items) set({ cartItems: res.cart_items });
+          } catch (error) {
+            console.error(error);
+          }
+        }
       },
     }),
     { name: "decor-ecommerce-cart" },

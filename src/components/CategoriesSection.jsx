@@ -1,6 +1,6 @@
 // client/src/components/CategoriesSection.jsx
-import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 import {
   Sofa,
   Lamp,
@@ -20,7 +20,8 @@ import {
   Paper,
   CircularProgress,
 } from "@mui/material";
-import { getCategoriesApi } from "../apis/category.api";
+
+import { useCategoryStore } from "../store/useCategoryStore";
 
 const categoryUIMap = {
   "Living Room": {
@@ -59,10 +60,12 @@ export function CategoriesSection() {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const fetchCategories = useCategoryStore((state) => state.fetchCategories);
+
   useEffect(() => {
-    const fetchCategories = async () => {
+    const loadCategories = async () => {
       try {
-        const data = await getCategoriesApi();
+        const data = await fetchCategories();
 
         const formattedData = data.map((cat) => {
           const ui = categoryUIMap[cat.name] || {
@@ -86,8 +89,8 @@ export function CategoriesSection() {
         setIsLoading(false);
       }
     };
-    fetchCategories();
-  }, []);
+    loadCategories();
+  }, [fetchCategories]);
 
   return (
     <Box
@@ -162,7 +165,7 @@ export function CategoriesSection() {
                     className="category-card"
                     sx={{
                       p: 3,
-                      borderRadius: 3,
+                      borderRadius: 1,
                       border: "1px solid",
                       borderColor: "divider",
                       transition: "all 0.3s ease",
@@ -179,7 +182,7 @@ export function CategoriesSection() {
                       sx={{
                         width: 48,
                         height: 48,
-                        borderRadius: 2,
+                        borderRadius: 1,
                         bgcolor: category.bgColor,
                         display: "flex",
                         alignItems: "center",
