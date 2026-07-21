@@ -28,6 +28,8 @@ export default function ProductDetail() {
     error,
     tabValue,
     setTabValue,
+    reviewsData,
+    fetchReviewsOnly,
   } = useProductDetail();
 
   // Xử lý các trạng thái Lỗi/Loading
@@ -124,6 +126,8 @@ export default function ProductDetail() {
           product={product}
           tabValue={tabValue}
           setTabValue={setTabValue}
+          reviewsData={reviewsData}
+          onReviewSubmitted={fetchReviewsOnly}
         />
       </Container>
 

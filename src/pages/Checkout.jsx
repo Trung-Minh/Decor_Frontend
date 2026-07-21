@@ -45,7 +45,10 @@ export default function Checkout() {
     total,
     addNewAddress,
     selectedVoucherCode,
-    setSelectedVoucherCode,
+    discountAmount,
+    selectedFreeshipCode,
+    freeshipDiscountAmount,
+    handleApplyVoucher,
     isCalculatingShip,
   } = useCheckout();
 
@@ -290,11 +293,19 @@ export default function Checkout() {
                 <Typography
                   variant="body1"
                   color={
-                    selectedVoucherCode ? "primary.main" : "text.secondary"
+                    selectedVoucherCode || selectedFreeshipCode
+                      ? "primary.main"
+                      : "text.secondary"
                   }
-                  fontWeight={selectedVoucherCode ? "bold" : "normal"}
+                  fontWeight={
+                    selectedVoucherCode || selectedFreeshipCode
+                      ? "bold"
+                      : "normal"
+                  }
                 >
-                  {selectedVoucherCode || "Chọn voucher"}
+                  {[selectedVoucherCode, selectedFreeshipCode]
+                    .filter(Boolean)
+                    .join(" & ") || "Chọn voucher"}
                 </Typography>
                 <NavigateNextIcon color="action" />
               </Box>
@@ -419,7 +430,8 @@ export default function Checkout() {
                 </Typography>
               </Box>
 
-              {selectedVoucherCode && (
+              {/* Áp mã vận chuyển */}
+              {selectedFreeshipCode && freeshipDiscountAmount > 0 && (
                 <Box
                   sx={{
                     display: "flex",
@@ -428,10 +440,28 @@ export default function Checkout() {
                   }}
                 >
                   <Typography color="text.secondary">
-                    Voucher áp dụng
+                    Hỗ trợ vận chuyển ({selectedFreeshipCode})
                   </Typography>
                   <Typography fontWeight="bold" color="success.main">
-                    -{selectedVoucherCode}
+                    -{freeshipDiscountAmount.toLocaleString("vi-VN")} đ
+                  </Typography>
+                </Box>
+              )}
+
+              {/* Áp mã giảm giá */}
+              {selectedVoucherCode && discountAmount > 0 && (
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    mb: 1.5,
+                  }}
+                >
+                  <Typography color="text.secondary">
+                    Voucher áp dụng ({selectedVoucherCode})
+                  </Typography>
+                  <Typography fontWeight="bold" color="success.main">
+                    -{discountAmount.toLocaleString("vi-VN")} đ
                   </Typography>
                 </Box>
               )}
@@ -526,7 +556,8 @@ export default function Checkout() {
         open={isVoucherDialogOpen}
         onClose={() => setIsVoucherDialogOpen(false)}
         selectedVoucherCode={selectedVoucherCode}
-        onApplyVoucher={setSelectedVoucherCode}
+        selectedFreeshipCode={selectedFreeshipCode}
+        onApplyVoucher={handleApplyVoucher}
       />
 
       <AddressFormDialog

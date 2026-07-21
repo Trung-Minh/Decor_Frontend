@@ -2,10 +2,12 @@ import { toast } from "react-toastify";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
-import { createOrderApi, calculateShippingFeeApi } from "../apis/order.api"; // 🛠️ Import thêm hàm mới
-import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
+import { useCartStore } from "../store/useCartStore";
+
+import { applyVoucherApi } from "../apis/voucher.api";
 import { getProfileApi, addAddressApi } from "../apis/user.api";
+import { createOrderApi, calculateShippingFeeApi } from "../apis/order.api";
 
 export function useCheckout() {
   const navigate = useNavigate();
@@ -49,10 +51,16 @@ export function useCheckout() {
   const setSelectedAddressId = setManualAddressId;
 
   const [paymentMethod, setPaymentMethod] = useState("cod");
-  const [selectedVoucherCode, setSelectedVoucherCode] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // THÊM STATES CHO SHIPPING FEE
+  // Voucher state
+  const [selectedVoucherCode, setSelectedVoucherCode] = useState("");
+  const [discountAmount, setDiscountAmount] = useState(0);
+
+  const [selectedFreeshipCode, setSelectedFreeshipCode] = useState("");
+  const [freeshipDiscountAmount, setFreeshipDiscountAmount] = useState(0);
+
+  // Shipping fee state
   const [shippingFee, setShippingFee] = useState(0);
   const [isCalculatingShip, setIsCalculatingShip] = useState(false);
 
@@ -111,7 +119,44 @@ export function useCheckout() {
     fetchShippingFee();
   }, [selectedAddressId, addresses, checkoutItems]);
 
-  const total = subtotal + shippingFee;
+  // Hàm áp dụng voucher
+  const handleApplyVoucher = async (code, targetCategory = "order") => {
+    if (!code) {
+      if (targetCategory === "shipping") {
+        setSelectedFreeshipCode("");
+        setFreeshipDiscountAmount(0);
+      } else {
+        setSelectedVoucherCode("");
+        setDiscountAmount(0);
+      }
+      return;
+    }
+
+    try {
+      const res = await applyVoucherApi({
+        code,
+        order_amount: subtotal,
+        shipping_fee: shippingFee,
+      });
+
+      const { category, discount_amount } = res.voucher;
+
+      if (category === "shipping") {
+        setSelectedFreeshipCode(res.voucher.code);
+        setFreeshipDiscountAmount(discount_amount);
+        toast.success("Đã áp dụng mã miễn phí vận chuyển!");
+      } else {
+        setSelectedVoucherCode(res.voucher.code);
+        setDiscountAmount(discount_amount);
+        toast.success("Đã áp dụng mã giảm giá đơn hàng!");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Mã giảm giá không hợp lệ!");
+    }
+  };
+
+  const finalShippingFee = Math.max(0, shippingFee - freeshipDiscountAmount);
+  const total = Math.max(0, subtotal - discountAmount + finalShippingFee);
 
   const addNewAddress = async (payload, onSuccess) => {
     try {
@@ -162,6 +207,8 @@ export function useCheckout() {
         delivery_address,
         payment_method: paymentMethod,
         shipping_fee: shippingFee,
+        applied_voucher: selectedVoucherCode || null,
+        applied_freeship_voucher: selectedFreeshipCode || null,
       };
 
       const res = await createOrderApi(payload);
@@ -195,7 +242,10 @@ export function useCheckout() {
     total,
     addNewAddress,
     selectedVoucherCode,
-    setSelectedVoucherCode,
+    discountAmount,
+    selectedFreeshipCode,
+    freeshipDiscountAmount,
+    handleApplyVoucher,
     isCalculatingShip,
   };
 }

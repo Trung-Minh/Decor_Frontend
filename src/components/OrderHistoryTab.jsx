@@ -21,6 +21,7 @@ import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import CancelConfirmDialog from "./CancelConfirmDialog";
 
 import { getMyOrdersApi, cancelOrderApi } from "../apis/order.api";
+
 export default function OrderHistoryTab() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -44,13 +45,11 @@ export default function OrderHistoryTab() {
     fetchOrders();
   }, []);
 
-  // 🛠️ HÀM MỞ DIALOG
   const handleOpenCancelDialog = (orderId) => {
     setSelectedOrderId(orderId);
     setCancelDialogOpen(true);
   };
 
-  // 🛠️ HÀM XÁC NHẬN HỦY TỪ DIALOG
   const confirmCancelOrder = async () => {
     if (!selectedOrderId) return;
 
@@ -220,7 +219,7 @@ export default function OrderHistoryTab() {
                   </Box>
                 )}
 
-                {/* 🛠️ THÊM BLOCK THÔNG TIN GIAO HÀNG KHI TRẠNG THÁI LÀ SHIPPED */}
+                {/* THÔNG TIN VẬN CHUYỂN GHN */}
                 {order.status === "shipped" && order.shipment && (
                   <Box
                     sx={{
@@ -326,9 +325,15 @@ export default function OrderHistoryTab() {
                   ))}
                 </Box>
 
-                {/* PHÍ VẬN CHUYỂN Ở ĐÂY */}
+                {/* 🛠️ KHỐI TỔNG KẾT CHI PHÍ VÀ VOUCHER */}
                 <Box
-                  sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "flex-end",
+                    mt: 2,
+                    gap: 0.5,
+                  }}
                 >
                   <Typography variant="body2" color="text.secondary">
                     Phí vận chuyển:{" "}
@@ -342,6 +347,40 @@ export default function OrderHistoryTab() {
                         : `${(order.shipping_fee || 0).toLocaleString("vi-VN")} đ`}
                     </Typography>
                   </Typography>
+
+                  {/* Hiển thị Mã Freeship nếu có */}
+                  {order.applied_freeship_voucher &&
+                    order.freeship_discount_amount > 0 && (
+                      <Typography variant="body2" color="text.secondary">
+                        Mã miễn phí vận chuyển ({order.applied_freeship_voucher}
+                        ):{" "}
+                        <Typography
+                          component="span"
+                          fontWeight="bold"
+                          color="success.main"
+                        >
+                          -
+                          {order.freeship_discount_amount.toLocaleString(
+                            "vi-VN",
+                          )}{" "}
+                          đ
+                        </Typography>
+                      </Typography>
+                    )}
+
+                  {/* Hiển thị Mã giảm giá đơn hàng nếu có */}
+                  {order.applied_voucher && order.discount_amount > 0 && (
+                    <Typography variant="body2" color="text.secondary">
+                      Mã giảm giá ({order.applied_voucher}):{" "}
+                      <Typography
+                        component="span"
+                        fontWeight="bold"
+                        color="success.main"
+                      >
+                        -{order.discount_amount.toLocaleString("vi-VN")} đ
+                      </Typography>
+                    </Typography>
+                  )}
                 </Box>
 
                 <Divider sx={{ my: 2 }} />
@@ -359,7 +398,6 @@ export default function OrderHistoryTab() {
                       Thanh toán qua: {order.payment?.method?.toUpperCase()}
                     </Typography>
 
-                    {/* NÚT HỦY ĐƠN CHỈ HIỆN KHI TRẠNG THÁI LÀ PENDING */}
                     {order.status === "pending" && (
                       <Button
                         size="small"

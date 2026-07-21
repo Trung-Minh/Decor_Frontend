@@ -21,7 +21,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 
-import { getCategoriesApi } from "../apis/category.api";
+import { useCategoryStore } from "../store/useCategoryStore";
 
 const categoryUIMap = {
   "Living Room": {
@@ -60,10 +60,12 @@ export function CategoriesSection() {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const fetchCategories = useCategoryStore((state) => state.fetchCategories);
+
   useEffect(() => {
-    const fetchCategories = async () => {
+    const loadCategories = async () => {
       try {
-        const data = await getCategoriesApi();
+        const data = await fetchCategories();
 
         const formattedData = data.map((cat) => {
           const ui = categoryUIMap[cat.name] || {
@@ -87,8 +89,8 @@ export function CategoriesSection() {
         setIsLoading(false);
       }
     };
-    fetchCategories();
-  }, []);
+    loadCategories();
+  }, [fetchCategories]);
 
   return (
     <Box

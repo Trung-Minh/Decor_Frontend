@@ -1,7 +1,6 @@
 // client/src/components/ProductCard.jsx
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useCartStore } from "../store/useCartStore";
 import {
   Card,
   CardContent,
@@ -14,6 +13,8 @@ import {
   Button,
 } from "@mui/material";
 import { Heart, ShoppingCart } from "lucide-react";
+
+import { useCartStore } from "../store/useCartStore";
 
 export function ProductCard({
   id,
