@@ -558,6 +558,7 @@ export default function Checkout() {
         selectedVoucherCode={selectedVoucherCode}
         selectedFreeshipCode={selectedFreeshipCode}
         onApplyVoucher={handleApplyVoucher}
+        subtotal={subtotal}
       />
 
       <AddressFormDialog

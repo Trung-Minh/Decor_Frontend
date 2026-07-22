@@ -37,7 +37,6 @@ export function useProductDetail() {
       setIsLoading(true);
       setError(null);
       try {
-        // GỌI 2 API ĐỒNG THỜI: Chi tiết sản phẩm + Review
         const [detailData, reviewsRes] = await Promise.all([
           getProductDetailsApi(productId),
           getProductReviewsApi(productId).catch(() => ({
@@ -59,16 +58,21 @@ export function useProductDetail() {
           sku: `SKU-${detailData._id.substring(18, 24).toUpperCase()}`,
           rating: reviewsRes.stats?.average || 0,
           reviewCount: reviewsRes.stats?.total || 0,
-          originalPrice: detailData.price * 1.2,
+          originalPrice: detailData.originalPrice,
+          discountRate: detailData.discountRate,
+          brand: detailData.brand,
+          stock_quantity: detailData.stock_quantity,
         };
         setProduct(formattedProduct);
 
-        // Lấy danh sách sản phẩm liên quan dựa trên category_id
         const relatedRes = await getProductsApi({
           category: detailData.category?._id,
           exclude: productId,
           limit: 4,
         });
+
+        const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
+        const now = Date.now();
 
         const formattedRelated = relatedRes.map((item) => {
           const thumbnailObj =
@@ -77,15 +81,17 @@ export function useProductDetail() {
             id: item._id,
             name: item.name,
             price: item.price,
-            originalPrice: item.price * 1.2,
-            rating: 5,
-            reviewCount: 0,
+            originalPrice: item.originalPrice,
+            discountRate: item.discountRate,
+            rating: item.rating || 5,
+            reviewCount: item.reviewCount || 0,
             image: thumbnailObj
               ? thumbnailObj.image_url
               : "/images/placeholder.jpg",
-            isNew: true,
+            isNew: now - new Date(item.created_at).getTime() < SEVEN_DAYS_IN_MS,
             colors: item.colors || [],
             sizes: item.sizes?.map((size) => size.name) || [],
+            inStock: item.stock_quantity > 0,
           };
         });
 

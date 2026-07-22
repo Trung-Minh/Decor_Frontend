@@ -1,3 +1,4 @@
+// client/src/components/ProductInfo.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -28,19 +29,12 @@ export function ProductInfo({ product }) {
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0]);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
-  // Trạng thái hiệu ứng nút
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
 
   const navigate = useNavigate();
   const addToCart = useCartStore((state) => state.addToCart);
-
-  const discount = product.originalPrice
-    ? Math.round(
-        ((product.originalPrice - product.price) / product.originalPrice) * 100,
-      )
-    : 0;
 
   const handleAddToCart = () => {
     setIsAddingToCart(true);
@@ -58,10 +52,7 @@ export function ProductInfo({ product }) {
     setTimeout(() => {
       setIsAddingToCart(false);
       setAddedToCart(true);
-
-      setTimeout(() => {
-        setAddedToCart(false);
-      }, 2000);
+      setTimeout(() => setAddedToCart(false), 2000);
     }, 500);
   };
 
@@ -105,11 +96,11 @@ export function ProductInfo({ product }) {
             }}
           />
         ) : (
-          <Chip label="Out of Stock" color="error" size="small" />
+          <Chip label="Hết hàng" color="error" size="small" />
         )}
-        {discount > 0 && (
+        {product.discountRate > 0 && (
           <Chip
-            label={`Giảm ${discount}%`}
+            label={`Giảm ${product.discountRate}%`}
             color="error"
             size="small"
             sx={{ fontWeight: "bold" }}
@@ -131,6 +122,17 @@ export function ProductInfo({ product }) {
         >
           {product.name}
         </Typography>
+
+        {/* BRAND */}
+        {product.brand?.name && (
+          <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 1 }}>
+            Thương hiệu:{" "}
+            <Typography component="span" fontWeight="bold" color="text.primary">
+              {product.brand.name}
+            </Typography>
+          </Typography>
+        )}
+
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Rating
             value={product.rating}
@@ -139,7 +141,7 @@ export function ProductInfo({ product }) {
             sx={{ color: "#fbbf24" }}
           />
           <Typography variant="body2" color="text.secondary">
-            {product.rating.toFixed(1)} ({product.reviewCount} reviews)
+            {product.rating.toFixed(1)} ({product.reviewCount} đánh giá)
           </Typography>
         </Box>
       </Box>
@@ -149,7 +151,7 @@ export function ProductInfo({ product }) {
         <Typography variant="h4" fontWeight="bold" color="text.primary">
           {product.price.toLocaleString("vi-VN")} đ
         </Typography>
-        {product.originalPrice && (
+        {product.discountRate > 0 && product.originalPrice && (
           <Typography
             variant="h6"
             color="text.secondary"
@@ -166,7 +168,7 @@ export function ProductInfo({ product }) {
       {product.colors?.length > 0 && (
         <Box>
           <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1.5 }}>
-            Color:{" "}
+            Màu sắc:{" "}
             <Typography
               component="span"
               color="text.secondary"
@@ -212,7 +214,7 @@ export function ProductInfo({ product }) {
       {product.sizes?.length > 0 && (
         <Box>
           <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1.5 }}>
-            Size:{" "}
+            Kích thước:{" "}
             <Typography
               component="span"
               color="text.secondary"
@@ -247,6 +249,17 @@ export function ProductInfo({ product }) {
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
         <Typography variant="subtitle2" fontWeight="bold">
           Số lượng
+          <Typography
+            component="span"
+            color="text.secondary"
+            fontWeight="normal"
+          >
+            (
+            {product.stock_quantity > 0
+              ? `Còn ${product.stock_quantity} sản phẩm`
+              : "Tạm hết hàng"}
+            )
+          </Typography>
         </Typography>
 
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
@@ -261,18 +274,26 @@ export function ProductInfo({ product }) {
           >
             <IconButton
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              disabled={quantity <= 1}
+              disabled={quantity <= 1 || !product.inStock}
               sx={{ borderRadius: 2, p: 1.5 }}
             >
               <RemoveIcon fontSize="small" />
             </IconButton>
             <Typography
-              sx={{ width: 40, textAlign: "center", fontWeight: "bold" }}
+              sx={{
+                width: 40,
+                textAlign: "center",
+                fontWeight: "bold",
+                color: product.inStock ? "text.primary" : "text.disabled",
+              }}
             >
               {quantity}
             </Typography>
             <IconButton
-              onClick={() => setQuantity(quantity + 1)}
+              onClick={() =>
+                setQuantity(Math.min(product.stock_quantity, quantity + 1))
+              }
+              disabled={!product.inStock || quantity >= product.stock_quantity}
               sx={{ borderRadius: 2, p: 1.5 }}
             >
               <AddIcon fontSize="small" />
@@ -292,9 +313,11 @@ export function ProductInfo({ product }) {
           >
             {addedToCart
               ? "Đã thêm!"
-              : isAddingToCart
-                ? "Đang thêm..."
-                : "Thêm vào giỏ"}
+              : !product.inStock
+                ? "Hết hàng"
+                : isAddingToCart
+                  ? "Đang thêm..."
+                  : "Thêm vào giỏ"}
           </Button>
 
           <IconButton
@@ -320,6 +343,7 @@ export function ProductInfo({ product }) {
           variant="contained"
           size="large"
           onClick={handleBuyNow}
+          disabled={!product.inStock || isBuyingNow} // 🛠️ KHÓA NÚT MUA NGAY KHI HẾT HÀNG
           startIcon={<FlashOnIcon />}
           sx={{
             width: "100%",
@@ -330,7 +354,11 @@ export function ProductInfo({ product }) {
           }}
           disableElevation
         >
-          {isBuyingNow ? "Đang xử lý..." : "Mua ngay"}
+          {isBuyingNow
+            ? "Đang xử lý..."
+            : !product.inStock
+              ? "Hết hàng"
+              : "Mua ngay"}
         </Button>
       </Box>
 

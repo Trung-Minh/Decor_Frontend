@@ -220,7 +220,7 @@ export function useCheckout() {
       toast.success("Khởi tạo đơn hàng thành công!");
 
       if (res.payUrl) window.location.href = res.payUrl;
-      else navigate("/profile");
+      else navigate("/profile?tab=orders", { replace: true });
     } catch (error) {
       toast.error(error.response?.data?.message || "Lỗi tạo đơn hàng!");
     } finally {

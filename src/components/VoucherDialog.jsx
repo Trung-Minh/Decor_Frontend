@@ -26,6 +26,7 @@ export default function VoucherDialog({
   selectedVoucherCode,
   selectedFreeshipCode,
   onApplyVoucher,
+  subtotal,
 }) {
   const [tabIndex, setTabIndex] = useState(0); // 0: Mã giảm giá, 1: Mã Freeship
   const [voucherInput, setVoucherInput] = useState("");
@@ -152,10 +153,14 @@ export default function VoucherDialog({
                     ? `Giảm ${voucher.discount_value}%`
                     : `Giảm ${voucher.discount_value.toLocaleString("vi-VN")}đ`;
 
+                const minOrderAmount = voucher.min_order_amount || 0;
+                const isEligible = subtotal >= minOrderAmount;
+
                 return (
                   <Box
                     key={voucher._id}
                     onClick={() => {
+                      if (!isEligible) return;
                       if (tabIndex === 0) setTempOrderCode(voucher.code);
                       else setTempFreeshipCode(voucher.code);
                     }}
@@ -174,18 +179,35 @@ export default function VoucherDialog({
                           ? "rgba(166, 95, 70, 0.04)"
                           : "background.paper",
                       borderRadius: 1,
-                      cursor: "pointer",
+                      cursor: isEligible ? "pointer" : "default",
+                      opacity: isEligible ? 1 : 0.6,
+                      filter: isEligible ? "none" : "grayscale(100%)",
+                      transition: "all 0.2s",
                     }}
                   >
-                    <Radio value={voucher.code} sx={{ p: 0 }} />
-                    <Box>
+                    <Radio
+                      value={voucher.code}
+                      disabled={!isEligible}
+                      sx={{ p: 0 }}
+                    />
+                    <Box sx={{ flex: 1 }}>
                       <Typography fontWeight="bold">{discountDesc}</Typography>
                       <Typography variant="body2" color="text.secondary">
                         Mã: <strong>{voucher.code}</strong> • Đơn tối thiểu:{" "}
-                        {voucher.min_order_amount
-                          ? `${voucher.min_order_amount.toLocaleString("vi-VN")}đ`
-                          : "0đ"}
+                        {minOrderAmount.toLocaleString("vi-VN")}đ
                       </Typography>
+
+                      {!isEligible && (
+                        <Typography
+                          variant="caption"
+                          color="error"
+                          fontWeight="bold"
+                        >
+                          Mua thêm{" "}
+                          {(minOrderAmount - subtotal).toLocaleString("vi-VN")}đ
+                          để dùng mã này!
+                        </Typography>
+                      )}
                     </Box>
                   </Box>
                 );

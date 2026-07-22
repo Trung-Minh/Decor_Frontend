@@ -19,3 +19,13 @@ export const cancelOrderApi = async (orderId) => {
   const res = await axiosClient.patch(`/orders/${orderId}/cancel`);
   return res;
 };
+
+export const verifyMoMoPaymentApi = async (params) => {
+  const res = await axiosClient.get("/orders/momo-return", { params });
+  return res;
+};
+
+export const verifyZaloPayPaymentApi = async (params) => {
+  const res = await axiosClient.get("/orders/zalopay-return", { params });
+  return res;
+};

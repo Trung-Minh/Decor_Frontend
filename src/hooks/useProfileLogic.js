@@ -1,19 +1,31 @@
 // client/src/hooks/useProfileLogic.js
-import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
-import { useAuthStore } from "../store/useAuthStore";
+import { useState, useEffect } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
+
 import { useAddressData } from "./useAddressData";
+
 import {
-  getProfileApi,
-  updateProfileApi,
   addAddressApi,
-  setDefaultAddressApi,
-  updateAddressApi,
+  getProfileApi,
   deleteAddressApi,
+  updateAddressApi,
+  updateProfileApi,
+  setDefaultAddressApi,
 } from "../apis/user.api";
+import {
+  verifyMoMoPaymentApi,
+  verifyZaloPayPaymentApi,
+} from "../apis/order.api";
+import { useAuthStore } from "../store/useAuthStore";
+import { useCartStore } from "../store/useCartStore";
 
 export function useProfileLogic() {
   const { accessToken, updateUser } = useAuthStore();
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
   const [tabValue, setTabValue] = useState(0);
   const [selectedDistrict, setSelectedDistrict] = useState("");
 
@@ -44,6 +56,80 @@ export function useProfileLogic() {
     selectedProvince,
     selectedDistrict,
   );
+
+  useEffect(() => {
+    const handlePaymentRedirect = async () => {
+      const partnerCode = searchParams.get("partnerCode");
+      const orderId = searchParams.get("orderId");
+
+      const tab = searchParams.get("tab");
+
+      if (tab === "orders") {
+        setTabValue(2);
+        setSearchParams({}, { replace: true });
+        return;
+      }
+
+      if (!partnerCode || !orderId) return;
+
+      try {
+        let isSuccess = false;
+        let restoredData = null;
+
+        // XỬ LÝ MOMO
+        if (partnerCode === "MOMO") {
+          const resultCode = searchParams.get("resultCode");
+          const transId = searchParams.get("transId");
+          if (resultCode) {
+            const res = await verifyMoMoPaymentApi({
+              orderId,
+              resultCode,
+              transId,
+            });
+            isSuccess = resultCode === "0";
+            restoredData = res.restored_cart || res.data?.restored_cart;
+          }
+        }
+        // XỬ LÝ ZALOPAY
+        else if (partnerCode === "ZALOPAY") {
+          const status = searchParams.get("status");
+          const apptransid = searchParams.get("apptransid");
+          if (status) {
+            const res = await verifyZaloPayPaymentApi({
+              orderId,
+              status,
+              apptransid,
+            });
+            isSuccess = status === "1";
+            restoredData = res.restored_cart || res.data?.restored_cart;
+          }
+        }
+
+        // KẾT LUẬN VÀ ĐIỀU HƯỚNG
+        if (isSuccess) {
+          toast.success("Thanh toán thành công! Đơn hàng đang được chuẩn bị.");
+          setTabValue(2);
+
+          setSearchParams(new URLSearchParams(), { replace: true });
+        } else {
+          toast.error(
+            "Thanh toán thất bại hoặc đã bị hủy. Hàng đã được hoàn lại vào giỏ!",
+          );
+
+          if (restoredData && restoredData.length > 0) {
+            useCartStore.getState().mergeCartOnLogin(restoredData);
+          }
+
+          navigate("/carts", { replace: true });
+          return;
+        }
+      } catch (error) {
+        console.error("Lỗi xử lý kết quả thanh toán:", error);
+      }
+    };
+
+    handlePaymentRedirect();
+  }, [searchParams, setSearchParams, navigate, setTabValue]);
 
   // --- LOGIC FETCH DỮ LIỆU ---
   useEffect(() => {

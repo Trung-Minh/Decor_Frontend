@@ -21,6 +21,7 @@ export function ProductCard({
   name,
   price,
   originalPrice,
+  discountRate,
   rating,
   reviewCount,
   image,
@@ -28,6 +29,7 @@ export function ProductCard({
   className,
   colors,
   sizes,
+  inStock = true,
 }) {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -53,10 +55,6 @@ export function ProductCard({
     addToCart(productData, 1, defaultColor, defaultSize);
     setTimeout(() => setIsAdding(false), 1000);
   };
-
-  const discount = originalPrice
-    ? Math.round(((originalPrice - price) / originalPrice) * 100)
-    : 0;
 
   return (
     <Card
@@ -86,7 +84,11 @@ export function ProductCard({
           component="img"
           image={displayImageUrl}
           alt={name}
-          sx={{ aspectRatio: "1/1", transition: "transform 0.5s ease" }}
+          sx={{
+            aspectRatio: "1/1",
+            transition: "transform 0.5s ease",
+            filter: !inStock ? "grayscale(80%)" : "none",
+          }}
         />
         <Box
           sx={{
@@ -106,9 +108,9 @@ export function ProductCard({
               sx={{ fontWeight: "bold" }}
             />
           )}
-          {discount > 0 && (
+          {discountRate > 0 && (
             <Chip
-              label={`-${discount}%`}
+              label={`-${discountRate}%`}
               size="small"
               color="error"
               sx={{ fontWeight: "bold" }}
@@ -149,14 +151,15 @@ export function ProductCard({
             display: { xs: "none", md: "block" },
           }}
         >
+          {/* KHÓA NÚT THÊM VÀO GIỎ */}
           <Button
             variant="contained"
             fullWidth
             onClick={handleAddToCart}
-            disabled={isAdding}
+            disabled={isAdding || !inStock}
             startIcon={<ShoppingCart size={18} />}
           >
-            {isAdding ? "Đã thêm!" : "Thêm vào giỏ"}
+            {isAdding ? "Đã thêm!" : !inStock ? "Hết hàng" : "Thêm vào giỏ"}
           </Button>
         </Box>
       </Box>
@@ -192,10 +195,14 @@ export function ProductCard({
           {name}
         </Typography>
         <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, mt: 1 }}>
-          <Typography variant="h6" fontWeight="bold">
+          <Typography
+            variant="h6"
+            fontWeight="bold"
+            color={!inStock ? "text.secondary" : "text.primary"}
+          >
             {price.toLocaleString("vi-VN")} đ
           </Typography>
-          {originalPrice && (
+          {discountRate > 0 && originalPrice && (
             <Typography
               variant="body2"
               color="text.secondary"
@@ -209,11 +216,11 @@ export function ProductCard({
           variant="contained"
           fullWidth
           onClick={handleAddToCart}
-          disabled={isAdding}
+          disabled={isAdding || !inStock}
           startIcon={<ShoppingCart size={18} />}
           sx={{ mt: 2, display: { xs: "flex", md: "none" }, borderRadius: 0.5 }}
         >
-          {isAdding ? "Đã thêm!" : "Thêm vào giỏ"}
+          {isAdding ? "Đã thêm!" : !inStock ? "Hết hàng" : "Thêm vào giỏ"}
         </Button>
       </CardContent>
     </Card>

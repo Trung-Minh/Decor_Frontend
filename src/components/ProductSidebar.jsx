@@ -20,11 +20,13 @@ export function ProductSidebar({
   handlePriceToggle,
   isMobileFilterOpen,
   setIsMobileFilterOpen,
+  ratingFilters,
+  handleRatingToggle,
 }) {
   // GÓI GIAO DIỆN LÕI CỦA SIDEBAR
   const SidebarContent = (
     <Box sx={{ p: { xs: 3, lg: 0 }, width: { xs: 280, lg: "100%" } }}>
-      {/* Nút Đóng (Chỉ hiện trên Mobile) */}
+      {/* Nút Đóng ( hiện trên Mobile) */}
       <Box
         sx={{
           display: { xs: "flex", lg: "none" },
@@ -140,7 +142,13 @@ export function ProductSidebar({
         {[5, 4, 3, 2, 1].map((rating) => (
           <FormControlLabel
             key={rating}
-            control={<Checkbox size="small" />}
+            control={
+              <Checkbox
+                size="small"
+                checked={ratingFilters.includes(rating)}
+                onChange={() => handleRatingToggle(rating)}
+              />
+            }
             label={
               <Box sx={{ display: "flex", alignItems: "center" }}>
                 <Rating

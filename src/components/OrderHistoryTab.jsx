@@ -164,7 +164,7 @@ export default function OrderHistoryTab() {
                     color="text.secondary"
                     fontWeight="bold"
                   >
-                    Mã ĐH: {order._id.toUpperCase()}
+                    Mã ĐH: {order.shipment.tracking_number.toUpperCase()}
                   </Typography>
                   <Chip
                     label={getStatusText(order.status)}
