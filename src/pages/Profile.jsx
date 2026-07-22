@@ -18,13 +18,12 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
-import { useProfileLogic } from "../hooks/useProfileLogic";
-
-// Import components con
 import OrderHistoryTab from "../components/OrderHistoryTab";
 import PersonalInfoTab from "../components/PersonalInfoTab";
 import AddressFormDialog from "../components/AddressFormDialog";
 import DeleteConfirmDialog from "../components/DeleteConfirmDialog";
+
+import { useProfileLogic } from "../hooks/useProfileLogic";
 
 export default function Profile() {
   // Lấy TOÀN BỘ state và logic từ Custom Hook

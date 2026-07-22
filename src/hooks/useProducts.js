@@ -39,6 +39,7 @@ export function useProducts() {
   const [searchQuery] = useState("");
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [priceFilters, setPriceFilters] = useState([]);
+  const [ratingFilters, setRatingFilters] = useState([]);
 
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
 
@@ -71,6 +72,9 @@ export function useProducts() {
         // Tối ưu hóa: Lấy dữ liệu sản phẩm từ API, bao gồm cả rating và reviewCount
         const prodData = await getProductsApi();
 
+        const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
+        const now = Date.now();
+
         const formattedProducts = prodData.map((item) => {
           const thumbnailObj =
             item.images?.find((img) => img.is_thumbnail) || item.images?.[0];
@@ -79,16 +83,19 @@ export function useProducts() {
             id: item._id,
             name: item.name,
             price: item.price,
-            originalPrice: item.price * 1.2,
+            originalPrice: item.originalPrice,
+            discountRate: item.discountRate,
             rating: item.rating,
             reviewCount: item.reviewCount,
             image: thumbnailObj
               ? thumbnailObj.image_url
               : "/images/placeholder.jpg",
-            isNew: true,
+            isNew: now - new Date(item.created_at).getTime() < SEVEN_DAYS_IN_MS,
+            created_at: item.created_at,
             category_id: item.category?._id,
             colors: item.colors || [],
             sizes: item.sizes?.map((size) => size.name) || [],
+            inStock: item.stock_quantity > 0,
           };
         });
 
@@ -105,6 +112,14 @@ export function useProducts() {
   const handlePriceToggle = (range) => {
     setPriceFilters((prev) =>
       prev.includes(range) ? prev.filter((r) => r !== range) : [...prev, range],
+    );
+  };
+
+  const handleRatingToggle = (ratingValue) => {
+    setRatingFilters((prev) =>
+      prev.includes(ratingValue)
+        ? prev.filter((r) => r !== ratingValue)
+        : [...prev, ratingValue],
     );
   };
 
@@ -127,13 +142,18 @@ export function useProducts() {
         return false;
       });
 
-    return matchesCategory && matchesSearch && matchesPrice;
+    const productRatingGroup = Math.floor(product.rating || 5);
+    const matchesRating =
+      ratingFilters.length === 0 ||
+      (product.reviewCount > 0 && ratingFilters.includes(productRatingGroup));
+
+    return matchesCategory && matchesSearch && matchesPrice && matchesRating;
   });
 
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     switch (sortBy) {
       case "newest":
-        return a.isNew === b.isNew ? 0 : a.isNew ? -1 : 1;
+        return b.created_at - a.created_at;
       case "price-low":
         return a.price - b.price;
       case "price-high":
@@ -162,5 +182,7 @@ export function useProducts() {
     isLoading,
     sortedProducts,
     currentCategory,
+    ratingFilters,
+    handleRatingToggle,
   };
 }

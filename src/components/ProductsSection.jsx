@@ -23,6 +23,9 @@ export function ProductsSection() {
         // Backend tự cắt 8 sản phẩm và tự tính toán rating sẵn
         const topProducts = await getProductsApi({ limit: 8 });
 
+        const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
+        const now = Date.now();
+
         const formattedData = topProducts.map((item) => {
           const thumbnailObj =
             item.images?.find((img) => img.is_thumbnail) || item.images?.[0];
@@ -31,13 +34,17 @@ export function ProductsSection() {
             id: item._id,
             name: item.name,
             price: item.price,
-            originalPrice: item.price * 1.2,
+            originalPrice: item.originalPrice,
+            discountRate: item.discountRate,
             rating: item.rating,
             reviewCount: item.reviewCount,
             image: thumbnailObj
               ? thumbnailObj.image_url
               : "/images/placeholder.jpg",
-            isNew: true,
+            isNew: now - new Date(item.created_at).getTime() < SEVEN_DAYS_IN_MS,
+            colors: item.colors || [],
+            sizes: item.sizes?.map((size) => size.name) || [],
+            inStock: item.stock_quantity > 0,
           };
         });
 

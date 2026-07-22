@@ -24,6 +24,8 @@ export default function Products() {
     isLoading,
     sortedProducts,
     currentCategory,
+    ratingFilters,
+    handleRatingToggle,
   } = useProducts();
 
   return (
@@ -67,13 +69,14 @@ export default function Products() {
             setSearchParams={setSearchParams}
             priceFilters={priceFilters}
             handlePriceToggle={handlePriceToggle}
+            ratingFilters={ratingFilters}
+            handleRatingToggle={handleRatingToggle}
             isMobileFilterOpen={isMobileFilterOpen}
             setIsMobileFilterOpen={setIsMobileFilterOpen}
           />
 
           {/* MAIN CONTENT */}
           <Box sx={{ flex: 1 }}>
-            {/* TOOLBAR TÁCH RỜI */}
             <ProductToolbar
               setIsMobileFilterOpen={setIsMobileFilterOpen}
               sortBy={sortBy}
