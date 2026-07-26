@@ -9,3 +9,13 @@ export const createReviewApi = async (payload) => {
   const res = await axiosClient.post("/reviews", payload);
   return res;
 };
+
+export const getAllReviewsAdminApi = async () => {
+  const res = await axiosClient.get("/reviews/admin/all");
+  return res;
+};
+
+export const deleteReviewAdminApi = async (id) => {
+  const res = await axiosClient.delete(`/reviews/admin/${id}`);
+  return res;
+};

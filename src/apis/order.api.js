@@ -20,6 +20,23 @@ export const cancelOrderApi = async (orderId) => {
   return res;
 };
 
+export const getAllOrdersAdminApi = async () => {
+  const res = await axiosClient.get("/orders/admin/all");
+  return res;
+};
+
+export const getOrderByIdAdminApi = async (orderId) => {
+  const res = await axiosClient.get(`/orders/admin/${orderId}`);
+  return res;
+};
+
+export const updateOrderStatusAdminApi = async (orderId, ghnStatus) => {
+  const res = await axiosClient.put(`/orders/admin/${orderId}/status`, {
+    ghnStatus,
+  });
+  return res;
+};
+
 export const verifyMoMoPaymentApi = async (params) => {
   const res = await axiosClient.get("/orders/momo-return", { params });
   return res;

@@ -24,7 +24,7 @@ export function ProductsSection() {
         const topProducts = await getProductsApi({ limit: 8 });
 
         const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
-        const now = Date.now();
+        const now = new Date();
 
         const formattedData = topProducts.map((item) => {
           const thumbnailObj =

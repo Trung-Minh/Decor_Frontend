@@ -17,7 +17,10 @@ import Register from "../pages/Register";
 import ProductDetail from "../pages/ProductDetail";
 import Checkout from "../pages/Checkout";
 
-// import AdminLayout from '../layouts/AdminLayout';
+// Ipmport Admin
+import AdminProtectedRoute from "../components/AdminProtectedRoute";
+import AdminLayout from "../layouts/AdminLayout";
+import DashboardOverview from "../pages/admin/DashboardOverview";
 
 export default function AppRoutes() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -67,13 +70,36 @@ export default function AppRoutes() {
         <Route path="checkout" element={<Checkout />} />
       </Route>
 
-      {/* KHU VỰC ADMIN (Dùng AdminLayout riêng sau này) */}
-      {/* <Route path="/admin" element={<AdminLayout />}> */}
-      {/* <Route index element={<Dashboard />} /> */}
-      {/* <Route path="products" element={<ManageProducts />} /> */}
-      {/* </Route> */}
+      {/* KHU VỰC ADMIN (Bảo vệ bằng AdminProtectedRoute) */}
+      <Route element={<AdminProtectedRoute />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<DashboardOverview />} />
 
-      {/* TRANG 404 NOT FOUND (Tùy chọn) */}
+          {/* Chúng ta sẽ tạo các trang này ở Phase tiếp theo */}
+          <Route
+            path="users"
+            element={<div>Quản lý Người dùng (Đang cập nhật)</div>}
+          />
+          <Route
+            path="products"
+            element={<div>Quản lý Sản phẩm (Đang cập nhật)</div>}
+          />
+          <Route
+            path="orders"
+            element={<div>Quản lý Đơn hàng (Đang cập nhật)</div>}
+          />
+          <Route
+            path="vouchers"
+            element={<div>Quản lý Voucher (Đang cập nhật)</div>}
+          />
+          <Route
+            path="reviews"
+            element={<div>Quản lý Đánh giá (Đang cập nhật)</div>}
+          />
+        </Route>
+      </Route>
+
+      {/* TRANG 404 NOT FOUND */}
       {/* <Route path="*" element={<NotFound />} /> */}
     </Routes>
   );

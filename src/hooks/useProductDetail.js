@@ -72,7 +72,7 @@ export function useProductDetail() {
         });
 
         const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
-        const now = Date.now();
+        const now = new Date();
 
         const formattedRelated = relatedRes.map((item) => {
           const thumbnailObj =
