@@ -18,9 +18,10 @@ import ProductDetail from "../pages/ProductDetail";
 import Checkout from "../pages/Checkout";
 
 // Ipmport Admin
-import AdminProtectedRoute from "../components/AdminProtectedRoute";
 import AdminLayout from "../layouts/AdminLayout";
+import UserManagement from "../pages/admin/UserManagement";
 import DashboardOverview from "../pages/admin/DashboardOverview";
+import AdminProtectedRoute from "../components/AdminProtectedRoute";
 
 export default function AppRoutes() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -74,12 +75,9 @@ export default function AppRoutes() {
       <Route element={<AdminProtectedRoute />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardOverview />} />
+          <Route path="users" element={<UserManagement />} />
 
           {/* Chúng ta sẽ tạo các trang này ở Phase tiếp theo */}
-          <Route
-            path="users"
-            element={<div>Quản lý Người dùng (Đang cập nhật)</div>}
-          />
           <Route
             path="products"
             element={<div>Quản lý Sản phẩm (Đang cập nhật)</div>}

@@ -31,7 +31,7 @@ const StatCard = ({ title, value, icon, color }) => (
       alignItems: "center",
       p: 3,
       boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
-      borderRadius: 3,
+      borderRadius: 0.5,
       border: "1px solid",
       borderColor: "grey.100",
     }}
@@ -40,7 +40,7 @@ const StatCard = ({ title, value, icon, color }) => (
       sx={{
         bgcolor: `${color}.light`,
         p: 2,
-        borderRadius: "16px",
+        borderRadius: 1,
         color: `${color}.main`,
         mr: 3,
         display: "flex",
@@ -165,7 +165,7 @@ export default function DashboardOverview() {
       <TableContainer
         component={Paper}
         elevation={0}
-        sx={{ borderRadius: 3, border: "1px solid", borderColor: "grey.200" }}
+        sx={{ borderRadius: 1, border: "1px solid", borderColor: "grey.200" }}
       >
         <Table>
           <TableHead sx={{ bgcolor: "grey.50" }}>
@@ -196,7 +196,7 @@ export default function DashboardOverview() {
                       width: 56,
                       height: 56,
                       objectFit: "cover",
-                      borderRadius: 8,
+                      borderRadius: 6,
                       border: "1px solid #eee",
                     }}
                   />
