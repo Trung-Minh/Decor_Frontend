@@ -27,3 +27,8 @@ export const deleteProductApi = async (id) => {
   const res = await axiosClient.delete(`/products/${id}`);
   return res;
 };
+
+export const restoreProductApi = async (id) => {
+  const res = await axiosClient.put(`/products/${id}/restore`);
+  return res;
+};

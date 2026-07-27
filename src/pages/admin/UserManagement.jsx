@@ -144,7 +144,7 @@ export default function UserManagement() {
               value={roleFilter}
               label="Lọc theo Quyền"
               onChange={(e) => setRoleFilter(e.target.value)}
-              sx={{ borderRadius: 2 }}
+              sx={{ borderRadius: 1 }}
             >
               <MenuItem value="all">Tất cả quyền hạn</MenuItem>
               <MenuItem value="customer">Chỉ Khách hàng</MenuItem>
@@ -158,7 +158,7 @@ export default function UserManagement() {
               value={statusFilter}
               label="Lọc theo Trạng thái"
               onChange={(e) => setStatusFilter(e.target.value)}
-              sx={{ borderRadius: 2 }}
+              sx={{ borderRadius: 1 }}
             >
               <MenuItem value="all">Tất cả trạng thái</MenuItem>
               <MenuItem value="active">Đang hoạt động</MenuItem>
@@ -172,7 +172,7 @@ export default function UserManagement() {
       <TableContainer
         component={Paper}
         elevation={0}
-        sx={{ borderRadius: 3, border: "1px solid", borderColor: "grey.200" }}
+        sx={{ borderRadius: 1, border: "1px solid", borderColor: "grey.200" }}
       >
         <Table>
           <TableHead sx={{ bgcolor: "grey.50" }}>

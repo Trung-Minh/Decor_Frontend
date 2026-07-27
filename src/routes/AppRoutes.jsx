@@ -21,6 +21,7 @@ import Checkout from "../pages/Checkout";
 import AdminLayout from "../layouts/AdminLayout";
 import UserManagement from "../pages/admin/UserManagement";
 import DashboardOverview from "../pages/admin/DashboardOverview";
+import ProductManagement from "../pages/admin/ProductManagement";
 import AdminProtectedRoute from "../components/AdminProtectedRoute";
 
 export default function AppRoutes() {
@@ -76,12 +77,9 @@ export default function AppRoutes() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardOverview />} />
           <Route path="users" element={<UserManagement />} />
+          <Route path="products" element={<ProductManagement />} />
 
           {/* Chúng ta sẽ tạo các trang này ở Phase tiếp theo */}
-          <Route
-            path="products"
-            element={<div>Quản lý Sản phẩm (Đang cập nhật)</div>}
-          />
           <Route
             path="orders"
             element={<div>Quản lý Đơn hàng (Đang cập nhật)</div>}

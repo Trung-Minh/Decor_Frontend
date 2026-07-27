@@ -332,7 +332,7 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
 
       {/* DANH SÁCH ĐÁNH GIÁ */}
       {sortedReviews.length === 0 ? (
-        <Typography color="text.secondary" textAlign="center" py={4}>
+        <Typography color="text.secondary" sx={{ textAlign: "center", py: 4 }}>
           Chưa có đánh giá nào cho sản phẩm này.
         </Typography>
       ) : (
