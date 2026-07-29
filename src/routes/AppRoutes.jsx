@@ -89,8 +89,20 @@ export default function AppRoutes() {
             element={<div>Quản lý Voucher (Đang cập nhật)</div>}
           />
           <Route
+            path="promotions"
+            element={<div>Quản lý Promotions (Đang cập nhật)</div>}
+          />
+          <Route
             path="reviews"
             element={<div>Quản lý Đánh giá (Đang cập nhật)</div>}
+          />
+          <Route
+            path="brands"
+            element={<div>Quản lý Thương hiệu (Đang cập nhật)</div>}
+          />
+          <Route
+            path="categories"
+            element={<div>Quản lý Danh mục (Đang cập nhật)</div>}
           />
         </Route>
       </Route>

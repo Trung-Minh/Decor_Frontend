@@ -38,9 +38,18 @@ export function ProductTabs({
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 3 }}>
             Chi tiết sản phẩm
           </Typography>
-          <Typography variant="body1" color="text.secondary" paragraph="true">
-            {product.description}
-          </Typography>
+          <Box
+            dangerouslySetInnerHTML={{ __html: product.description }}
+            sx={{
+              "& img": {
+                maxWidth: "100%",
+                height: "auto",
+                borderRadius: 1,
+                my: 1,
+              },
+              "& p": { mb: 1, lineHeight: 1.6 },
+            }}
+          />
         </Paper>
       </Box>
 

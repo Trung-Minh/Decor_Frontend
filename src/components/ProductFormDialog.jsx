@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+
+import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -27,10 +30,11 @@ import { getPromotionsApi } from "../apis/promotion.api";
 
 const defaultProductState = {
   name: "",
+  overview: "",
   description: "",
-  price: 0,
-  stock_quantity: 0,
-  weight: 0,
+  price: "",
+  stock_quantity: "",
+  weight: "",
   category: { _id: "", name: "" },
   brand: { _id: "", name: "" },
   images: [],
@@ -52,6 +56,31 @@ export default function ProductFormDialog({
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [promotions, setPromotions] = useState([]);
+
+  const quillModules = useMemo(
+    () => ({
+      toolbar: {
+        container: [
+          [{ header: [1, 2, 3, false] }],
+          ["bold", "italic", "underline", "strike"],
+          [{ list: "ordered" }, { list: "bullet" }],
+          ["link", "image"],
+          ["clean"],
+        ],
+        handlers: {
+          image: function () {
+            const url = window.prompt("Nhập đường dẫn (URL) hình ảnh:");
+            if (url) {
+              const quill = this.quill;
+              const range = quill.getSelection();
+              quill.insertEmbed(range.index, "image", url);
+            }
+          },
+        },
+      },
+    }),
+    [],
+  );
 
   // FETCH API KHI COMPONENT MOUNT
   useEffect(() => {
@@ -79,25 +108,61 @@ export default function ProductFormDialog({
     };
   }, []);
 
+  const selectedCatId = formData.category?._id;
+
+  const availablePromotions = useMemo(() => {
+    return promotions.filter((promo) => {
+      const promoCatId =
+        typeof promo.applicable_category_id === "object"
+          ? promo.applicable_category_id?._id
+          : promo.applicable_category_id;
+
+      if (!promoCatId) return true;
+
+      return String(promoCatId) === String(selectedCatId);
+    });
+  }, [promotions, selectedCatId]);
+
   if (open && !prevOpen) {
     setPrevOpen(true);
-    setFormData(
-      initialData
-        ? { ...defaultProductState, ...initialData }
-        : defaultProductState,
-    );
+    if (initialData) {
+      const basePrice =
+        initialData.originalPrice !== undefined &&
+        initialData.originalPrice !== null
+          ? initialData.originalPrice
+          : initialData.price;
+
+      setFormData({
+        ...defaultProductState,
+        ...initialData,
+        price: basePrice,
+      });
+    } else {
+      setFormData(defaultProductState);
+    }
   } else if (!open && prevOpen) {
     setPrevOpen(false);
   }
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    if (name === "price" || name === "stock_quantity" || name === "weight") {
+      if (value === "") {
+        setFormData((prev) => ({ ...prev, [name]: "" }));
+        return;
+      }
+      const numValue = Number(value);
+      setFormData((prev) => ({
+        ...prev,
+        [name]: isNaN(numValue) ? "" : numValue,
+      }));
+      return;
+    }
+
     setFormData((prev) => ({
       ...prev,
-      [name]:
-        name === "price" || name === "stock_quantity" || name === "weight"
-          ? Number(value)
-          : value,
+      [name]: value,
     }));
   };
 
@@ -130,7 +195,13 @@ export default function ProductFormDialog({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    const submissionData = {
+      ...formData,
+      price: Number(formData.price) || 0,
+      stock_quantity: Number(formData.stock_quantity) || 0,
+      weight: Number(formData.weight) || 0,
+    };
+    onSubmit(submissionData);
   };
 
   return (
@@ -199,16 +270,34 @@ export default function ProductFormDialog({
 
                 <TextField
                   fullWidth
-                  label="Mô tả sản phẩm"
-                  name="description"
-                  value={formData.description}
+                  label="Tổng quan"
+                  name="overview"
+                  value={formData.overview || ""}
                   onChange={handleChange}
-                  required
                   multiline
-                  rows={6}
+                  rows={2}
                   size="small"
                   sx={{ mb: 3 }}
                 />
+
+                <Box sx={{ mb: 1 }}>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ mb: 1, display: "block" }}
+                  >
+                    Mô tả sản phẩm *
+                  </Typography>
+                  <ReactQuill
+                    theme="snow"
+                    modules={quillModules}
+                    value={formData.description}
+                    onChange={(content) =>
+                      setFormData((prev) => ({ ...prev, description: content }))
+                    }
+                    style={{ height: "300px", marginBottom: "65px" }}
+                  />
+                </Box>
 
                 <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
                   <TextField
@@ -244,7 +333,7 @@ export default function ProductFormDialog({
                 </Box>
 
                 {/* Danh mục & Thương hiệu */}
-                <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
+                <Box sx={{ display: "flex", gap: 2 }}>
                   <FormControl fullWidth size="small" sx={{ flex: 1 }}>
                     <InputLabel>Danh mục *</InputLabel>
                     <Select
@@ -256,10 +345,27 @@ export default function ProductFormDialog({
                           (c) => c._id === e.target.value,
                         );
                         if (cat) {
-                          setFormData({
-                            ...formData,
-                            category: { _id: cat._id, name: cat.name },
+                          // 🛠️ LỌC LẠI CÁC MÃ KHUYẾN MÃI ĐÃ CHỌN KHÔNG CÒN HỢP LỆ VỚI DANH MỤC MỚI
+                          const validPromoIds = (
+                            formData.promotion_ids || []
+                          ).filter((pId) => {
+                            const promo = promotions.find((p) => p._id === pId);
+                            if (!promo) return false;
+                            const promoCatId =
+                              typeof promo.applicable_category_id === "object"
+                                ? promo.applicable_category_id?._id
+                                : promo.applicable_category_id;
+                            return (
+                              !promoCatId ||
+                              String(promoCatId) === String(cat._id)
+                            );
                           });
+
+                          setFormData((prev) => ({
+                            ...prev,
+                            category: { _id: cat._id, name: cat.name },
+                            promotion_ids: validPromoIds,
+                          }));
                         }
                       }}
                     >
@@ -302,12 +408,33 @@ export default function ProductFormDialog({
                     </Select>
                   </FormControl>
                 </Box>
+              </Paper>
+            </Box>
 
-                {/* Khuyến mãi */}
+            {/* CỘT PHẢI: KHUYẾN MÃI, HÌNH ẢNH, MÀU SẮC, KÍCH THƯỚC */}
+            <Box sx={{ flex: { xs: "1 1 100%", md: "1 1 42%" } }}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 2,
+                  mb: 2,
+                  borderRadius: 0.5,
+                  border: "1px solid #e0e0e0",
+                }}
+              >
+                <Typography
+                  variant="subtitle2"
+                  fontWeight="bold"
+                  color="primary"
+                  sx={{ mb: 2 }}
+                >
+                  KHUYẾN MÃI ÁP DỤNG
+                </Typography>
                 <Autocomplete
                   multiple
                   size="small"
-                  options={promotions}
+                  // 🛠️ DÙNG DANH SÁCH ĐÃ LỌC THEO DANH MỤC
+                  options={availablePromotions}
                   getOptionLabel={(option) => {
                     if (!option) return "";
                     if (typeof option === "string") return option;
@@ -315,11 +442,10 @@ export default function ProductFormDialog({
                       option.discount_type === "percent"
                         ? `${option.discount_value}%`
                         : `${option.discount_value?.toLocaleString("vi-VN")}đ`;
-                    const datePromotions = `(${new Date(option.start_date).toLocaleDateString("vi-VN")} 
-                                          - ${new Date(option.end_date).toLocaleDateString("vi-VN")})`;
+                    const datePromotions = `(${new Date(option.start_date).toLocaleDateString("vi-VN")} - ${new Date(option.end_date).toLocaleDateString("vi-VN")})`;
                     return `${option.code} Giảm ${discountStr} ${datePromotions}`;
                   }}
-                  value={promotions.filter((p) =>
+                  value={availablePromotions.filter((p) =>
                     (formData.promotion_ids || []).includes(p._id),
                   )}
                   onChange={(event, newValue) => {
@@ -400,10 +526,8 @@ export default function ProductFormDialog({
                   }}
                 />
               </Paper>
-            </Box>
 
-            {/* CỘT PHẢI: HÌNH ẢNH, MÀU SẮC, KÍCH THƯỚC */}
-            <Box sx={{ flex: { xs: "1 1 100%", md: "1 1 42%" } }}>
+              {/* HÌNH ẢNH */}
               <Paper
                 elevation={0}
                 sx={{
@@ -557,6 +681,7 @@ export default function ProductFormDialog({
                 ))}
               </Paper>
 
+              {/* MÀU SẮC */}
               <Paper
                 elevation={0}
                 sx={{
@@ -640,6 +765,7 @@ export default function ProductFormDialog({
                 ))}
               </Paper>
 
+              {/* KÍCH THƯỚC */}
               <Paper
                 elevation={0}
                 sx={{ p: 2, borderRadius: 0.5, border: "1px solid #e0e0e0" }}

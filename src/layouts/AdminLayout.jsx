@@ -53,13 +53,16 @@ export default function AdminLayout() {
     { text: "Người dùng", icon: <People />, path: "/admin/users" },
     { text: "Sản phẩm", icon: <Inventory />, path: "/admin/products" },
     { text: "Đơn hàng", icon: <ShoppingCart />, path: "/admin/orders" },
-    { text: "Mã giảm giá", icon: <LocalOffer />, path: "/admin/vouchers" },
+    { text: "Mã vouchers", icon: <LocalOffer />, path: "/admin/vouchers" },
+    { text: "Mã khuyến mãi", icon: <LocalOffer />, path: "/admin/promotions" },
     { text: "Đánh giá", icon: <Star />, path: "/admin/reviews" },
+    { text: "Thương hiệu", icon: <Star />, path: "/admin/brands" },
+    { text: "Danh mục", icon: <Star />, path: "/admin/categories" },
   ];
 
   const drawer = (
     <div>
-      {/* 🛠️ CHỈNH LẠI LOGO "ADMIN PANEL" CHO ĐẸP VÀ SANG HƠN */}
+      {/* CHỈNH LẠI LOGO "ADMIN PANEL" CHO ĐẸP VÀ SANG HƠN */}
       <Toolbar sx={{ px: 3, display: "flex", alignItems: "center", gap: 1.5 }}>
         <AdminPanelSettings color="primary" sx={{ fontSize: 28 }} />
         <Typography
@@ -113,7 +116,6 @@ export default function AdminLayout() {
 
   return (
     <Box sx={{ display: "flex" }}>
-      {/* 🛠️ HEADER: BỎ BOX-SHADOW NẰM CẮT NGANG, THAY BẰNG BORDER PHẲNG TINH TẾ */}
       <AppBar
         position="fixed"
         elevation={0}

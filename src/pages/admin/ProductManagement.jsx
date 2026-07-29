@@ -30,7 +30,6 @@ import {
   RestoreFromTrash,
 } from "@mui/icons-material";
 import { toast } from "react-toastify";
-
 import Swal from "sweetalert2";
 
 import {
@@ -62,26 +61,35 @@ export default function ProductManagement() {
   const canEdit =
     currentUser?.role === "admin" || currentUser?.role === "staff";
 
-  // HÀM FETCH VÀO TRONG USEEFFECT
   useEffect(() => {
+    let isMounted = true;
+
     const fetchProducts = async () => {
       try {
         const data = await getProductsApi({ status: "all" });
-        setProducts(data);
+        if (isMounted) {
+          setProducts(data);
+        }
       } catch {
         toast.error("Lỗi khi tải danh sách sản phẩm!");
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleDelete = async (id, name) => {
     const result = await Swal.fire({
       title: "Xác nhận xóa?",
-      text: `Bạn có chắc chắn muốn xóa sản phẩm "${name}" không?`,
+      text: `Bạn có chắc chắn muốn đưa sản phẩm "${name}" vào thùng rác không?`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#d33",
@@ -94,7 +102,10 @@ export default function ProductManagement() {
       try {
         await deleteProductApi(id);
         toast.success("Đã xóa sản phẩm thành công!");
-        setProducts(products.filter((p) => p._id !== id));
+        // 🛠️ Đánh dấu is_deleted: true thay vì xóa hẳn khỏi mảng
+        setProducts((prev) =>
+          prev.map((p) => (p._id === id ? { ...p, is_deleted: true } : p)),
+        );
       } catch (error) {
         toast.error(error.response?.data?.message || "Lỗi khi xóa sản phẩm!");
       }
@@ -105,7 +116,10 @@ export default function ProductManagement() {
     try {
       await restoreProductApi(id);
       toast.success(`Đã khôi phục ${name}!`);
-      setProducts(products.filter((p) => p._id !== id));
+      // 🛠️ Đánh dấu is_deleted: false
+      setProducts((prev) =>
+        prev.map((p) => (p._id === id ? { ...p, is_deleted: false } : p)),
+      );
     } catch {
       toast.error("Lỗi khôi phục sản phẩm!");
     }
@@ -116,13 +130,11 @@ export default function ProductManagement() {
     setIsDialogOpen(true);
   };
 
-  // MỞ FORM CHỈNH SỬA
   const handleOpenEditForm = (product) => {
     setEditingProduct(product);
     setIsDialogOpen(true);
   };
 
-  // XỬ LÝ SUBMIT (Tạo mới hoặc Cập nhật)
   const handleSubmitForm = async (formData) => {
     try {
       if (editingProduct) {
@@ -134,13 +146,17 @@ export default function ProductManagement() {
       }
       setIsDialogOpen(false);
 
-      const data = await getProductsApi();
+      const data = await getProductsApi({ status: "all" });
       setProducts(data);
     } catch (error) {
       toast.error(
         error.response?.data?.message || "Có lỗi xảy ra khi lưu sản phẩm!",
       );
     }
+  };
+
+  const handleViewProduct = (id) => {
+    window.open(`/productDetail?id=${id}`, "_blank");
   };
 
   const uniqueCategories = useMemo(() => {
@@ -151,6 +167,7 @@ export default function ProductManagement() {
   // LOGIC LỌC VÀ SẮP XẾP
   const displayedProducts = useMemo(() => {
     let result = [...products];
+
     if (searchQuery)
       result = result.filter((p) =>
         p.name.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -158,6 +175,7 @@ export default function ProductManagement() {
     if (categoryFilter !== "all")
       result = result.filter((p) => p.category?.name === categoryFilter);
 
+    // 🛠️ Lọc chính xác theo trạng thái
     if (statusFilter === "active") result = result.filter((p) => !p.is_deleted);
     if (statusFilter === "deleted") result = result.filter((p) => p.is_deleted);
 
@@ -232,12 +250,14 @@ export default function ProductManagement() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           sx={{ flexGrow: 1, minWidth: 200 }}
-          inputprops={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Search fontSize="small" />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search fontSize="small" />
+                </InputAdornment>
+              ),
+            },
           }}
         />
 
@@ -428,13 +448,20 @@ export default function ProductManagement() {
                       )}
                     </TableCell>
 
-                    {/* 🛠️ CỘT THAO TÁC */}
+                    {/* CỘT THAO TÁC */}
                     <TableCell align="center">
-                      <Tooltip title="Xem chi tiết trên Web">
-                        <IconButton color="default" size="small" sx={{ mr: 1 }}>
-                          <Visibility fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
+                      {!product.is_deleted && (
+                        <Tooltip title="Xem chi tiết trên Web">
+                          <IconButton
+                            color="default"
+                            size="small"
+                            sx={{ mr: 1 }}
+                            onClick={() => handleViewProduct(product._id)}
+                          >
+                            <Visibility fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
 
                       {canEdit &&
                         (product.is_deleted ? (
