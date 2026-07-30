@@ -20,9 +20,15 @@ import Checkout from "../pages/Checkout";
 // Ipmport Admin
 import AdminLayout from "../layouts/AdminLayout";
 import UserManagement from "../pages/admin/UserManagement";
+import BrandManagement from "../pages/admin/BrandManagement";
+import OrderManagement from "../pages/admin/OrderManagement";
+import ReviewManagement from "../pages/admin/ReviewManagement";
 import DashboardOverview from "../pages/admin/DashboardOverview";
 import ProductManagement from "../pages/admin/ProductManagement";
+import VoucherManagement from "../pages/admin/VoucherManagement";
+import CategoryManagement from "../pages/admin/CategoryManagement";
 import AdminProtectedRoute from "../components/AdminProtectedRoute";
+import PromotionManagement from "../pages/admin/PromotionManagement";
 
 export default function AppRoutes() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -77,33 +83,13 @@ export default function AppRoutes() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardOverview />} />
           <Route path="users" element={<UserManagement />} />
+          <Route path="brands" element={<BrandManagement />} />
+          <Route path="orders" element={<OrderManagement />} />
+          <Route path="reviews" element={<ReviewManagement />} />
           <Route path="products" element={<ProductManagement />} />
-
-          {/* Chúng ta sẽ tạo các trang này ở Phase tiếp theo */}
-          <Route
-            path="orders"
-            element={<div>Quản lý Đơn hàng (Đang cập nhật)</div>}
-          />
-          <Route
-            path="vouchers"
-            element={<div>Quản lý Voucher (Đang cập nhật)</div>}
-          />
-          <Route
-            path="promotions"
-            element={<div>Quản lý Promotions (Đang cập nhật)</div>}
-          />
-          <Route
-            path="reviews"
-            element={<div>Quản lý Đánh giá (Đang cập nhật)</div>}
-          />
-          <Route
-            path="brands"
-            element={<div>Quản lý Thương hiệu (Đang cập nhật)</div>}
-          />
-          <Route
-            path="categories"
-            element={<div>Quản lý Danh mục (Đang cập nhật)</div>}
-          />
+          <Route path="vouchers" element={<VoucherManagement />} />
+          <Route path="categories" element={<CategoryManagement />} />
+          <Route path="promotions" element={<PromotionManagement />} />
         </Route>
       </Route>
 

@@ -23,11 +23,15 @@ import {
   Inventory,
   ShoppingCart,
   LocalOffer,
+  Discount,
   Star,
+  Storefront,
+  Category,
   Logout,
   Menu as MenuIcon,
   AdminPanelSettings,
 } from "@mui/icons-material";
+
 import { useAuthStore } from "../store/useAuthStore";
 
 const drawerWidth = 260;
@@ -54,10 +58,10 @@ export default function AdminLayout() {
     { text: "Sản phẩm", icon: <Inventory />, path: "/admin/products" },
     { text: "Đơn hàng", icon: <ShoppingCart />, path: "/admin/orders" },
     { text: "Mã vouchers", icon: <LocalOffer />, path: "/admin/vouchers" },
-    { text: "Mã khuyến mãi", icon: <LocalOffer />, path: "/admin/promotions" },
+    { text: "Mã khuyến mãi", icon: <Discount />, path: "/admin/promotions" },
     { text: "Đánh giá", icon: <Star />, path: "/admin/reviews" },
-    { text: "Thương hiệu", icon: <Star />, path: "/admin/brands" },
-    { text: "Danh mục", icon: <Star />, path: "/admin/categories" },
+    { text: "Thương hiệu", icon: <Storefront />, path: "/admin/brands" },
+    { text: "Danh mục", icon: <Category />, path: "/admin/categories" },
   ];
 
   const drawer = (
