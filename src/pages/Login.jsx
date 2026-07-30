@@ -29,40 +29,58 @@ export default function Login() {
 
   const loginStore = useAuthStore((state) => state.login);
 
-  const handleRedirectAfterLogin = useCallback(() => {
-    const returnUrl = sessionStorage.getItem("returnUrl");
-    const pendingBuyNow = sessionStorage.getItem("pendingBuyNow");
-    const pendingCartCheckout = sessionStorage.getItem("pendingCartCheckout");
+  const handleRedirectAfterLogin = useCallback(
+    (role) => {
+      const returnUrl = sessionStorage.getItem("returnUrl");
+      const pendingBuyNow = sessionStorage.getItem("pendingBuyNow");
+      const pendingCartCheckout = sessionStorage.getItem("pendingCartCheckout");
 
-    sessionStorage.removeItem("returnUrl");
-    sessionStorage.removeItem("pendingBuyNow");
-    sessionStorage.removeItem("pendingCartCheckout");
+      sessionStorage.removeItem("returnUrl");
+      sessionStorage.removeItem("pendingBuyNow");
+      sessionStorage.removeItem("pendingCartCheckout");
 
-    if (returnUrl === "/checkout") {
-      if (pendingBuyNow) {
-        navigate("/checkout", {
-          state: { buyNowItems: JSON.parse(pendingBuyNow) },
-        });
-        return;
+      if (returnUrl === "/checkout") {
+        if (pendingBuyNow) {
+          navigate("/checkout", {
+            state: { buyNowItems: JSON.parse(pendingBuyNow) },
+          });
+          return;
+        }
+        if (pendingCartCheckout) {
+          navigate("/checkout", {
+            state: { selectedCartItems: JSON.parse(pendingCartCheckout) },
+          });
+          return;
+        }
       }
-      if (pendingCartCheckout) {
-        navigate("/checkout", {
-          state: { selectedCartItems: JSON.parse(pendingCartCheckout) },
-        });
-        return;
-      }
-    }
 
-    navigate("/");
-  }, [navigate]);
+      if (role === "admin" || role === "staff") {
+        navigate("/admin");
+      } else {
+        navigate("/");
+      }
+    },
+    [navigate],
+  );
 
   useEffect(() => {
+    // KIỂM TRA LỖI TỪ BACKEND REDIRECT VỀ
+    const errorParam = searchParams.get("error");
+    if (errorParam === "account_locked") {
+      toast.error(
+        "Tài khoản của bạn đã bị KHÓA do vi phạm chính sách! Vui lòng liên hệ hỗ trợ.",
+      );
+
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    // XỬ LÝ ĐĂNG NHẬP GOOGLE THÀNH CÔNG
     const accessToken = searchParams.get("accessToken");
     const refreshToken = searchParams.get("refreshToken");
     const userParam = searchParams.get("user");
 
     if (accessToken && refreshToken && userParam) {
-      // Đưa vào 1 hàm async nhỏ để xử lý gọi API Profile
       const processGoogleLogin = async () => {
         try {
           const userData = JSON.parse(decodeURIComponent(userParam));
@@ -75,9 +93,15 @@ export default function Login() {
             .getState()
             .mergeCartOnLogin(profileData.cart_items || []);
 
-          toast.success("Đăng nhập bằng Google thành công!");
+          if (userData.status === "inactive") {
+            toast.warning(
+              "Tài khoản của bạn đang bị vô hiệu hóa, một số tính năng sẽ bị hạn chế!",
+            );
+          } else {
+            toast.success("Đăng nhập bằng Google thành công!");
+          }
 
-          handleRedirectAfterLogin();
+          handleRedirectAfterLogin(userData.role);
         } catch (error) {
           toast.error("Lỗi xác thực dữ liệu từ Google: " + error.message);
         }
@@ -99,8 +123,15 @@ export default function Login() {
 
       useCartStore.getState().mergeCartOnLogin(res.user.cart_items || []);
 
-      toast.success(`Welcome back, ${res.user.fullname}!`);
-      handleRedirectAfterLogin();
+      if (res.user.status === "inactive") {
+        toast.warning(
+          "Đăng nhập thành công! Nhưng tài khoản đang bị vô hiệu hóa.",
+        );
+      } else {
+        toast.success(`Welcome back, ${res.user.fullname}!`);
+      }
+
+      handleRedirectAfterLogin(res.user.role);
     } catch (error) {
       toast.error(error.response?.data?.message || "Đăng nhập thất bại");
     }

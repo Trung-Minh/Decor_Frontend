@@ -39,9 +39,24 @@ axiosClient.interceptors.request.use((config) => {
 
 // Sau khi nhận Response: Kiểm tra lỗi 401 để Auto-Refresh
 axiosClient.interceptors.response.use(
-  (response) => response.data, // Trả về data luôn cho gọn
+  (response) => response.data,
   async (error) => {
     const originalRequest = error.config;
+
+    if (error.response?.data?.forceLogout) {
+      // 1. Xóa toàn bộ State đăng nhập và Giỏ hàng
+      useAuthStore.getState().logout();
+
+      sessionStorage.setItem(
+        "logout_reason",
+        error.response.data.message || "Tài khoản của bạn đã bị mất quyền!",
+      );
+
+      // 2. Đưa về trang chủ
+      window.location.href = "/";
+
+      return Promise.reject(error);
+    }
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;

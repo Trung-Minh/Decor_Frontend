@@ -73,7 +73,7 @@ export function useProducts() {
         const prodData = await getProductsApi();
 
         const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
-        const now = Date.now();
+        const now = new Date();
 
         const formattedProducts = prodData.map((item) => {
           const thumbnailObj =

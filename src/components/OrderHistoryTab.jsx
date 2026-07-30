@@ -164,7 +164,10 @@ export default function OrderHistoryTab() {
                     color="text.secondary"
                     fontWeight="bold"
                   >
-                    Mã ĐH: {order.shipment.tracking_number.toUpperCase()}
+                    Mã ĐH:{" "}
+                    {order.shipment?.tracking_number
+                      ? order.shipment.tracking_number.toUpperCase()
+                      : `#${order._id?.slice(-6).toUpperCase()}`}
                   </Typography>
                   <Chip
                     label={getStatusText(order.status)}
@@ -258,7 +261,11 @@ export default function OrderHistoryTab() {
                             ? "Shipper đang trên đường giao"
                             : order.shipment.status === "delivered"
                               ? "Giao hàng thành công"
-                              : order.shipment.status}
+                              : order.shipment.status === "returned"
+                                ? "Giao thất bại / Đã hoàn hàng"
+                                : order.shipment.status === "cancelled"
+                                  ? "Đã hủy giao hàng"
+                                  : order.shipment.status}
                       </strong>
                     </Typography>
                   </Box>

@@ -135,7 +135,10 @@ export default function VoucherDialog({
             <CircularProgress size={30} />
           </Box>
         ) : currentList.length === 0 ? (
-          <Typography color="text.secondary" textAlign="center" py={3}>
+          <Typography
+            color="text.secondary"
+            sx={{ textAlign: "center", py: 3 }}
+          >
             Không có voucher nào thuộc danh mục này.
           </Typography>
         ) : (

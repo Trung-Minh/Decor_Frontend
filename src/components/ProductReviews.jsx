@@ -1,4 +1,3 @@
-// client/src/components/ProductReviews.jsx
 import { useState } from "react";
 import {
   Box,
@@ -106,6 +105,47 @@ function ReviewCard({ review }) {
           >
             {review.comment}
           </Typography>
+
+          {/* 🛠️ BỔ SUNG: KHỐI HIỂN THỊ PHẢN HỒI TỪ NGƯỜI BÁN (SHOP REP) */}
+          {review.shop_reply && (
+            <Box
+              sx={{
+                mt: 2,
+                p: 2,
+                bgcolor: "#f8fafc",
+                borderRadius: 2,
+                borderLeft: "3px solid",
+                borderColor: "primary.main",
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  mb: 0.5,
+                }}
+              >
+                <Typography
+                  variant="subtitle2"
+                  fontWeight="bold"
+                  color="primary.main"
+                >
+                  Phản Hồi Từ Người Bán
+                </Typography>
+                {review.shop_reply.replied_at && (
+                  <Typography variant="caption" color="text.secondary">
+                    {new Date(review.shop_reply.replied_at).toLocaleDateString(
+                      "vi-VN",
+                    )}
+                  </Typography>
+                )}
+              </Box>
+              <Typography variant="body2" color="text.primary">
+                {review.shop_reply.comment}
+              </Typography>
+            </Box>
+          )}
 
           <Button
             variant="text"
@@ -332,7 +372,7 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
 
       {/* DANH SÁCH ĐÁNH GIÁ */}
       {sortedReviews.length === 0 ? (
-        <Typography color="text.secondary" textAlign="center" py={4}>
+        <Typography color="text.secondary" sx={{ textAlign: "center", py: 4 }}>
           Chưa có đánh giá nào cho sản phẩm này.
         </Typography>
       ) : (

@@ -17,7 +17,18 @@ import Register from "../pages/Register";
 import ProductDetail from "../pages/ProductDetail";
 import Checkout from "../pages/Checkout";
 
-// import AdminLayout from '../layouts/AdminLayout';
+// Ipmport Admin
+import AdminLayout from "../layouts/AdminLayout";
+import UserManagement from "../pages/admin/UserManagement";
+import BrandManagement from "../pages/admin/BrandManagement";
+import OrderManagement from "../pages/admin/OrderManagement";
+import ReviewManagement from "../pages/admin/ReviewManagement";
+import DashboardOverview from "../pages/admin/DashboardOverview";
+import ProductManagement from "../pages/admin/ProductManagement";
+import VoucherManagement from "../pages/admin/VoucherManagement";
+import CategoryManagement from "../pages/admin/CategoryManagement";
+import AdminProtectedRoute from "../components/AdminProtectedRoute";
+import PromotionManagement from "../pages/admin/PromotionManagement";
 
 export default function AppRoutes() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -67,13 +78,22 @@ export default function AppRoutes() {
         <Route path="checkout" element={<Checkout />} />
       </Route>
 
-      {/* KHU VỰC ADMIN (Dùng AdminLayout riêng sau này) */}
-      {/* <Route path="/admin" element={<AdminLayout />}> */}
-      {/* <Route index element={<Dashboard />} /> */}
-      {/* <Route path="products" element={<ManageProducts />} /> */}
-      {/* </Route> */}
+      {/* KHU VỰC ADMIN (Bảo vệ bằng AdminProtectedRoute) */}
+      <Route element={<AdminProtectedRoute />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<DashboardOverview />} />
+          <Route path="users" element={<UserManagement />} />
+          <Route path="brands" element={<BrandManagement />} />
+          <Route path="orders" element={<OrderManagement />} />
+          <Route path="reviews" element={<ReviewManagement />} />
+          <Route path="products" element={<ProductManagement />} />
+          <Route path="vouchers" element={<VoucherManagement />} />
+          <Route path="categories" element={<CategoryManagement />} />
+          <Route path="promotions" element={<PromotionManagement />} />
+        </Route>
+      </Route>
 
-      {/* TRANG 404 NOT FOUND (Tùy chọn) */}
+      {/* TRANG 404 NOT FOUND */}
       {/* <Route path="*" element={<NotFound />} /> */}
     </Routes>
   );

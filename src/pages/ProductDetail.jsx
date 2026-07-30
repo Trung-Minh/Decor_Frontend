@@ -104,16 +104,20 @@ export default function ProductDetail() {
           <ProductInfo product={product} />
         </Box>
 
+        {/* TỔNG QUAN SẢN PHẨM */}
         <Box sx={{ mt: 6 }}>
           <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
             Tổng quan
           </Typography>
           <Typography
-            variant="body1"
             color="text.secondary"
-            sx={{ lineHeight: 1.8, maxWidth: 1000 }}
+            sx={{
+              whiteSpace: "pre-line",
+              lineHeight: 1.7,
+              fontSize: "1rem",
+            }}
           >
-            {product.description}
+            {product.overview || "Đang cập nhật..."}
           </Typography>
         </Box>
 

@@ -40,3 +40,23 @@ export const syncCartApi = async (payload) => {
   const res = await axiosClient.put("/users/cart", payload);
   return res;
 };
+
+export const getAllUsersAdminApi = async () => {
+  const res = await axiosClient.get("/users/admin/all");
+  return res;
+};
+
+export const getUserByIdAdminApi = async (id) => {
+  const res = await axiosClient.get(`/users/admin/${id}`);
+  return res;
+};
+
+export const updateUserRoleApi = async (id, role) => {
+  const res = await axiosClient.put(`/users/admin/${id}/role`, { role });
+  return res;
+};
+
+export const updateUserStatusApi = async (id, status) => {
+  const res = await axiosClient.put(`/users/admin/${id}/status`, { status });
+  return res;
+};
