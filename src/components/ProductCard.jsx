@@ -19,16 +19,16 @@ import { useCartStore } from "../store/useCartStore";
 export function ProductCard({
   id,
   name,
-  price,
+  price = 0,
   originalPrice,
-  discountRate,
-  rating,
-  reviewCount,
+  discountRate = 0,
+  rating = 5,
+  reviewCount = 0,
   image,
   isNew,
   className,
-  colors,
-  sizes,
+  colors = [],
+  sizes = [],
   inStock = true,
 }) {
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -151,7 +151,6 @@ export function ProductCard({
             display: { xs: "none", md: "block" },
           }}
         >
-          {/* KHÓA NÚT THÊM VÀO GIỎ */}
           <Button
             variant="contained"
             fullWidth
@@ -200,7 +199,7 @@ export function ProductCard({
             fontWeight="bold"
             color={!inStock ? "text.secondary" : "text.primary"}
           >
-            {price.toLocaleString("vi-VN")} đ
+            {(price || 0).toLocaleString("vi-VN")} đ
           </Typography>
           {discountRate > 0 && originalPrice && (
             <Typography

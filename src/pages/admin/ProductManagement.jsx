@@ -47,43 +47,31 @@ export default function ProductManagement() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("active");
 
-  // States cho Bộ lọc & Sắp xếp
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
 
-  // States cho Form Dialog
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
 
   const currentUser = useAuthStore((state) => state.user);
-
   const canEdit =
     currentUser?.role === "admin" || currentUser?.role === "staff";
 
   useEffect(() => {
-    let isMounted = true;
-
     const fetchProducts = async () => {
       try {
+        setLoading(true);
         const data = await getProductsApi({ status: "all" });
-        if (isMounted) {
-          setProducts(data);
-        }
+        setProducts(data || []);
       } catch {
         toast.error("Lỗi khi tải danh sách sản phẩm!");
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     };
 
     fetchProducts();
-
-    return () => {
-      isMounted = false;
-    };
   }, []);
 
   const handleDelete = async (id, name) => {
@@ -102,7 +90,6 @@ export default function ProductManagement() {
       try {
         await deleteProductApi(id);
         toast.success("Đã xóa sản phẩm thành công!");
-        // 🛠️ Đánh dấu is_deleted: true thay vì xóa hẳn khỏi mảng
         setProducts((prev) =>
           prev.map((p) => (p._id === id ? { ...p, is_deleted: true } : p)),
         );
@@ -116,7 +103,6 @@ export default function ProductManagement() {
     try {
       await restoreProductApi(id);
       toast.success(`Đã khôi phục ${name}!`);
-      // 🛠️ Đánh dấu is_deleted: false
       setProducts((prev) =>
         prev.map((p) => (p._id === id ? { ...p, is_deleted: false } : p)),
       );
@@ -136,8 +122,10 @@ export default function ProductManagement() {
   };
 
   const handleSubmitForm = async (formData) => {
+    const loadingToast = toast.loading("Đang xử lý và tải ảnh lên...");
     try {
       if (editingProduct) {
+        // FormData truyền thẳng vào api call
         await updateProductApi(editingProduct._id, formData);
         toast.success("Cập nhật sản phẩm thành công!");
       } else {
@@ -152,6 +140,8 @@ export default function ProductManagement() {
       toast.error(
         error.response?.data?.message || "Có lỗi xảy ra khi lưu sản phẩm!",
       );
+    } finally {
+      toast.dismiss(loadingToast);
     }
   };
 
@@ -160,11 +150,10 @@ export default function ProductManagement() {
   };
 
   const uniqueCategories = useMemo(() => {
-    const categories = products.map((p) => p.category?.name).filter(Boolean);
-    return [...new Set(categories)];
+    const cats = products.map((p) => p.category?.name).filter(Boolean);
+    return [...new Set(cats)];
   }, [products]);
 
-  // LOGIC LỌC VÀ SẮP XẾP
   const displayedProducts = useMemo(() => {
     let result = [...products];
 
@@ -174,8 +163,6 @@ export default function ProductManagement() {
       );
     if (categoryFilter !== "all")
       result = result.filter((p) => p.category?.name === categoryFilter);
-
-    // 🛠️ Lọc chính xác theo trạng thái
     if (statusFilter === "active") result = result.filter((p) => !p.is_deleted);
     if (statusFilter === "deleted") result = result.filter((p) => p.is_deleted);
 
@@ -260,7 +247,6 @@ export default function ProductManagement() {
             },
           }}
         />
-
         <FormControl size="small" sx={{ minWidth: 160 }}>
           <InputLabel>Trạng thái</InputLabel>
           <Select
@@ -447,8 +433,6 @@ export default function ProductManagement() {
                         </Typography>
                       )}
                     </TableCell>
-
-                    {/* CỘT THAO TÁC */}
                     <TableCell align="center">
                       {!product.is_deleted && (
                         <Tooltip title="Xem chi tiết trên Web">
@@ -462,7 +446,6 @@ export default function ProductManagement() {
                           </IconButton>
                         </Tooltip>
                       )}
-
                       {canEdit &&
                         (product.is_deleted ? (
                           <Tooltip title="Khôi phục sản phẩm">

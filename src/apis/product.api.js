@@ -14,12 +14,20 @@ export const getProductDetailsApi = async (id) => {
 };
 
 export const createProductApi = async (payload) => {
-  const res = await axiosClient.post("/products", payload);
+  const res = await axiosClient.post("/products", payload, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return res;
 };
 
 export const updateProductApi = async (id, payload) => {
-  const res = await axiosClient.put(`/products/${id}`, payload);
+  const res = await axiosClient.put(`/products/${id}`, payload, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return res;
 };
 
@@ -31,4 +39,13 @@ export const deleteProductApi = async (id) => {
 export const restoreProductApi = async (id) => {
   const res = await axiosClient.put(`/products/${id}/restore`);
   return res;
+};
+
+export const searchByImageApi = async (formData) => {
+  const res = await axios.post(`${API_URL}/products/search/image`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return res.data;
 };

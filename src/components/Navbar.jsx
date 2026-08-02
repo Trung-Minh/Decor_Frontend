@@ -1,5 +1,5 @@
 // client/src/components/Navbar.jsx
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
@@ -26,12 +26,14 @@ import { MobileDrawer } from "./MobileDrawer";
 
 import { useAuthStore } from "../store/useAuthStore";
 import { useCartStore } from "../store/useCartStore";
+import { searchByImageApi } from "../apis/product.api"; // 🛠️ Import API
 
 export function Navbar() {
   const cartItems = useCartStore((state) => state.cartItems);
   const cartItemCount = cartItems.length;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const fileInputRef = useRef(null); // 🛠️ Ref cho thẻ input file ẩn
 
   const { user, isAuthenticated, logout } = useAuthStore();
 
@@ -39,6 +41,41 @@ export function Navbar() {
     logout();
     toast.info("Đã đăng xuất tài khoản!");
     navigate("/");
+  };
+
+  // HÀM XỬ LÝ KHI NGƯỜI DÙNG CHỌN ẢNH TỪ MÁY
+  const handleImageUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const loadingToast = toast.loading("Hệ thống đang phân tích hình ảnh...");
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      // Gọi API tìm kiếm
+      const searchResults = await searchByImageApi(formData);
+
+      toast.success("Đã tìm thấy sản phẩm tương tự!");
+
+      navigate("/products", {
+        state: {
+          searchResults: searchResults,
+          isImageSearch: true,
+          previewImage: URL.createObjectURL(file),
+        },
+      });
+    } catch (error) {
+      console.error("Lỗi tìm kiếm hình ảnh:", error);
+      toast.error(
+        error.response?.data?.message ||
+          "Không thể tìm kiếm bằng hình ảnh lúc này!",
+      );
+    } finally {
+      toast.dismiss(loadingToast);
+      event.target.value = null;
+    }
   };
 
   return (
@@ -125,10 +162,24 @@ export function Navbar() {
               <Search size={18} />
             </Box>
             <InputBase
-              placeholder="Search for furniture, decor, and more..."
+              placeholder="Tìm kiếm bằng văn bản..."
               sx={{ ml: 1, flex: 1, height: 40 }}
             />
-            <IconButton size="small" sx={{ mr: 0.5 }}>
+
+            {/* 🛠️ NÚT CAMERA KÍCH HOẠT INPUT FILE */}
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              ref={fileInputRef}
+              onChange={handleImageUpload}
+            />
+            <IconButton
+              size="small"
+              sx={{ mr: 0.5 }}
+              onClick={() => fileInputRef.current.click()}
+              title="Tìm kiếm bằng hình ảnh AI"
+            >
               <Camera size={18} />
             </IconButton>
           </Box>
@@ -136,6 +187,7 @@ export function Navbar() {
 
         {/* Right Actions */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          {/* Nút tìm kiếm (Mobile) */}
           <IconButton sx={{ display: { xs: "flex", md: "none" } }}>
             <Search size={20} />
           </IconButton>

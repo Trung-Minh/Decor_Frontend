@@ -13,6 +13,10 @@ export function ProductTabs({
     setTabValue(newValue);
   };
 
+  const formattedDescription = product?.description
+    ? product.description.replace(/&nbsp;/g, " ")
+    : "";
+
   return (
     <>
       <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 4 }}>
@@ -39,15 +43,22 @@ export function ProductTabs({
             Chi tiết sản phẩm
           </Typography>
           <Box
-            dangerouslySetInnerHTML={{ __html: product.description }}
+            dangerouslySetInnerHTML={{ __html: formattedDescription }}
             sx={{
+              width: "100%",
+              maxWidth: "100%",
+              lineHeight: 1.7,
+              "& p": {
+                mb: 1.5,
+                lineHeight: 1.7,
+              },
               "& img": {
                 maxWidth: "100%",
                 height: "auto",
                 borderRadius: 1,
                 my: 1,
               },
-              "& p": { mb: 1, lineHeight: 1.6 },
+              "& table": { maxWidth: "100%", borderCollapse: "collapse" },
             }}
           />
         </Paper>
