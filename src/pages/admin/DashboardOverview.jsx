@@ -1,3 +1,4 @@
+// client/src/pages/admin/DashboardOverview.jsx
 import { useState, useEffect } from "react";
 import {
   Box,
@@ -11,8 +12,11 @@ import {
   TableRow,
   Paper,
   CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from "@mui/material";
-// 🛠️ Bổ sung thêm icon LocalShipping
 import {
   AttachMoney,
   ShoppingCart,
@@ -75,12 +79,15 @@ export default function DashboardOverview() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const currentMonth = new Date().getMonth() + 1;
+  const now = new Date();
+  const [month, setMonth] = useState(now.getMonth() + 1);
+  const [year, setYear] = useState(now.getFullYear());
 
   useEffect(() => {
     const fetchStats = async () => {
+      setLoading(true);
       try {
-        const data = await getDashboardStatsApi();
+        const data = await getDashboardStatsApi({ month, year });
         setStats(data);
       } catch {
         toast.error("Lỗi lấy dữ liệu thống kê!");
@@ -89,151 +96,210 @@ export default function DashboardOverview() {
       }
     };
     fetchStats();
-  }, []);
-
-  if (loading) {
-    return (
-      <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+  }, [month, year]);
 
   return (
     <Box sx={{ fontFamily: "system-ui, -apple-system, sans-serif" }}>
-      <Typography
-        variant="h5"
-        fontWeight="bold"
-        mb={4}
-        sx={{ color: "text.primary" }}
-      >
-        Thống kê tháng {currentMonth}
-      </Typography>
-
-      {/* 🛠️ SỬ DỤNG CSS GRID ĐỂ CHIA CỘT */}
+      {/* HEADER TỔNG QUAN + BỘ CHỌN THÁNG/NĂM */}
       <Box
         sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr", // Mobile 1 cột
-            sm: "repeat(2, 1fr)", // Tablet 2 cột
-            lg: "repeat(4, 1fr)", // Màn hình rộng 4 cột
-          },
-          gap: 3,
-          mb: 5,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 2,
+          mb: 4,
         }}
       >
-        <StatCard
-          title="Tổng doanh thu"
-          value={`${stats?.totalRevenue?.toLocaleString("vi-VN")} đ`}
-          icon={<AttachMoney fontSize="large" />}
-          color="success"
-        />
+        <Typography
+          variant="h5"
+          fontWeight="bold"
+          sx={{ color: "text.primary" }}
+        >
+          Thống kê tháng {month}/{year}
+        </Typography>
 
-        <StatCard
-          title="Đơn thành công"
-          value={stats?.totalOrders}
-          icon={<ShoppingCart fontSize="large" />}
-          color="primary"
-        />
+        {/* DROPDOWN CHỌN THÁNG & NĂM */}
+        <Box sx={{ display: "flex", gap: 2 }}>
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel>Tháng</InputLabel>
+            <Select
+              value={month}
+              label="Tháng"
+              onChange={(e) => setMonth(Number(e.target.value))}
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                <MenuItem key={m} value={m}>
+                  Tháng {m}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
-        {/* 🛠️ CARD MỚI: ĐƠN CHỜ XỬ LÝ */}
-        <StatCard
-          title="Đơn đang xử lý"
-          value={stats?.pendingOrders}
-          icon={<LocalShipping fontSize="large" />}
-          color="info"
-        />
-
-        <StatCard
-          title="Khách hàng mới"
-          value={stats?.newCustomers}
-          icon={<PersonAdd fontSize="large" />}
-          color="warning"
-        />
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel>Năm</InputLabel>
+            <Select
+              value={year}
+              label="Năm"
+              onChange={(e) => setYear(Number(e.target.value))}
+            >
+              {[2024, 2025, 2026].map((y) => (
+                <MenuItem key={y} value={y}>
+                  Năm {y}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Box>
       </Box>
 
-      <Typography
-        variant="h6"
-        fontWeight="bold"
-        mb={3}
-        sx={{ color: "text.primary" }}
-      >
-        Top 10 Sản phẩm bán chạy nhất
-      </Typography>
+      {loading ? (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <>
+          {/* CARDS THỐNG KÊ */}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(2, 1fr)",
+                lg: "repeat(4, 1fr)",
+              },
+              gap: 3,
+              mb: 5,
+            }}
+          >
+            <StatCard
+              title="Tổng doanh thu"
+              value={`${stats?.totalRevenue?.toLocaleString("vi-VN")} đ`}
+              icon={<AttachMoney fontSize="large" />}
+              color="success"
+            />
 
-      <TableContainer
-        component={Paper}
-        elevation={0}
-        sx={{ borderRadius: 1, border: "1px solid", borderColor: "grey.200" }}
-      >
-        <Table>
-          <TableHead sx={{ bgcolor: "grey.50" }}>
-            <TableRow>
-              <TableCell sx={{ fontWeight: "bold", py: 2 }}>Sản phẩm</TableCell>
-              <TableCell align="center" sx={{ fontWeight: "bold", py: 2 }}>
-                Đã bán
-              </TableCell>
-              <TableCell align="right" sx={{ fontWeight: "bold", py: 2 }}>
-                Doanh thu mang lại
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {stats?.topProducts?.map((product) => (
-              <TableRow
-                key={product._id}
-                hover
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell
-                  sx={{ display: "flex", alignItems: "center", gap: 3, py: 2 }}
-                >
-                  <img
-                    src={product.image || "/placeholder.jpg"}
-                    alt={product.name}
-                    style={{
-                      width: 56,
-                      height: 56,
-                      objectFit: "cover",
-                      borderRadius: 6,
-                      border: "1px solid #eee",
-                    }}
-                  />
-                  <Typography variant="body1" fontWeight="500">
-                    {product.name}
-                  </Typography>
-                </TableCell>
-                <TableCell align="center" sx={{ py: 2 }}>
-                  <Typography variant="body1" fontWeight="bold" color="primary">
-                    {product.totalSold}
-                  </Typography>
-                </TableCell>
-                <TableCell align="right" sx={{ py: 2 }}>
-                  <Typography
-                    variant="body1"
-                    fontWeight="bold"
-                    color="success.main"
+            <StatCard
+              title="Đơn thành công"
+              value={stats?.totalOrders}
+              icon={<ShoppingCart fontSize="large" />}
+              color="primary"
+            />
+
+            <StatCard
+              title="Đơn đang xử lý"
+              value={stats?.pendingOrders}
+              icon={<LocalShipping fontSize="large" />}
+              color="info"
+            />
+
+            <StatCard
+              title="Khách hàng mới"
+              value={stats?.newCustomers}
+              icon={<PersonAdd fontSize="large" />}
+              color="warning"
+            />
+          </Box>
+
+          {/* BẢNG TOP SẢN PHẨM BÁN CHẠY */}
+          <Typography
+            variant="h6"
+            fontWeight="bold"
+            mb={3}
+            sx={{ color: "text.primary" }}
+          >
+            Top 10 Sản phẩm bán chạy nhất
+          </Typography>
+
+          <TableContainer
+            component={Paper}
+            elevation={0}
+            sx={{
+              borderRadius: 1,
+              border: "1px solid",
+              borderColor: "grey.200",
+            }}
+          >
+            <Table>
+              <TableHead sx={{ bgcolor: "grey.50" }}>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: "bold", py: 2 }}>
+                    Sản phẩm
+                  </TableCell>
+                  <TableCell align="center" sx={{ fontWeight: "bold", py: 2 }}>
+                    Đã bán
+                  </TableCell>
+                  <TableCell align="right" sx={{ fontWeight: "bold", py: 2 }}>
+                    Doanh thu mang lại
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {stats?.topProducts?.map((product) => (
+                  <TableRow
+                    key={product._id}
+                    hover
+                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                   >
-                    {product.revenue?.toLocaleString("vi-VN")} đ
-                  </Typography>
-                </TableCell>
-              </TableRow>
-            ))}
-            {!stats?.topProducts?.length && (
-              <TableRow>
-                <TableCell
-                  colSpan={3}
-                  align="center"
-                  sx={{ py: 5, color: "text.secondary" }}
-                >
-                  Chưa có dữ liệu bán hàng tháng này.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+                    <TableCell
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 3,
+                        py: 2,
+                      }}
+                    >
+                      <img
+                        src={product.image || "/placeholder.jpg"}
+                        alt={product.name}
+                        style={{
+                          width: 56,
+                          height: 56,
+                          objectFit: "cover",
+                          borderRadius: 6,
+                          border: "1px solid #eee",
+                        }}
+                      />
+                      <Typography variant="body1" fontWeight="500">
+                        {product.name}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="center" sx={{ py: 2 }}>
+                      <Typography
+                        variant="body1"
+                        fontWeight="bold"
+                        color="primary"
+                      >
+                        {product.totalSold}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="right" sx={{ py: 2 }}>
+                      <Typography
+                        variant="body1"
+                        fontWeight="bold"
+                        color="success.main"
+                      >
+                        {product.revenue?.toLocaleString("vi-VN")} đ
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {!stats?.topProducts?.length && (
+                  <TableRow>
+                    <TableCell
+                      colSpan={3}
+                      align="center"
+                      sx={{ py: 5, color: "text.secondary" }}
+                    >
+                      Chưa có dữ liệu bán hàng trong tháng {month}/{year}.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </>
+      )}
     </Box>
   );
 }

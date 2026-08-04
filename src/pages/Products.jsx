@@ -1,7 +1,14 @@
 // client/src/pages/Products.jsx
-import { Link } from "react-router-dom";
-import { Box, Container, Typography, CircularProgress } from "@mui/material";
-import { Search } from "@mui/icons-material";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  Box,
+  Container,
+  Typography,
+  CircularProgress,
+  Paper,
+  Button,
+} from "@mui/material";
+import { Search, Close } from "@mui/icons-material";
 
 import { useProducts } from "../hooks/useProducts";
 import { ProductCard } from "../components/ProductCard";
@@ -28,9 +35,22 @@ export default function Products() {
     handleRatingToggle,
   } = useProducts();
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isImageSearch = location.state?.isImageSearch;
+  const searchResults = location.state?.searchResults || [];
+  const previewImage = location.state?.previewImage;
+
+  const displayProducts = isImageSearch ? searchResults : sortedProducts;
+  const displayLoading = isImageSearch ? false : isLoading;
+
+  const handleClearImageSearch = () => {
+    navigate("/products", { replace: true, state: {} });
+  };
+
   return (
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh", pb: 10 }}>
-      {/* Page Header */}
       <Box sx={{ bgcolor: "secondary.light", py: { xs: 4, md: 6 }, mb: 4 }}>
         <Container maxWidth="lg">
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
@@ -44,12 +64,14 @@ export default function Products() {
             </Typography>
           </Typography>
           <Typography variant="h3" fontWeight="bold" color="text.primary">
-            {currentCategory?.name || "All Products"}
+            {isImageSearch
+              ? "Kết quả tìm kiếm"
+              : currentCategory?.name || "All Products"}
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
-            {isLoading
+            {displayLoading
               ? "Loading..."
-              : `${sortedProducts.length} sản phẩm hiện có`}
+              : `${displayProducts.length} sản phẩm hiện có`}
           </Typography>
         </Container>
       </Box>
@@ -62,35 +84,108 @@ export default function Products() {
             gap: { xs: 0, lg: 6 },
           }}
         >
-          {/* SIDEBAR TÁCH RỜI */}
-          <ProductSidebar
-            categories={categories}
-            selectedCategory={selectedCategory}
-            setSearchParams={setSearchParams}
-            priceFilters={priceFilters}
-            handlePriceToggle={handlePriceToggle}
-            ratingFilters={ratingFilters}
-            handleRatingToggle={handleRatingToggle}
-            isMobileFilterOpen={isMobileFilterOpen}
-            setIsMobileFilterOpen={setIsMobileFilterOpen}
-          />
-
-          {/* MAIN CONTENT */}
-          <Box sx={{ flex: 1 }}>
-            <ProductToolbar
+          {/* CHỈ HIỂN THỊ SIDEBAR NẾU KHÔNG PHẢI TÌM KIẾM BẰNG AI */}
+          {!isImageSearch && (
+            <ProductSidebar
+              categories={categories}
+              selectedCategory={selectedCategory}
+              setSearchParams={setSearchParams}
+              priceFilters={priceFilters}
+              handlePriceToggle={handlePriceToggle}
+              ratingFilters={ratingFilters}
+              handleRatingToggle={handleRatingToggle}
+              isMobileFilterOpen={isMobileFilterOpen}
               setIsMobileFilterOpen={setIsMobileFilterOpen}
-              sortBy={sortBy}
-              setSortBy={setSortBy}
-              viewMode={viewMode}
-              setViewMode={setViewMode}
             />
+          )}
 
-            {/* RENDER PRODUCTS */}
-            {isLoading ? (
+          <Box sx={{ flex: 1 }}>
+            {isImageSearch && (
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 2,
+                  mb: 3,
+                  display: "flex",
+                  alignItems: { xs: "flex-start", sm: "center" },
+                  justifyContent: "space-between",
+                  flexDirection: { xs: "column", sm: "row" },
+                  gap: 2,
+                  bgcolor: "primary.50",
+                  border: "1px solid",
+                  borderColor: "primary.200",
+                  borderRadius: 2,
+                }}
+              >
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <Box
+                    sx={{
+                      width: 65,
+                      height: 65,
+                      borderRadius: 1,
+                      overflow: "hidden",
+                      border: "2px solid white",
+                      boxShadow: 1,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <img
+                      src={previewImage}
+                      alt="Ảnh tìm kiếm"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "contain",
+                      }}
+                    />
+                  </Box>
+                  <Box>
+                    <Typography
+                      variant="subtitle1"
+                      fontWeight="bold"
+                      color="primary.main"
+                    >
+                      Top {displayProducts.length} sản phẩm khớp nhất
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Hệ thống đã trích xuất đặc trưng ảnh và tìm ra các sản
+                      phẩm có thiết kế tương đồng.
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Button
+                  variant="outlined"
+                  color="error"
+                  size="small"
+                  startIcon={<Close />}
+                  onClick={handleClearImageSearch}
+                  sx={{
+                    textTransform: "none",
+                    bgcolor: "white",
+                    alignSelf: { xs: "flex-end", sm: "auto" },
+                  }}
+                >
+                  Xóa kết quả
+                </Button>
+              </Paper>
+            )}
+
+            {!isImageSearch && (
+              <ProductToolbar
+                setIsMobileFilterOpen={setIsMobileFilterOpen}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
+                viewMode={viewMode}
+                setViewMode={setViewMode}
+              />
+            )}
+
+            {displayLoading ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>
                 <CircularProgress color="primary" />
               </Box>
-            ) : sortedProducts.length > 0 ? (
+            ) : displayProducts.length > 0 ? (
               <Box
                 sx={{
                   display: "grid",
@@ -101,12 +196,18 @@ export default function Products() {
                   gap: 3,
                 }}
               >
-                {sortedProducts.map((product) => (
+                {displayProducts.map((product) => (
                   <ProductCard
-                    key={product.id}
+                    key={product._id || product.id}
                     {...product}
-                    colors={product.colors}
-                    sizes={product.sizes}
+                    id={product._id || product.id}
+                    image={product.images || product.image}
+                    price={product.price || 0}
+                    rating={product.rating || 5}
+                    reviewCount={product.reviewCount || 0}
+                    discountRate={product.discountRate || 0}
+                    colors={product.colors || []}
+                    sizes={product.sizes || []}
                   />
                 ))}
               </Box>
@@ -114,10 +215,10 @@ export default function Products() {
               <Box sx={{ textAlign: "center", py: 8 }}>
                 <Search sx={{ fontSize: 60, color: "text.disabled", mb: 2 }} />
                 <Typography variant="h6" fontWeight="bold">
-                  No products found
+                  Không tìm thấy sản phẩm tương đồng
                 </Typography>
                 <Typography color="text.secondary">
-                  Try adjusting your search or filter criteria
+                  Vui lòng thử lại với một bức ảnh rõ nét hơn.
                 </Typography>
               </Box>
             )}

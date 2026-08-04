@@ -1,3 +1,4 @@
+// client/src/components/ProductImageGallery.jsx
 import { useState } from "react";
 import { Box, IconButton, Dialog, DialogContent } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
@@ -23,9 +24,11 @@ export function ProductImageGallery({ images, productName }) {
         sx={{
           position: "relative",
           aspectRatio: "1/1",
-          bgcolor: "secondary.light",
+          bgcolor: "white",
           borderRadius: 1.5,
           overflow: "hidden",
+          border: "1px solid",
+          borderColor: "divider",
           "&:hover .gallery-btn": { opacity: 1 },
         }}
       >
@@ -33,7 +36,12 @@ export function ProductImageGallery({ images, productName }) {
           component="img"
           src={images[selectedIndex]}
           alt={`${productName} - Image ${selectedIndex + 1}`}
-          sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+          sx={{
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+            p: 2,
+          }}
         />
 
         {/* Nút điều hướng */}
@@ -130,6 +138,7 @@ export function ProductImageGallery({ images, productName }) {
               height: 80,
               flexShrink: 0,
               borderRadius: 1,
+              bgcolor: "white",
               overflow: "hidden",
               cursor: "pointer",
               border: "2px solid",
@@ -147,7 +156,12 @@ export function ProductImageGallery({ images, productName }) {
               component="img"
               src={image}
               alt={`thumbnail ${index + 1}`}
-              sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+              sx={{
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                p: 0.5,
+              }}
             />
           </Box>
         ))}
@@ -165,7 +179,7 @@ export function ProductImageGallery({ images, productName }) {
             p: 0,
             overflow: "hidden",
             position: "relative",
-            bgcolor: "black",
+            bgcolor: "white",
           }}
         >
           <Box

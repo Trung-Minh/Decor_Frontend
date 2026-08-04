@@ -15,24 +15,27 @@ import {
 import { Heart, ShoppingCart } from "lucide-react";
 
 import { useCartStore } from "../store/useCartStore";
+import { useWishlistStore } from "../store/useWishlistStore";
 
 export function ProductCard({
   id,
   name,
-  price,
+  price = 0,
   originalPrice,
-  discountRate,
-  rating,
-  reviewCount,
+  discountRate = 0,
+  rating = 5,
+  reviewCount = 0,
   image,
   isNew,
   className,
-  colors,
-  sizes,
+  colors = [],
+  sizes = [],
   inStock = true,
 }) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+
+  const { wishlistItems, toggleWishlist } = useWishlistStore();
+  const isWishlisted = wishlistItems.some((item) => item.id === id);
 
   const addToCart = useCartStore((state) => state.addToCart);
   let displayImageUrl = "/images/placeholder.avif";
@@ -77,7 +80,7 @@ export function ProductCard({
           display: "block",
           position: "relative",
           overflow: "hidden",
-          bgcolor: "grey.100",
+          bgcolor: "white",
         }}
       >
         <CardMedia
@@ -86,6 +89,8 @@ export function ProductCard({
           alt={name}
           sx={{
             aspectRatio: "1/1",
+            objectFit: "contain",
+            p: 1,
             transition: "transform 0.5s ease",
             filter: !inStock ? "grayscale(80%)" : "none",
           }}
@@ -120,12 +125,13 @@ export function ProductCard({
         <IconButton
           onClick={(e) => {
             e.preventDefault();
-            setIsWishlisted(!isWishlisted);
+            toggleWishlist({ id, name, price, image: displayImageUrl });
           }}
           sx={{
             position: "absolute",
             top: 12,
             right: 12,
+            zIndex: 2,
             bgcolor: "rgba(255, 255, 255, 0.9)",
             backdropFilter: "blur(4px)",
             "&:hover": { bgcolor: "white" },
@@ -151,7 +157,6 @@ export function ProductCard({
             display: { xs: "none", md: "block" },
           }}
         >
-          {/* KHÓA NÚT THÊM VÀO GIỎ */}
           <Button
             variant="contained"
             fullWidth
@@ -200,7 +205,7 @@ export function ProductCard({
             fontWeight="bold"
             color={!inStock ? "text.secondary" : "text.primary"}
           >
-            {price.toLocaleString("vi-VN")} đ
+            {(price || 0).toLocaleString("vi-VN")} đ
           </Typography>
           {discountRate > 0 && originalPrice && (
             <Typography

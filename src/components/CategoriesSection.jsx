@@ -1,6 +1,6 @@
 // client/src/components/CategoriesSection.jsx
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Sofa,
   Lamp,
@@ -60,6 +60,9 @@ export function CategoriesSection() {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Ref để truy xuất tới container danh sách khi cuộn
+  const scrollContainerRef = useRef(null);
+
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
 
   useEffect(() => {
@@ -67,21 +70,25 @@ export function CategoriesSection() {
       try {
         const data = await fetchCategories();
 
-        const formattedData = data.map((cat) => {
-          const ui = categoryUIMap[cat.name] || {
-            icon: GridIcon,
-            bgColor: "rgba(0,0,0,0.05)",
-            iconColor: "#666",
-          };
-          return {
-            id: cat._id,
-            name: cat.name,
-            itemCount: cat.itemCount || 0,
-            icon: ui.icon,
-            bgColor: ui.bgColor,
-            iconColor: ui.iconColor,
-          };
-        });
+        const formattedData = data
+          .map((cat) => {
+            const ui = categoryUIMap[cat.name] || {
+              icon: GridIcon,
+              bgColor: "rgba(0,0,0,0.05)",
+              iconColor: "#666",
+            };
+            return {
+              id: cat._id,
+              name: cat.name,
+              itemCount: cat.itemCount || 0,
+              icon: ui.icon,
+              bgColor: ui.bgColor,
+              iconColor: ui.iconColor,
+            };
+          })
+          // Lọc ra các danh mục có sản phẩm (itemCount > 0)
+          .filter((cat) => cat.itemCount > 0);
+
         setCategories(formattedData);
       } catch (error) {
         console.error("Lỗi tải danh mục:", error);
@@ -91,6 +98,17 @@ export function CategoriesSection() {
     };
     loadCategories();
   }, [fetchCategories]);
+
+  // Hàm xử lý cuộn ngang
+  const handleScroll = (direction) => {
+    if (scrollContainerRef.current) {
+      const scrollAmount = 250;
+      scrollContainerRef.current.scrollBy({
+        left: direction === "left" ? -scrollAmount : scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  };
 
   return (
     <Box
@@ -126,10 +144,16 @@ export function CategoriesSection() {
             </Typography>
           </Box>
           <Box sx={{ display: { xs: "none", md: "flex" }, gap: 1 }}>
-            <IconButton sx={{ border: "1px solid", borderColor: "divider" }}>
+            <IconButton
+              onClick={() => handleScroll("left")}
+              sx={{ border: "1px solid", borderColor: "divider" }}
+            >
               <ChevronLeft />
             </IconButton>
-            <IconButton sx={{ border: "1px solid", borderColor: "divider" }}>
+            <IconButton
+              onClick={() => handleScroll("right")}
+              sx={{ border: "1px solid", borderColor: "divider" }}
+            >
               <ChevronRight />
             </IconButton>
           </Box>
@@ -141,14 +165,17 @@ export function CategoriesSection() {
           </Box>
         ) : (
           <Box
+            ref={scrollContainerRef}
             sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "repeat(2, 1fr)",
-                sm: "repeat(3, 1fr)",
-                md: "repeat(6, 1fr)",
-              },
+              display: "flex",
+              flexWrap: "nowrap",
               gap: { xs: 2, md: 3 },
+              overflowX: "auto",
+              scrollBehavior: "smooth",
+              pb: 2,
+              "&::-webkit-scrollbar": { display: "none" },
+              msOverflowStyle: "none",
+              scrollbarWidth: "none",
             }}
           >
             {categories.map((category) => {
@@ -158,13 +185,18 @@ export function CategoriesSection() {
                   component={Link}
                   to={`/products?category=${category.id}`}
                   key={category.id}
-                  sx={{ textDecoration: "none" }}
+                  sx={{
+                    textDecoration: "none",
+                    flexShrink: 0,
+                    width: { xs: "160px", sm: "180px", md: "200px" },
+                  }}
                 >
                   <Paper
                     elevation={0}
                     className="category-card"
                     sx={{
                       p: 3,
+                      height: "100%",
                       borderRadius: 1,
                       border: "1px solid",
                       borderColor: "divider",

@@ -5,11 +5,14 @@ export const getProductReviewsApi = async (productId) => {
   return res;
 };
 
-export const createReviewApi = async (payload) => {
-  const res = await axiosClient.post("/reviews", payload);
-  return res;
+export const createReviewApi = async (formData) => {
+  const res = await axiosClient.post("/reviews", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return res?.data ?? res;
 };
-
 export const getAllReviewsAdminApi = async () => {
   const res = await axiosClient.get("/reviews/admin/all");
   return res;
