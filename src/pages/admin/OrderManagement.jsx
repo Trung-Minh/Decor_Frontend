@@ -94,7 +94,7 @@ export default function OrderManagement() {
       case "pending":
         return <Chip label="Chờ xác nhận" size="small" color="warning" />;
       case "processing":
-        return <Chip label="Đang chuẩn bị" size="small" color="info" />;
+        return <Chip label="Đang xử lý" size="small" color="info" />;
       case "shipped":
         return <Chip label="Đang giao" size="small" color="primary" />;
       case "delivered":

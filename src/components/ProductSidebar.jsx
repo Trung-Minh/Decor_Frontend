@@ -1,3 +1,4 @@
+// client/src/components/ProductSidebar.jsx
 import {
   Box,
   Typography,
@@ -48,41 +49,43 @@ export function ProductSidebar({
         Danh mục
       </Typography>
       <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 4 }}>
-        {categories.map((category) => {
-          const Icon = category.icon;
-          const isActive = selectedCategory === category.id;
-          return (
-            <Button
-              key={category.id}
-              onClick={() => {
-                setSearchParams((prev) => {
-                  prev.set("category", category.id);
-                  return prev;
-                });
-                setIsMobileFilterOpen(false);
-              }}
-              startIcon={<Icon />}
-              sx={{
-                justifyContent: "flex-start",
-                color: isActive ? "primary.main" : "text.primary",
-                bgcolor: isActive ? "rgba(166, 95, 70, 0.08)" : "transparent",
-                px: 2,
-                py: 1.5,
-                borderRadius: 1,
-                "&:hover": { bgcolor: "rgba(166, 95, 70, 0.04)" },
-                textTransform: "none",
-              }}
-            >
-              <Box sx={{ flex: 1, textAlign: "left" }}>{category.name}</Box>
-              <Typography
-                variant="caption"
-                color={isActive ? "primary.main" : "text.secondary"}
+        {categories
+          .filter((category) => category.itemCount > 0)
+          .map((category) => {
+            const Icon = category.icon;
+            const isActive = selectedCategory === category.id;
+            return (
+              <Button
+                key={category.id}
+                onClick={() => {
+                  setSearchParams((prev) => {
+                    prev.set("category", category.id);
+                    return prev;
+                  });
+                  setIsMobileFilterOpen(false);
+                }}
+                startIcon={Icon ? <Icon /> : null}
+                sx={{
+                  justifyContent: "flex-start",
+                  color: isActive ? "primary.main" : "text.primary",
+                  bgcolor: isActive ? "rgba(166, 95, 70, 0.08)" : "transparent",
+                  px: 2,
+                  py: 1.5,
+                  borderRadius: 1,
+                  "&:hover": { bgcolor: "rgba(166, 95, 70, 0.04)" },
+                  textTransform: "none",
+                }}
               >
-                {category.itemCount}
-              </Typography>
-            </Button>
-          );
-        })}
+                <Box sx={{ flex: 1, textAlign: "left" }}>{category.name}</Box>
+                <Typography
+                  variant="caption"
+                  color={isActive ? "primary.main" : "text.secondary"}
+                >
+                  {category.itemCount}
+                </Typography>
+              </Button>
+            );
+          })}
       </Box>
       <Divider sx={{ mb: 4 }} />
 

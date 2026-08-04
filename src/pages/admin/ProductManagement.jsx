@@ -1,3 +1,4 @@
+// client/src/pages/admin/ProductManagement.jsx
 import { useState, useEffect, useMemo } from "react";
 import {
   Box,
@@ -332,7 +333,7 @@ export default function ProductManagement() {
                 const thumbImage =
                   product.images?.find((img) => img.is_thumbnail)?.image_url ||
                   product.images?.[0]?.image_url ||
-                  "/placeholder.jpg";
+                  "../public/images/placeholder.avif";
 
                 return (
                   <TableRow
@@ -351,6 +352,8 @@ export default function ProductManagement() {
                           alignItems: "center",
                           justifyContent: "center",
                           border: "1px solid #eee",
+                          bgcolor: "white", // Thêm nền trắng
+                          p: 0.5, // Thêm khoảng cách cho ảnh
                         }}
                       >
                         <img
@@ -359,7 +362,7 @@ export default function ProductManagement() {
                           style={{
                             width: "100%",
                             height: "100%",
-                            objectFit: "cover",
+                            objectFit: "contain", // Thay cover thành contain
                             filter: product.is_deleted
                               ? "grayscale(100%)"
                               : "none",

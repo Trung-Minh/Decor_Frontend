@@ -3,8 +3,11 @@ import axios from "axios";
 import { useAuthStore } from "../store/useAuthStore";
 
 const axiosClient = axios.create({
-  baseURL: "http://localhost:5000/api/v1",
-  headers: { "Content-Type": "application/json" },
+  baseURL: "/api/v1",
+  headers: {
+    "Content-Type": "application/json",
+    "ngrok-skip-browser-warning": "69420",
+  },
 });
 
 // Trước khi gửi Request: Tự động đính kèm Access Token

@@ -1,3 +1,4 @@
+// client/src/components/ProductFormDialog.jsx
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 
@@ -636,6 +637,8 @@ export default function ProductFormDialog({
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
+                          bgcolor: "white", // Thêm nền trắng
+                          p: 0.5, // Thêm padding để ảnh không chạm sát viền
                         }}
                       >
                         <img
@@ -644,7 +647,7 @@ export default function ProductFormDialog({
                           style={{
                             width: "100%",
                             height: "100%",
-                            objectFit: "cover",
+                            objectFit: "contain", // Thay cover thành contain
                           }}
                         />
                       </Box>
@@ -963,7 +966,7 @@ export default function ProductFormDialog({
             size="small"
             value={inputUrl}
             onChange={(e) => setInputUrl(e.target.value)}
-            placeholder="https://example.com/image.jpg"
+            placeholder="../public/images/placeholder.avif"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();

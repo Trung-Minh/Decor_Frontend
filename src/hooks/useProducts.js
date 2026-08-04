@@ -2,31 +2,16 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import {
-  GridView,
-  Weekend,
-  Lightbulb,
-  LocalFlorist,
-  CropOriginal,
-  AutoAwesome,
-  Chair,
-} from "@mui/icons-material";
+import { GridView } from "@mui/icons-material";
 
 import { getProductsApi } from "../apis/product.api";
 import { useCategoryStore } from "../store/useCategoryStore";
 
-const categoryIconMap = {
-  "Living Room": Weekend,
-  Lighting: Lightbulb,
-  "Vases & Planters": LocalFlorist,
-  "Wall Art": CropOriginal,
-  Decorative: AutoAwesome,
-  Furniture: Chair,
-};
-
 export function useProducts() {
   const [searchParams, setSearchParams] = useSearchParams();
+
   const selectedCategory = searchParams.get("category") || "all";
+  const searchQuery = searchParams.get("search") || "";
 
   const [productsData, setProductsData] = useState([]);
   const [categories, setCategories] = useState([
@@ -36,7 +21,7 @@ export function useProducts() {
 
   const [viewMode, setViewMode] = useState("grid");
   const [sortBy, setSortBy] = useState("featured");
-  const [searchQuery] = useState("");
+
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [priceFilters, setPriceFilters] = useState([]);
   const [ratingFilters, setRatingFilters] = useState([]);
@@ -56,7 +41,7 @@ export function useProducts() {
         const formattedCats = catData.map((cat) => ({
           id: cat._id,
           name: cat.name,
-          icon: categoryIconMap[cat.name] || GridView,
+          icon: GridView,
           itemCount: cat.itemCount || 0,
         }));
         setCategories([
@@ -69,7 +54,6 @@ export function useProducts() {
           ...formattedCats,
         ]);
 
-        // Tối ưu hóa: Lấy dữ liệu sản phẩm từ API, bao gồm cả rating và reviewCount
         const prodData = await getProductsApi();
 
         const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
@@ -127,9 +111,11 @@ export function useProducts() {
   const filteredProducts = productsData.filter((product) => {
     const matchesCategory =
       selectedCategory === "all" || product.category_id === selectedCategory;
+
     const matchesSearch = product.name
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
+
     const matchesPrice =
       priceFilters.length === 0 ||
       priceFilters.some((range) => {

@@ -1,4 +1,5 @@
-import { useState } from "react";
+// client/src/components/ProductReviews.jsx
+import { useState, useRef } from "react";
 import {
   Box,
   Typography,
@@ -11,12 +12,16 @@ import {
   Paper,
   TextField,
   CircularProgress,
+  IconButton,
+  Dialog,
 } from "@mui/material";
 import Rating from "@mui/material/Rating";
 import SendIcon from "@mui/icons-material/Send";
 import ThumbUpIcon from "@mui/icons-material/ThumbUp";
 import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import AddPhotoAlternateIcon from "@mui/icons-material/AddPhotoAlternate";
+import CloseIcon from "@mui/icons-material/Close";
 
 import { toast } from "react-toastify";
 
@@ -26,6 +31,7 @@ import { createReviewApi } from "../apis/review.api";
 function ReviewCard({ review }) {
   const [helpfulCount, setHelpfulCount] = useState(0);
   const [hasVoted, setHasVoted] = useState(false);
+  const [previewImage, setPreviewImage] = useState(null);
 
   const handleHelpful = () => {
     if (!hasVoted) {
@@ -106,7 +112,35 @@ function ReviewCard({ review }) {
             {review.comment}
           </Typography>
 
-          {/* 🛠️ BỔ SUNG: KHỐI HIỂN THỊ PHẢN HỒI TỪ NGƯỜI BÁN (SHOP REP) */}
+          {/* HIỂN THỊ DANH SÁCH ẢNH ĐÁNH GIÁ */}
+          {review.images && review.images.length > 0 && (
+            <Box sx={{ display: "flex", gap: 1.5, mt: 2, flexWrap: "wrap" }}>
+              {review.images.map((imgUrl, idx) => (
+                <Box
+                  key={idx}
+                  component="img"
+                  src={imgUrl}
+                  alt={`review-img-${idx}`}
+                  onClick={() => setPreviewImage(imgUrl)}
+                  sx={{
+                    width: 72,
+                    height: 72,
+                    objectFit: "cover",
+                    borderRadius: 1.5,
+                    border: "1px solid #e2e8f0",
+                    cursor: "pointer",
+                    transition: "transform 0.2s",
+                    "&:hover": {
+                      transform: "scale(1.05)",
+                      borderColor: "primary.main",
+                    },
+                  }}
+                />
+              ))}
+            </Box>
+          )}
+
+          {/* KHỐI HIỂN THỊ PHẢN HỒI TỪ NGƯỜI BÁN */}
           {review.shop_reply && (
             <Box
               sx={{
@@ -163,12 +197,45 @@ function ReviewCard({ review }) {
           </Button>
         </Box>
       </Box>
+
+      {/* POPUP PHÓNG TO ẢNH ĐÁNH GIÁ */}
+      <Dialog
+        open={Boolean(previewImage)}
+        onClose={() => setPreviewImage(null)}
+        maxWidth="md"
+      >
+        <Box sx={{ position: "relative", bgcolor: "black", p: 1 }}>
+          <IconButton
+            onClick={() => setPreviewImage(null)}
+            sx={{
+              position: "absolute",
+              top: 8,
+              right: 8,
+              color: "white",
+              bgcolor: "rgba(0,0,0,0.5)",
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+          <img
+            src={previewImage}
+            alt="Preview"
+            style={{
+              maxWidth: "100%",
+              maxHeight: "80vh",
+              display: "block",
+              margin: "auto",
+            }}
+          />
+        </Box>
+      </Dialog>
     </Box>
   );
 }
 
 export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
   const { isAuthenticated } = useAuthStore();
+  const fileInputRef = useRef(null);
 
   const reviews = reviewsData?.reviews || [];
   const stats = reviewsData?.stats || {
@@ -178,11 +245,50 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
 
   const [newRating, setNewRating] = useState(5);
   const [newComment, setNewComment] = useState("");
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [previewUrls, setPreviewUrls] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [visibleReviews, setVisibleReviews] = useState(3);
   const [sortBy, setSortBy] = useState("recent");
 
+  // 1. MẶC ĐỊNH LÀ FALSE NẾU BACKEND KHÔNG TRẢ VỀ HOẶC USER CHƯA ĐỦ ĐIỀU KIỆN
+  const userCanReview = reviewsData?.user_can_review ?? false;
+
+  // CHỈ HIỂN THỊ KHI ĐÃ ĐĂNG NHẬP VÀ BACKEND XÁC NHẬN CÓ QUYỀN ĐÁNH GIÁ
+  const showReviewForm = isAuthenticated && userCanReview;
+
+  // 2. XỬ LÝ CHỌN VÀ XÓA ẢNH ĐÁNH GIÁ
+  const handleFileChange = (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+
+    if (selectedFiles.length + files.length > 5) {
+      toast.warning("Bạn chỉ được chọn tối đa 5 hình ảnh!");
+      return;
+    }
+
+    const newFiles = [...selectedFiles, ...files];
+    const newPreviews = files.map((file) => URL.createObjectURL(file));
+
+    setSelectedFiles(newFiles);
+    setPreviewUrls((prev) => [...prev, ...newPreviews]);
+    e.target.value = null;
+  };
+
+  const handleRemoveImage = (index) => {
+    const updatedFiles = [...selectedFiles];
+    const updatedPreviews = [...previewUrls];
+
+    URL.revokeObjectURL(updatedPreviews[index]);
+    updatedFiles.splice(index, 1);
+    updatedPreviews.splice(index, 1);
+
+    setSelectedFiles(updatedFiles);
+    setPreviewUrls(updatedPreviews);
+  };
+
+  // 3. GỬI ĐÁNH GIÁ
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     if (!newComment.trim())
@@ -190,14 +296,22 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
 
     setIsSubmitting(true);
     try {
-      await createReviewApi({
-        product_id: product.id,
-        rating: newRating,
-        comment: newComment,
+      const formData = new FormData();
+      formData.append("product_id", product._id || product.id);
+      formData.append("rating", newRating);
+      formData.append("comment", newComment);
+
+      selectedFiles.forEach((file) => {
+        formData.append("images", file);
       });
+
+      await createReviewApi(formData);
       toast.success("Đánh giá sản phẩm thành công!");
+
       setNewComment("");
       setNewRating(5);
+      setSelectedFiles([]);
+      setPreviewUrls([]);
 
       if (onReviewSubmitted) onReviewSubmitted();
     } catch (error) {
@@ -299,15 +413,22 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
       </Box>
 
       {/* FORM VIẾT ĐÁNH GIÁ */}
-      {isAuthenticated && (
+      {showReviewForm && (
         <Box
           component="form"
           onSubmit={handleSubmitReview}
-          sx={{ bgcolor: "grey.50", p: 3, borderRadius: 2, mb: 4 }}
+          sx={{
+            bgcolor: "grey.50",
+            p: 3,
+            borderRadius: 2,
+            mb: 4,
+            border: "1px solid #e2e8f0",
+          }}
         >
           <Typography fontWeight="bold" mb={1}>
             Viết đánh giá của bạn
           </Typography>
+
           <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
             <Typography variant="body2">Chất lượng sản phẩm:</Typography>
             <Rating
@@ -316,6 +437,7 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
               sx={{ color: "#fbbf24" }}
             />
           </Box>
+
           <TextField
             fullWidth
             multiline
@@ -325,16 +447,87 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
             onChange={(e) => setNewComment(e.target.value)}
             sx={{ mb: 2, bgcolor: "white" }}
           />
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={isSubmitting}
-            endIcon={
-              isSubmitting ? <CircularProgress size={16} /> : <SendIcon />
-            }
+
+          {/* PREVIEW CÁC ẢNH ĐÃ CHỌN */}
+          {previewUrls.length > 0 && (
+            <Box sx={{ display: "flex", gap: 1.5, mb: 2, flexWrap: "wrap" }}>
+              {previewUrls.map((url, index) => (
+                <Box
+                  key={index}
+                  sx={{
+                    position: "relative",
+                    width: 64,
+                    height: 64,
+                    borderRadius: 1,
+                    overflow: "hidden",
+                    border: "1px solid #ccc",
+                  }}
+                >
+                  <img
+                    src={url}
+                    alt="preview"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                  <IconButton
+                    size="small"
+                    onClick={() => handleRemoveImage(index)}
+                    sx={{
+                      position: "absolute",
+                      top: 2,
+                      right: 2,
+                      bgcolor: "rgba(0,0,0,0.6)",
+                      color: "white",
+                      p: 0.2,
+                      "&:hover": { bgcolor: "rgba(0,0,0,0.8)" },
+                    }}
+                  >
+                    <CloseIcon sx={{ fontSize: 14 }} />
+                  </IconButton>
+                </Box>
+              ))}
+            </Box>
+          )}
+
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
           >
-            Gửi đánh giá
-          </Button>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              style={{ display: "none" }}
+            />
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<AddPhotoAlternateIcon />}
+              onClick={() => fileInputRef.current?.click()}
+              sx={{ textTransform: "none" }}
+            >
+              Thêm ảnh ({selectedFiles.length}/5)
+            </Button>
+
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isSubmitting}
+              endIcon={
+                isSubmitting ? <CircularProgress size={16} /> : <SendIcon />
+              }
+            >
+              Gửi đánh giá
+            </Button>
+          </Box>
         </Box>
       )}
 
