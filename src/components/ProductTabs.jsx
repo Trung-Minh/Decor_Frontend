@@ -39,9 +39,6 @@ export function ProductTabs({
 
       <Box sx={{ display: tabValue === "description" ? "block" : "none" }}>
         <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 1 }}>
-          <Typography variant="h5" fontWeight="bold" sx={{ mb: 3 }}>
-            Chi tiết sản phẩm
-          </Typography>
           <Box
             dangerouslySetInnerHTML={{ __html: formattedDescription }}
             sx={{
@@ -74,9 +71,6 @@ export function ProductTabs({
 
       <Box sx={{ display: tabValue === "shipping" ? "block" : "none" }}>
         <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 1 }}>
-          <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>
-            Giao hàng & Hoàn trả
-          </Typography>
           <Typography variant="h6" fontWeight="bold" sx={{ mb: 1 }}>
             Thông tin giao hàng
           </Typography>

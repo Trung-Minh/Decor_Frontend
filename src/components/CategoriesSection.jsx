@@ -1,17 +1,7 @@
 // client/src/components/CategoriesSection.jsx
 import { Link } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
-import {
-  Sofa,
-  Lamp,
-  Flower2,
-  Frame,
-  Sparkles,
-  Armchair,
-  ChevronLeft,
-  ChevronRight,
-  Grid as GridIcon,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Grid as GridIcon } from "lucide-react";
 import {
   Box,
   Container,
@@ -23,44 +13,10 @@ import {
 
 import { useCategoryStore } from "../store/useCategoryStore";
 
-const categoryUIMap = {
-  "Living Room": {
-    icon: Sofa,
-    bgColor: "rgba(166, 95, 70, 0.1)",
-    iconColor: "#a65f46",
-  },
-  Lighting: {
-    icon: Lamp,
-    bgColor: "rgba(74, 107, 93, 0.15)",
-    iconColor: "#4a6b5d",
-  },
-  "Vases & Planters": {
-    icon: Flower2,
-    bgColor: "rgba(62, 54, 54, 0.08)",
-    iconColor: "#3e3636",
-  },
-  "Wall Art": {
-    icon: Frame,
-    bgColor: "rgba(204, 153, 102, 0.15)",
-    iconColor: "#cc9966",
-  },
-  Decorative: {
-    icon: Sparkles,
-    bgColor: "rgba(217, 184, 115, 0.2)",
-    iconColor: "#d9b873",
-  },
-  Furniture: {
-    icon: Armchair,
-    bgColor: "rgba(115, 135, 123, 0.15)",
-    iconColor: "#73877b",
-  },
-};
-
 export function CategoriesSection() {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Ref để truy xuất tới container danh sách khi cuộn
   const scrollContainerRef = useRef(null);
 
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
@@ -72,7 +28,7 @@ export function CategoriesSection() {
 
         const formattedData = data
           .map((cat) => {
-            const ui = categoryUIMap[cat.name] || {
+            const ui = {
               icon: GridIcon,
               bgColor: "rgba(0,0,0,0.05)",
               iconColor: "#666",
@@ -86,7 +42,6 @@ export function CategoriesSection() {
               iconColor: ui.iconColor,
             };
           })
-          // Lọc ra các danh mục có sản phẩm (itemCount > 0)
           .filter((cat) => cat.itemCount > 0);
 
         setCategories(formattedData);
@@ -99,7 +54,6 @@ export function CategoriesSection() {
     loadCategories();
   }, [fetchCategories]);
 
-  // Hàm xử lý cuộn ngang
   const handleScroll = (direction) => {
     if (scrollContainerRef.current) {
       const scrollAmount = 250;
@@ -113,7 +67,7 @@ export function CategoriesSection() {
   return (
     <Box
       component="section"
-      sx={{ py: { xs: 6, md: 10 }, bgcolor: "background.default" }}
+      sx={{ py: { xs: 4, md: 8 }, bgcolor: "background.default" }}
     >
       <Container maxWidth="lg">
         {/* Header Section */}
@@ -122,7 +76,7 @@ export function CategoriesSection() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "flex-end",
-            mb: { xs: 4, md: 6 },
+            mb: { xs: 3, md: 5 },
           }}
         >
           <Box>
@@ -131,13 +85,15 @@ export function CategoriesSection() {
               fontWeight="bold"
               color="text.primary"
               gutterBottom
+              // 🛠️ Thêm fontSize responsive cho tiêu đề
+              sx={{ fontSize: { xs: "1.4rem", sm: "1.7rem", md: "2.2rem" } }}
             >
               Mua theo danh mục
             </Typography>
             <Typography
-              variant="body1"
+              variant="body2"
               color="text.secondary"
-              sx={{ maxWidth: 600 }}
+              sx={{ maxWidth: 600, fontSize: { xs: "0.875rem", sm: "1rem" } }}
             >
               Khám phá bộ sưu tập được chọn lọc kỹ lưỡng, được thiết kế để mang
               lại sự ấm áp và nét riêng tư cho từng góc nhà của bạn.
@@ -188,14 +144,14 @@ export function CategoriesSection() {
                   sx={{
                     textDecoration: "none",
                     flexShrink: 0,
-                    width: { xs: "160px", sm: "180px", md: "200px" },
+                    width: { xs: "150px", sm: "180px", md: "200px" },
                   }}
                 >
                   <Paper
                     elevation={0}
                     className="category-card"
                     sx={{
-                      p: 3,
+                      p: 2.5,
                       height: "100%",
                       borderRadius: 1,
                       border: "1px solid",
@@ -212,31 +168,32 @@ export function CategoriesSection() {
                     <Box
                       className="category-icon"
                       sx={{
-                        width: 48,
-                        height: 48,
+                        width: 44,
+                        height: 44,
                         borderRadius: 1,
                         bgcolor: category.bgColor,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        mb: 2,
+                        mb: 1.5,
                         color: category.iconColor,
                         transition: "transform 0.3s ease",
                       }}
                     >
-                      <Icon size={24} />
+                      <Icon size={22} />
                     </Box>
                     <Typography
                       variant="subtitle1"
                       fontWeight="bold"
                       color="text.primary"
+                      sx={{ fontSize: { xs: "0.95rem", sm: "1rem" } }}
                     >
                       {category.name}
                     </Typography>
                     <Typography
                       variant="body2"
                       color="text.secondary"
-                      sx={{ mt: 0.5 }}
+                      sx={{ mt: 0.5, fontSize: "0.8rem" }}
                     >
                       {category.itemCount} items
                     </Typography>

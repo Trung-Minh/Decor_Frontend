@@ -1,3 +1,4 @@
+// client/src/pages/Cart.jsx
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -104,16 +105,24 @@ export default function Cart() {
 
       <Divider sx={{ mt: 2, mb: 1 }} />
 
-      {/* 🛠️ CHUYỂN NÚT CHỌN TẤT CẢ VÀO ĐÂY */}
-      <Box sx={{ display: "flex", alignItems: "center", ml: -1.5, mb: 1 }}>
+      <Box
+        component="label"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          ml: -1.5,
+          cursor: "pointer",
+          userSelect: "none",
+        }}
+      >
         <Checkbox
           checked={
             cartItems.length > 0 && selectedKeys.length === cartItems.length
           }
           onChange={handleSelectAll}
         />
-        <Typography fontWeight="bold" color="text.secondary">
-          Chọn tất cả ({cartItems.length} sản phẩm)
+        <Typography variant="body2" fontWeight="bold" color="text.secondary">
+          Chọn tất cả ({cartItems.length})
         </Typography>
       </Box>
 
@@ -147,8 +156,16 @@ export default function Cart() {
         gap: 1,
       }}
     >
-      {/* NÚT CHỌN TẤT CẢ CHUYỂN XUỐNG ĐÂY */}
-      <Box sx={{ display: "flex", alignItems: "center", ml: -1.5 }}>
+      <Box
+        component="label"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          ml: -1.5,
+          cursor: "pointer",
+          userSelect: "none",
+        }}
+      >
         <Checkbox
           checked={
             cartItems.length > 0 && selectedKeys.length === cartItems.length
@@ -156,12 +173,11 @@ export default function Cart() {
           onChange={handleSelectAll}
         />
         <Typography variant="body2" fontWeight="bold" color="text.secondary">
-          Chọn tất cả ({cartItems.length})
+          Chọn ({cartItems.length})
         </Typography>
       </Box>
 
-      {/* TỔNG THANH TOÁN VÀ NÚT CHECKOUT */}
-      <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         <Box sx={{ textAlign: "right" }}>
           <Typography
             variant="caption"
@@ -172,10 +188,9 @@ export default function Cart() {
             Tổng thanh toán
           </Typography>
           <Typography
-            variant="h6"
-            fontWeight="bold"
+            variant="subtitle1"
             color="primary.main"
-            sx={{ lineHeight: 1.2 }}
+            sx={{ lineHeight: 1.2, fontWeight: "bold" }}
           >
             {total.toLocaleString("vi-VN")} đ
           </Typography>
@@ -185,7 +200,7 @@ export default function Cart() {
           variant="contained"
           sx={{
             py: 1,
-            px: { xs: 2, sm: 3 },
+            px: { xs: 1, sm: 2 },
             fontWeight: "bold",
             borderRadius: 1,
           }}
@@ -201,6 +216,8 @@ export default function Cart() {
       sx={{
         bgcolor: "background.default",
         minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
         pb: 2,
       }}
     >
@@ -216,11 +233,15 @@ export default function Cart() {
         </Breadcrumbs>
       </Container>
 
-      <Container maxWidth="lg">
+      <Container maxWidth="lg" sx={{ flex: 1, mb: 1 }}>
         <Typography
           variant="h4"
-          fontWeight="bold"
-          sx={{ mb: 4, textAlign: { xs: "center", md: "left" } }}
+          sx={{
+            mb: { xs: 2, md: 4 },
+            textAlign: "left",
+            fontSize: { xs: "1.2rem", sm: "1.5rem" },
+            fontWeight: "bold",
+          }}
         >
           Giỏ hàng
         </Typography>
@@ -246,24 +267,15 @@ export default function Cart() {
         ) : (
           <Box
             sx={{
-              display: "grid",
+              display: { xs: "block", md: "grid" },
               gridTemplateColumns: {
-                xs: "1fr",
                 md: "7.5fr 4.5fr",
                 lg: "8fr 4fr",
               },
               gap: 3,
-              justifyItems: "center",
             }}
           >
-            {/* CỘT TRÁI: Căn giữa trên Mobile, tự bung full theo tỷ lệ lưới ở Desktop */}
-            <Box
-              sx={{
-                width: "100%",
-                maxWidth: { xs: "100%", sm: "640px", md: "100%" },
-              }}
-            >
-              {/* Danh sách các Item */}
+            <Box sx={{ width: "100%", overflow: "hidden" }}>
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 {cartItems.map((item) => (
                   <Card
@@ -277,27 +289,26 @@ export default function Cart() {
                         alignItems: "center",
                         p: { xs: 1.5, sm: 2 },
                         "&:last-child": { pb: { xs: 1.5, sm: 2 } },
-                        flexDirection: "row", // 🛠️ Luôn giữ layout ngang
-                        gap: { xs: 1.5, sm: 2 },
+                        flexDirection: "row",
+                        gap: { xs: 1, sm: 2 },
                         textAlign: "left",
+                        width: "100%",
                       }}
                     >
-                      {/* Checkbox: Hiện trên mọi kích thước màn hình */}
                       <Checkbox
                         checked={selectedKeys.includes(getItemKey(item))}
                         onChange={() => handleSelectItem(getItemKey(item))}
-                        sx={{ p: { xs: 0, sm: 1 } }}
+                        sx={{ p: { xs: 0, sm: 0.5 }, flexShrink: 0 }}
                       />
 
-                      {/* Ảnh sản phẩm: Thu nhỏ lại một chút trên mobile */}
                       <Box
                         component={Link}
                         to={`/productDetail?id=${item.id}`}
                         sx={{
                           display: "block",
                           flexShrink: 0,
-                          width: { xs: 70, sm: 100 },
-                          height: { xs: 70, sm: 100 },
+                          width: { xs: 65, sm: 90 },
+                          height: { xs: 65, sm: 90 },
                           borderRadius: 1.5,
                           overflow: "hidden",
                           textDecoration: "none",
@@ -311,45 +322,80 @@ export default function Cart() {
                           sx={{
                             width: "100%",
                             height: "100%",
-                            objectFit: "cover",
+                            objectFit: "contain",
                           }}
                         />
                       </Box>
 
-                      {/* Thông tin: minWidth: 0 kết hợp noWrap để tạo dấu ... */}
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                      {/* THÔNG TIN SẢN PHẨM */}
+                      <Box
+                        onClick={() => handleSelectItem(getItemKey(item))}
+                        sx={{
+                          flex: 1,
+                          minWidth: 0,
+                          cursor: "pointer",
+                          userSelect: "none",
+                        }}
+                      >
                         <Typography
                           variant="subtitle1"
                           fontWeight="bold"
+                          title={item.name}
                           noWrap
+                          sx={{
+                            fontSize: { xs: "0.85rem", sm: "1rem" },
+                          }}
                         >
                           {item.name}
                         </Typography>
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          noWrap
-                        >
-                          Color: {item.color} | Size: {item.size}
-                        </Typography>
+
+                        {/* COLOR & SIZE 2 DÒNG RIÊNG BỆT */}
+                        {item.color && (
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            noWrap
+                            sx={{
+                              fontSize: { xs: "0.75rem", sm: "0.875rem" },
+                            }}
+                          >
+                            Color: {item.color}
+                          </Typography>
+                        )}
+                        {item.size && (
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            noWrap
+                            sx={{
+                              fontSize: { xs: "0.75rem", sm: "0.875rem" },
+                            }}
+                          >
+                            Size: {item.size}
+                          </Typography>
+                        )}
+
                         <Typography
                           variant="subtitle1"
                           fontWeight="bold"
                           color="primary.main"
-                          sx={{ mt: 0.5 }}
+                          sx={{
+                            mt: 0.5,
+                            fontSize: { xs: "0.875rem", sm: "1rem" },
+                          }}
                         >
                           {item.price.toLocaleString("vi-VN")} đ
                         </Typography>
                       </Box>
 
-                      {/* Khối Hành động: Ép dọc giống Desktop */}
                       <Box
                         sx={{
                           display: "flex",
                           flexDirection: "column",
                           alignItems: "flex-end",
                           justifyContent: "space-between",
-                          gap: 1.5,
+                          gap: 1,
+                          flexShrink: 0,
                         }}
                       >
                         <IconButton
@@ -358,6 +404,7 @@ export default function Cart() {
                             removeFromCart(item.id, item.color, item.size)
                           }
                           size="small"
+                          sx={{ p: 0.5 }}
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>
@@ -378,12 +425,16 @@ export default function Cart() {
                               updateQuantity(item.id, item.color, item.size, -1)
                             }
                             disabled={item.quantity <= 1}
-                            sx={{ p: { xs: 0.5, sm: 1 } }}
+                            sx={{ p: { xs: 0.25, sm: 0.5 } }}
                           >
                             <RemoveIcon fontSize="small" />
                           </IconButton>
                           <Typography
-                            sx={{ px: { xs: 1, sm: 1.5 }, fontWeight: "bold" }}
+                            sx={{
+                              px: { xs: 0.75, sm: 1.2 },
+                              fontWeight: "bold",
+                              fontSize: { xs: "0.85rem", sm: "0.95rem" },
+                            }}
                           >
                             {item.quantity}
                           </Typography>
@@ -392,7 +443,7 @@ export default function Cart() {
                             onClick={() =>
                               updateQuantity(item.id, item.color, item.size, 1)
                             }
-                            sx={{ p: { xs: 0.5, sm: 1 } }}
+                            sx={{ p: { xs: 0.25, sm: 0.5 } }}
                           >
                             <AddIcon fontSize="small" />
                           </IconButton>
@@ -404,7 +455,7 @@ export default function Cart() {
               </Box>
             </Box>
 
-            {/* 🛠️ CỘT PHẢI: Khối Order Summary. Chỉ hiện thị khi >= 900px (md) */}
+            {/* CỘT PHẢI */}
             <Box sx={{ width: "100%", display: { xs: "none", md: "block" } }}>
               <Card
                 variant="outlined"
@@ -423,7 +474,7 @@ export default function Cart() {
         )}
       </Container>
 
-      {/* BOX ĐẶC BIỆT: Sticky Bottom Bar dành cho Màn hình nhỏ (<900px) */}
+      {/* MOBILE BOTTOM BAR DÙNG STICKY BOTTOM: 0 */}
       {cartItems.length > 0 && (
         <Box
           sx={{
@@ -431,12 +482,12 @@ export default function Cart() {
             position: "sticky",
             bottom: 0,
             bgcolor: "background.paper",
-            boxShadow: "0 -4px 15px rgba(0,0,0,0.05)",
+            boxShadow: "0 -4px 15px rgba(0,0,0,0.08)",
             borderTop: "1px solid",
             borderColor: "divider",
             zIndex: 1000,
             p: 1.5,
-            mt: 4,
+            mt: "auto",
           }}
         >
           <Container maxWidth="sm">{compactBottomBar}</Container>

@@ -10,7 +10,6 @@ import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 
 import { ProductCard } from "./ProductCard";
-
 import { getProductsApi } from "../apis/product.api";
 
 export function ProductsSection() {
@@ -20,7 +19,6 @@ export function ProductsSection() {
   useEffect(() => {
     const fetchLatestProducts = async () => {
       try {
-        // Backend tự cắt 8 sản phẩm và tự tính toán rating sẵn
         const topProducts = await getProductsApi({ limit: 8 });
 
         const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
@@ -62,15 +60,16 @@ export function ProductsSection() {
   return (
     <Box
       component="section"
-      sx={{ py: { xs: 6, md: 10 }, bgcolor: "background.paper" }}
+      sx={{ py: { xs: 4, md: 8 }, bgcolor: "background.paper" }}
     >
       <Container maxWidth="lg">
+        {/* Header Section */}
         <Box
           sx={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "flex-end",
-            mb: { xs: 4, md: 6 },
+            mb: { xs: 3, md: 5 },
           }}
         >
           <Box>
@@ -79,13 +78,14 @@ export function ProductsSection() {
               fontWeight="bold"
               color="text.primary"
               gutterBottom
+              sx={{ fontSize: { xs: "1.4rem", sm: "1.7rem", md: "2.2rem" } }}
             >
               Sản phẩm mới
             </Typography>
             <Typography
-              variant="body1"
+              variant="body2"
               color="text.secondary"
-              sx={{ maxWidth: 600 }}
+              sx={{ maxWidth: 600, fontSize: { xs: "0.875rem", sm: "1rem" } }}
             >
               Khám phá những sản phẩm mới nhất và phổ biến nhất mà khách hàng
               của chúng tôi đang yêu thích.
@@ -96,16 +96,18 @@ export function ProductsSection() {
             to="/products"
             sx={{
               fontWeight: "bold",
+              fontSize: { xs: "0.8rem", sm: "0.9rem" },
               "&:hover": {
                 textDecoration: "underline",
                 textUnderlineOffset: 4,
               },
             }}
           >
-            View All Products →
+            View All →
           </Button>
         </Box>
 
+        {/* Danh sách sản phẩm */}
         {isLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
             <CircularProgress />
@@ -119,7 +121,7 @@ export function ProductsSection() {
                 md: "repeat(3, 1fr)",
                 lg: "repeat(4, 1fr)",
               },
-              gap: { xs: 2, md: 3 },
+              gap: { xs: 1.5, sm: 2, md: 3 },
             }}
           >
             {products.map((product) => (
@@ -128,7 +130,14 @@ export function ProductsSection() {
           </Box>
         )}
 
-        <Box sx={{ display: "flex", justifyContent: "center", mt: 6 }}>
+        {/* Nút Xem nhiều sản phẩm hơn */}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            mt: { xs: 4, md: 6 },
+          }}
+        >
           <Button
             component={Link}
             to="/products"
@@ -136,9 +145,10 @@ export function ProductsSection() {
             size="large"
             sx={{
               px: 4,
-              py: 1.5,
+              py: 1.2,
               borderColor: "divider",
               color: "text.primary",
+              fontSize: { xs: "0.875rem", sm: "1rem" },
               "&:hover": {
                 borderColor: "primary.main",
                 bgcolor: "transparent",

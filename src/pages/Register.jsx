@@ -1,3 +1,4 @@
+// client/src/pages/Register.jsx
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -37,6 +38,13 @@ export default function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
 
+    // 🛠️ KIỂM TRA ĐIỀU KHOẢN TẠI ĐÂY NẾU CHƯA TICK
+    if (!agreeTerms) {
+      return toast.warning(
+        "Vui lòng đọc và đồng ý với Chính sách & Điều khoản!",
+      );
+    }
+
     const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
@@ -71,7 +79,6 @@ export default function Register() {
     }
 
     try {
-      // Gọi API thật
       await registerApi({
         fullname: formData.fullname,
         email: formData.email,
@@ -90,26 +97,36 @@ export default function Register() {
     <Box
       display="flex"
       bgcolor="background.default"
-      py={6}
       sx={{
-        minHeight: "100vh",
-        justifyContent: "center",
+        py: { xs: 3, md: 4 },
+        minHeight: { xs: "auto", md: "calc(100vh - 160px)" },
         alignItems: "center",
+        justifyContent: "center",
       }}
     >
       <Container maxWidth="sm">
-        <Paper elevation={3} sx={{ borderRadius: 3, p: { xs: 3, sm: 5 } }}>
+        {/* 🛠️ THÊM BORDER TOP MÀU CHỦ ĐẠO ĐỂ TẠO ĐIỂM NHẤN */}
+        <Paper
+          elevation={4}
+          sx={{
+            borderRadius: 2,
+            p: { xs: 3, sm: 5 },
+            borderTop: "5px solid",
+            borderColor: "primary.main",
+          }}
+        >
           <Box mb={4}>
+            {/* 🛠️ TÔ MÀU TIÊU ĐỀ NỔI BẬT */}
             <Typography
               variant="h4"
               fontWeight="bold"
-              color="text.primary"
+              color="primary.main"
               gutterBottom
               sx={{ textAlign: "center" }}
             >
-              Đăng kí
+              Đăng ký
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="text.secondary" align="center">
               Tham gia cùng chúng tôi để quản lý danh sách ưa thích và theo dõi
               đơn hàng
             </Typography>
@@ -162,8 +179,13 @@ export default function Register() {
                       <IconButton
                         onClick={() => setShowPassword(!showPassword)}
                         edge="end"
+                        sx={{ color: "p" }}
                       >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                        {showPassword ? (
+                          <VisibilityOff sx={{ color: "primary.main" }} />
+                        ) : (
+                          <Visibility />
+                        )}
                       </IconButton>
                     </InputAdornment>
                   ),
@@ -196,30 +218,36 @@ export default function Register() {
                     Tôi đồng ý với{" "}
                     <Typography
                       component="span"
-                      color="primary.main"
+                      fontWeight="bold"
                       sx={{
+                        color: "primary.main",
                         cursor: "pointer",
-                        "&:hover": { textDecoration: "underline" },
+                        textDecoration: "underline",
                       }}
                     >
-                      Điều khoản & Điều kiện
+                      Chính sách & Điều khoản
                     </Typography>
                   </Typography>
                 }
               />
             </Box>
 
+            {/* 🛠️ BỎ DISABLED NÊN NÚT BẤM SẼ LUÔN GIỮ MÀU RỰC RỠ */}
             <Button
               type="submit"
               variant="contained"
               fullWidth
               size="large"
-              disabled={!agreeTerms}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: "primary.main",
+                color: "primary.contrastText",
                 fontWeight: "bold",
                 py: 1.5,
+                fontSize: "1rem",
+                "&:hover": {
+                  bgcolor: "primary.dark",
+                },
               }}
               disableElevation
             >
@@ -238,7 +266,11 @@ export default function Register() {
               component={Link}
               to="/login"
               color="primary.main"
-              sx={{ textDecoration: "none", fontWeight: "bold" }}
+              sx={{
+                textDecoration: "none",
+                fontWeight: "bold",
+                "&:hover": { textDecoration: "underline" },
+              }}
             >
               Đăng nhập
             </Typography>

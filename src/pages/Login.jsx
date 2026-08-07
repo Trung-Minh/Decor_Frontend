@@ -138,25 +138,23 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    // Trỏ trực tiếp trình duyệt sang Backend để khởi động luồng Passport
-    const backendUrl =
-      import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-    window.location.href = `${backendUrl}/api/v1/auth/google`;
+    window.location.href = "/api/v1/auth/google";
   };
 
   return (
     <Box
       display="flex"
       bgcolor="background.default"
-      py={6}
       sx={{
-        minHeight: "100vh",
-        justifyContent: "center",
+        py: { xs: 3, md: 4 },
+        minHeight: { xs: "auto", md: "calc(100vh - 160px)" },
+
         alignItems: "center",
+        justifyContent: "center",
       }}
     >
-      <Container maxWidth="sm">
-        <Paper elevation={3} sx={{ borderRadius: 3, p: { xs: 3, sm: 5 } }}>
+      <Container maxWidth="md">
+        <Paper elevation={3} sx={{ borderRadius: 1.5, p: { xs: 3, sm: 5 } }}>
           <Box mb={4}>
             <Typography
               variant="h4"
@@ -167,7 +165,7 @@ export default function Login() {
             >
               Đăng nhập
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="text.secondary" align="center">
               Chào mừng bạn quay trở lại! Vui lòng nhập thông tin đăng nhập của
               bạn để tiếp tục.
             </Typography>
@@ -202,7 +200,11 @@ export default function Login() {
                         onClick={() => setShowPassword(!showPassword)}
                         edge="end"
                       >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                        {showPassword ? (
+                          <VisibilityOff sx={{ color: "primary.main" }} />
+                        ) : (
+                          <Visibility />
+                        )}
                       </IconButton>
                     </InputAdornment>
                   ),
@@ -228,11 +230,11 @@ export default function Login() {
                 component={Link}
                 to="/forgot-password"
                 variant="body2"
-                color="primary.main"
                 sx={{
                   textDecoration: "none",
                   fontWeight: "bold",
                   "&:hover": { textDecoration: "underline" },
+                  color: "primary.main",
                 }}
               >
                 Quên mật khẩu?
@@ -245,7 +247,7 @@ export default function Login() {
               fullWidth
               size="large"
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: "primary.main",
                 fontWeight: "bold",
                 py: 1.5,
@@ -266,14 +268,17 @@ export default function Login() {
             variant="outlined"
             fullWidth
             size="large"
-            startIcon={<Google />}
+            startIcon={<Google sx={{ color: "primary.main" }} />}
             onClick={handleGoogleLogin}
             sx={{
-              borderRadius: 2,
-              borderColor: "divider",
+              borderRadius: 1.5,
+              borderColor: "primary.main",
               color: "text.primary",
               py: 1.5,
-              "&:hover": { borderColor: "primary.main" },
+              "&:hover": {
+                borderColor: "primary.dark",
+                bgcolor: "rgba(0, 0, 0, 0.04)",
+              },
             }}
           >
             Đăng nhập với Google

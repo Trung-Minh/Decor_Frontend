@@ -50,15 +50,15 @@ function ReviewCard({ review }) {
   const avatarLetter = review.user_info?.avatar_url;
 
   return (
-    <Box sx={{ py: 4 }}>
+    <Box sx={{ py: 3 }}>
       <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
         <Avatar
           src={avatarLetter}
           sx={{
             bgcolor: "secondary.main",
             color: "text.primary",
-            width: 48,
-            height: 48,
+            width: { xs: 40, sm: 48 },
+            height: { xs: 40, sm: 48 },
           }}
         />
 
@@ -123,8 +123,8 @@ function ReviewCard({ review }) {
                   alt={`review-img-${idx}`}
                   onClick={() => setPreviewImage(imgUrl)}
                   sx={{
-                    width: 72,
-                    height: 72,
+                    width: 64,
+                    height: 64,
                     objectFit: "cover",
                     borderRadius: 1.5,
                     border: "1px solid #e2e8f0",
@@ -147,7 +147,7 @@ function ReviewCard({ review }) {
                 mt: 2,
                 p: 2,
                 bgcolor: "#f8fafc",
-                borderRadius: 2,
+                borderRadius: 1.5,
                 borderLeft: "3px solid",
                 borderColor: "primary.main",
               }}
@@ -188,7 +188,7 @@ function ReviewCard({ review }) {
             disabled={hasVoted}
             startIcon={hasVoted ? <ThumbUpIcon /> : <ThumbUpOutlinedIcon />}
             sx={{
-              mt: 2,
+              mt: 1.5,
               color: hasVoted ? "primary.main" : "text.secondary",
               textTransform: "none",
             }}
@@ -252,13 +252,9 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
   const [visibleReviews, setVisibleReviews] = useState(3);
   const [sortBy, setSortBy] = useState("recent");
 
-  // 1. MẶC ĐỊNH LÀ FALSE NẾU BACKEND KHÔNG TRẢ VỀ HOẶC USER CHƯA ĐỦ ĐIỀU KIỆN
   const userCanReview = reviewsData?.user_can_review ?? false;
-
-  // CHỈ HIỂN THỊ KHI ĐÃ ĐĂNG NHẬP VÀ BACKEND XÁC NHẬN CÓ QUYỀN ĐÁNH GIÁ
   const showReviewForm = isAuthenticated && userCanReview;
 
-  // 2. XỬ LÝ CHỌN VÀ XÓA ẢNH ĐÁNH GIÁ
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
     if (files.length === 0) return;
@@ -288,7 +284,6 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
     setPreviewUrls(updatedPreviews);
   };
 
-  // 3. GỬI ĐÁNH GIÁ
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     if (!newComment.trim())
@@ -338,8 +333,20 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
   });
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 3 }}>
-      <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>
+    /* 🛠️ GIẢM BORDER-RADIUS CỦA TOÀN BỘ KHUNG REVIEWS */
+    <Paper
+      variant="outlined"
+      sx={{ p: { xs: 2.5, md: 5 }, borderRadius: 1.5, borderColor: "divider" }}
+    >
+      {/* 🛠️ THU NHỎ CỠ CHỮ TIÊU ĐỀ TRÊN MOBILE */}
+      <Typography
+        color="text.primary"
+        sx={{
+          fontWeight: "bold",
+          mb: { xs: 2.5, md: 4 },
+          fontSize: { xs: "1.1rem", sm: "1.35rem", md: "1.5rem" },
+        }}
+      >
         Đánh giá của khách hàng
       </Typography>
 
@@ -347,7 +354,7 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
         sx={{
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
-          gap: 6,
+          gap: { xs: 3, md: 6 },
           mb: 4,
         }}
       >
@@ -360,7 +367,11 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
           }}
         >
           <Typography
-            sx={{ fontSize: "3.5rem", fontWeight: "bold", lineHeight: 1 }}
+            sx={{
+              fontSize: { xs: "2.8rem", md: "3.5rem" },
+              fontWeight: "bold",
+              lineHeight: 1,
+            }}
           >
             {stats.average.toFixed(1)}
           </Typography>
@@ -419,8 +430,8 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
           onSubmit={handleSubmitReview}
           sx={{
             bgcolor: "grey.50",
-            p: 3,
-            borderRadius: 2,
+            p: { xs: 2, sm: 3 },
+            borderRadius: 1.5,
             mb: 4,
             border: "1px solid #e2e8f0",
           }}
@@ -497,6 +508,7 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
+              gap: 1,
             }}
           >
             <input
@@ -512,7 +524,7 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
               size="small"
               startIcon={<AddPhotoAlternateIcon />}
               onClick={() => fileInputRef.current?.click()}
-              sx={{ textTransform: "none" }}
+              sx={{ textTransform: "none", borderRadius: 1 }}
             >
               Thêm ảnh ({selectedFiles.length}/5)
             </Button>
@@ -524,6 +536,7 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
               endIcon={
                 isSubmitting ? <CircularProgress size={16} /> : <SendIcon />
               }
+              sx={{ borderRadius: 1 }}
             >
               Gửi đánh giá
             </Button>
@@ -554,7 +567,7 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             size="small"
-            sx={{ minWidth: 140, height: 36 }}
+            sx={{ minWidth: 130, height: 36, borderRadius: 1 }}
           >
             <MenuItem value="recent">Mới nhất</MenuItem>
             <MenuItem value="high">Đánh giá cao</MenuItem>
@@ -587,7 +600,12 @@ export function ProductReviews({ product, reviewsData, onReviewSubmitted }) {
             variant="outlined"
             onClick={() => setVisibleReviews((prev) => prev + 3)}
             endIcon={<KeyboardArrowDownIcon />}
-            sx={{ px: 4, color: "text.primary", borderColor: "divider" }}
+            sx={{
+              px: 4,
+              color: "text.primary",
+              borderColor: "divider",
+              borderRadius: 1,
+            }}
           >
             Xem thêm đánh giá
           </Button>

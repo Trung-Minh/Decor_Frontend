@@ -7,7 +7,7 @@ import {
   ShoppingCart,
   User,
   Menu as MenuIcon,
-  ArrowLeft, // Thêm icon nút quay lại cho mobile
+  ArrowLeft,
 } from "lucide-react";
 import {
   AppBar,
@@ -34,8 +34,8 @@ export function Navbar() {
   const cartItemCount = cartItems.length;
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false); // State mở thanh search trên mobile
-  const [searchQuery, setSearchQuery] = useState(""); // State lưu từ khóa tìm kiếm
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -48,16 +48,13 @@ export function Navbar() {
     navigate("/");
   };
 
-  // HÀM XỬ LÝ KHI TÌM KIẾM BẰNG VĂN BẢN (Nhấn Enter)
   const handleTextSearch = (e) => {
     if (e.key === "Enter" && searchQuery.trim() !== "") {
-      // Chuyển hướng sang trang Products kèm query param
       navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
-      setIsMobileSearchOpen(false); // Đóng thanh search trên mobile (nếu đang mở)
+      setIsMobileSearchOpen(false);
     }
   };
 
-  // HÀM XỬ LÝ KHI NGƯỜI DÙNG CHỌN/CHỤP ẢNH TỪ MÁY
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -66,14 +63,13 @@ export function Navbar() {
 
     try {
       const formData = new FormData();
-      // Đã trả lại chuẩn key "image" theo đúng cấu hình Backend của bạn!
       formData.append("image", file);
 
       const searchResults = await searchByImageApi(formData);
 
       toast.success("Đã tìm thấy sản phẩm tương tự!");
 
-      setIsMobileSearchOpen(false); // Đóng thanh search mobile
+      setIsMobileSearchOpen(false);
 
       navigate("/products", {
         state: {
@@ -90,7 +86,7 @@ export function Navbar() {
       );
     } finally {
       toast.dismiss(loadingToast);
-      event.target.value = null; // Reset input để có thể tải lại cùng 1 ảnh
+      event.target.value = null;
     }
   };
 
@@ -101,8 +97,9 @@ export function Navbar() {
       elevation={1}
       sx={{ bgcolor: "rgba(255, 255, 255, 0.95)", backdropFilter: "blur(8px)" }}
     >
-      <Toolbar sx={{ justifyContent: "space-between", px: { xs: 2, md: 4 } }}>
-        {/* INPUT FILE ẨN CHUNG CHO CẢ MÁY TÍNH VÀ ĐIỆN THOẠI */}
+      <Toolbar
+        sx={{ justifyContent: "space-between", px: { xs: 1.5, sm: 2, md: 4 } }}
+      >
         <input
           type="file"
           accept="image/*"
@@ -111,7 +108,6 @@ export function Navbar() {
           onChange={handleImageUpload}
         />
 
-        {/* --- GIAO DIỆN TÌM KIẾM TRÊN ĐIỆN THOẠI KHI ĐƯỢC KÍCH HOẠT --- */}
         {isMobileSearchOpen ? (
           <Box
             sx={{
@@ -139,7 +135,7 @@ export function Navbar() {
               }}
             >
               <InputBase
-                autoFocus // Tự động bật bàn phím khi mở
+                autoFocus
                 placeholder="Tìm kiếm..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -156,9 +152,8 @@ export function Navbar() {
             </Box>
           </Box>
         ) : (
-          /* --- GIAO DIỆN MẶC ĐỊNH --- */
           <>
-            {/* Logo */}
+            {/* Logo KaThoDe */}
             <Box
               component={Link}
               to="/"
@@ -193,8 +188,8 @@ export function Navbar() {
                 variant="h6"
                 fontWeight="bold"
                 sx={{
-                  display: { xs: "none", sm: "block" },
                   letterSpacing: "-0.5px",
+                  fontSize: { xs: "1.05rem", sm: "1.25rem" },
                 }}
               >
                 KaThoDe
@@ -252,7 +247,13 @@ export function Navbar() {
             </Box>
 
             {/* Right Actions */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: { xs: 0.5, sm: 1 },
+              }}
+            >
               {/* Nút tìm kiếm (Mobile) */}
               <IconButton
                 sx={{ display: { xs: "flex", md: "none" } }}
@@ -261,44 +262,44 @@ export function Navbar() {
                 <Search size={20} />
               </IconButton>
 
+              {/* Giỏ hàng */}
               <IconButton component={Link} to="/carts" color="inherit">
                 <Badge badgeContent={cartItemCount} color="error">
                   <ShoppingCart fontSize="small" />
                 </Badge>
               </IconButton>
 
+              {/* Tùy chỉnh theo trạng thái đăng nhập */}
               {isAuthenticated ? (
+                /* Đã đăng nhập -> Hiện Avatar & Nút Đăng xuất trên desktop */
                 <Box
                   sx={{
                     display: "flex",
                     alignItems: "center",
-                    gap: 1.5,
-                    ml: 1,
+                    gap: 1,
+                    ml: 0.5,
                   }}
                 >
-                  <Box
+                  <Avatar
+                    component={Link}
+                    to="/profile"
+                    src={user?.avatar_url}
+                    alt={user?.fullname}
                     sx={{
-                      display: { xs: "none", sm: "flex" },
-                      alignItems: "center",
-                      gap: 1,
+                      width: 32,
+                      height: 32,
+                      bgcolor: "primary.main",
+                      fontSize: "0.9rem",
+                      cursor: "pointer",
                     }}
+                  />
+                  <Typography
+                    variant="body2"
+                    fontWeight="bold"
+                    sx={{ display: { xs: "none", sm: "block" } }}
                   >
-                    <Typography variant="body2" fontWeight="bold">
-                      Chào, {user.fullname}
-                    </Typography>
-                    <Avatar
-                      component={Link}
-                      to="/profile"
-                      src={user?.avatar_url}
-                      alt={user?.fullname}
-                      sx={{
-                        width: 34,
-                        height: 34,
-                        bgcolor: "primary.main",
-                        fontSize: "1rem",
-                      }}
-                    />
-                  </Box>
+                    Chào, {user?.fullname}
+                  </Typography>
                   <Button
                     onClick={handleLogout}
                     variant="outlined"
@@ -307,21 +308,24 @@ export function Navbar() {
                     sx={{
                       display: { xs: "none", sm: "flex" },
                       textTransform: "none",
-                      ml: 1,
+                      ml: 0.5,
                     }}
                   >
                     Đăng xuất
                   </Button>
                 </Box>
               ) : (
+                /* Chưa đăng nhập -> Hiện Icon Đăng ký + Nút Đăng nhập trên màn hình to */
                 <>
                   <IconButton
                     component={Link}
                     to="/register"
-                    sx={{ display: { xs: "none", sm: "flex" } }}
+                    title="Đăng ký tài khoản"
+                    color="inherit"
                   >
                     <User size={20} />
                   </IconButton>
+
                   <Button
                     component={Link}
                     to="/login"
@@ -330,6 +334,11 @@ export function Navbar() {
                     sx={{
                       display: { xs: "none", sm: "flex" },
                       textTransform: "none",
+                      borderRadius: 0.5,
+                      px: 2,
+                      py: 0.6,
+                      fontWeight: "bold",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     Đăng nhập
@@ -349,7 +358,6 @@ export function Navbar() {
         )}
       </Toolbar>
 
-      {/* GỌI COMPONENT NGĂN KÉO VÀ TRUYỀN PROPS */}
       <MobileDrawer
         isMenuOpen={isMenuOpen}
         setIsMenuOpen={setIsMenuOpen}

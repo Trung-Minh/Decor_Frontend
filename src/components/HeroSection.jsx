@@ -1,3 +1,4 @@
+// client/src/components/HeroSection.jsx
 import { Box, Container, Typography, Button, Chip } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { Link } from "react-router-dom";
@@ -23,7 +24,7 @@ export function HeroSection() {
           <Box
             sx={{
               flex: 1,
-              p: { xs: 4, md: 6, lg: 8 },
+              p: { xs: 3, sm: 4, md: 6, lg: 8 },
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -47,7 +48,13 @@ export function HeroSection() {
                 color: "text.primary",
                 lineHeight: 1.2,
                 mb: 3,
-                fontSize: { xs: "2rem", md: "2.5rem", lg: "3rem" },
+                // 🛠️ Đã hạ cỡ chữ mobile từ 2rem xuống 1.5rem
+                fontSize: {
+                  xs: "1.5rem",
+                  sm: "1.8rem",
+                  md: "2.3rem",
+                  lg: "2.8rem",
+                },
               }}
             >
               Transform Your Space Into a Sanctuary
@@ -106,24 +113,23 @@ export function HeroSection() {
             sx={{
               flex: 1,
               position: "relative",
-              minHeight: { xs: 300, lg: "auto" },
+              minHeight: { xs: 250, sm: 300, lg: "auto" },
               order: { xs: 1, lg: 2 },
             }}
           >
             <Box
               component="img"
-              src="/images/hero-banner.jpg" // Đảm bảo bạn có ảnh này trong thư mục public/images
+              src="/images/hero-banner.jpg"
               alt="Modern living room"
               sx={{
                 width: "100%",
                 height: "100%",
-                objectFit: "cover",
+                objectFit: "contain",
                 position: "absolute",
                 top: 0,
                 left: 0,
               }}
             />
-            {/* Gradient che mờ viền ảnh trên thiết bị di động để chữ dễ đọc hơn */}
             <Box
               sx={{
                 display: { xs: "block", lg: "none" },

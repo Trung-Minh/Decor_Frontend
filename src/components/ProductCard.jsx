@@ -66,6 +66,9 @@ export function ProductCard({
         position: "relative",
         borderRadius: 1,
         transition: "0.3s",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
         "&:hover": {
           boxShadow: 6,
           "& .MuiCardMedia-root": { transform: "scale(1.05)" },
@@ -168,19 +171,25 @@ export function ProductCard({
           </Button>
         </Box>
       </Box>
-      <CardContent sx={{ p: 2 }}>
-        <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
+
+      <CardContent sx={{ p: { xs: 1.5, sm: 2 } }}>
+        <Box sx={{ display: "flex", alignItems: "center", mb: 0.5 }}>
           <Rating
             value={rating}
             precision={0.5}
             readOnly
             size="small"
-            sx={{ color: "#fbbf24" }}
+            sx={{ color: "#fbbf24", fontSize: { xs: "0.85rem", sm: "1rem" } }}
           />
-          <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ ml: 0.5, fontSize: "0.75rem" }}
+          >
             ({reviewCount})
           </Typography>
         </Box>
+
         <Typography
           component={Link}
           to={`/productDetail?id=${id}`}
@@ -193,37 +202,68 @@ export function ProductCard({
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
-            minHeight: 48,
+            fontSize: { xs: "0.85rem", sm: "0.95rem" },
+            minHeight: { xs: 38, sm: 44 },
             "&:hover": { color: "primary.main" },
           }}
         >
           {name}
         </Typography>
-        <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, mt: 1 }}>
+
+        {/* CHỈNH PHẦN GIẢI QUYẾT LỖI RỚT CHỮ GIÁ CẢ TÊN MOBILE */}
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "flex-start", sm: "baseline" },
+            gap: { xs: 0.2, sm: 1 },
+            mt: 1,
+            minHeight: { xs: "2.6rem", sm: "auto" },
+          }}
+        >
           <Typography
-            variant="h6"
-            fontWeight="bold"
             color={!inStock ? "text.secondary" : "text.primary"}
+            sx={{
+              fontWeight: "bold",
+              fontSize: { xs: "0.95rem", sm: "1.1rem" },
+              whiteSpace: "nowrap",
+            }}
           >
             {(price || 0).toLocaleString("vi-VN")} đ
           </Typography>
+
           {discountRate > 0 && originalPrice && (
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ textDecoration: "line-through" }}
+              sx={{
+                textDecoration: "line-through",
+                fontSize: { xs: "0.75rem", sm: "0.85rem" },
+                whiteSpace: "nowrap",
+              }}
             >
               {originalPrice.toLocaleString("vi-VN")} đ
             </Typography>
           )}
         </Box>
+
+        {/* CHỈNH PHẦN NÚT THÊM VÀO GIỎ TRÊN MOBILE */}
         <Button
           variant="contained"
           fullWidth
           onClick={handleAddToCart}
           disabled={isAdding || !inStock}
-          startIcon={<ShoppingCart size={18} />}
-          sx={{ mt: 2, display: { xs: "flex", md: "none" }, borderRadius: 0.5 }}
+          startIcon={<ShoppingCart size={16} />}
+          sx={{
+            mt: 1.5,
+            display: { xs: "flex", md: "none" },
+            borderRadius: 0.5,
+            py: 0.8,
+            px: 1,
+            fontSize: "0.8rem",
+            fontWeight: "bold",
+            whiteSpace: "nowrap",
+          }}
         >
           {isAdding ? "Đã thêm!" : !inStock ? "Hết hàng" : "Thêm vào giỏ"}
         </Button>

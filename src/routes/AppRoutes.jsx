@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
+
 import { getProfileApi } from "../apis/user.api";
 import { useAuthStore } from "../store/useAuthStore";
 import { useCartStore } from "../store/useCartStore";
@@ -12,10 +13,12 @@ import Home from "../pages/Home";
 import Cart from "../pages/Cart";
 import Login from "../pages/Login";
 import Profile from "../pages/Profile";
+import Checkout from "../pages/Checkout";
 import Products from "../pages/Products";
 import Register from "../pages/Register";
 import ProductDetail from "../pages/ProductDetail";
-import Checkout from "../pages/Checkout";
+import ResetPassword from "../pages/ResetPassword";
+import ForgotPassword from "../pages/ForgotPassword";
 
 // Ipmport Admin
 import AdminLayout from "../layouts/AdminLayout";
@@ -76,6 +79,8 @@ export default function AppRoutes() {
         <Route path="login" element={<Login />} />
         <Route path="profile" element={<Profile />} />
         <Route path="checkout" element={<Checkout />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       </Route>
 
       {/* KHU VỰC ADMIN (Bảo vệ bằng AdminProtectedRoute) */}
