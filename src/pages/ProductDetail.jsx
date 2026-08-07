@@ -19,6 +19,15 @@ import { useProductDetail } from "../hooks/useProductDetail";
 import { ProductCommitments } from "../components/ProductCommitments";
 import { ProductImageGallery } from "../components/ProductImageGallery";
 
+const truncateWords = (text, maxWords = 5) => {
+  if (!text) return "";
+  const words = text.trim().split(/\s+/);
+  if (words.length > maxWords) {
+    return words.slice(0, maxWords).join(" ") + "...";
+  }
+  return text;
+};
+
 export default function ProductDetail() {
   const {
     productId,
@@ -32,7 +41,6 @@ export default function ProductDetail() {
     fetchReviewsOnly,
   } = useProductDetail();
 
-  // Xử lý các trạng thái Lỗi/Loading
   if (!productId || error || (!product && !isLoading)) {
     return (
       <Box sx={{ textAlign: "center", py: 15 }}>
@@ -68,12 +76,16 @@ export default function ProductDetail() {
   }
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", pb: 10 }}>
+    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", pb: 8 }}>
       {/* Breadcrumb */}
-      <Container maxWidth="lg" sx={{ pt: 4, pb: 4 }}>
+      <Container
+        maxWidth="lg"
+        sx={{ pt: { xs: 2, md: 4 }, pb: { xs: 2, md: 4 } }}
+      >
         <Breadcrumbs
           separator={<NavigateNextIcon fontSize="small" />}
           aria-label="breadcrumb"
+          sx={{ fontSize: { xs: "0.8rem", sm: "0.875rem" } }}
         >
           <Link to="/" style={{ color: "inherit", textDecoration: "none" }}>
             Home
@@ -84,29 +96,42 @@ export default function ProductDetail() {
           >
             {product.category?.name || "Category"}
           </Link>
-          <Typography color="text.primary">{product.name}</Typography>
+
+          {/* 🛠️ CHỈ HIỂN THỊ TỐI ĐA 5 TỪ ĐẦU TIÊN CỦA TÊN SẢN PHẨM */}
+          <Typography color="text.primary" sx={{ fontSize: "inherit" }}>
+            {truncateWords(product.name, 5)}
+          </Typography>
         </Breadcrumbs>
       </Container>
 
       {/* Main Content */}
-      <Container maxWidth="lg" sx={{ pb: 8 }}>
+      <Container maxWidth="lg" sx={{ pb: { xs: 4, md: 8 } }}>
         <Box
           sx={{
             display: "grid",
             gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" },
-            gap: { xs: 4, lg: 8 },
+            gap: { xs: 3, lg: 8 },
           }}
         >
-          <ProductImageGallery
-            images={product.images}
-            productName={product.name}
-          />
-          <ProductInfo product={product} />
+          <Box sx={{ minWidth: 0 }}>
+            <ProductImageGallery
+              images={product.images}
+              productName={product.name}
+            />
+          </Box>
+
+          <Box sx={{ minWidth: 0 }}>
+            <ProductInfo product={product} />
+          </Box>
         </Box>
 
         {/* TỔNG QUAN SẢN PHẨM */}
-        <Box sx={{ mt: 6 }}>
-          <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
+        <Box sx={{ mt: { xs: 4, md: 6 } }}>
+          <Typography
+            variant="h5"
+            fontWeight="bold"
+            sx={{ mb: 1.5, fontSize: { xs: "1.2rem", sm: "1.5rem" } }}
+          >
             Tổng quan
           </Typography>
           <Typography
@@ -114,7 +139,7 @@ export default function ProductDetail() {
             sx={{
               whiteSpace: "pre-line",
               lineHeight: 1.7,
-              fontSize: "1rem",
+              fontSize: { xs: "0.875rem", sm: "1rem" },
             }}
           >
             {product.overview || "Đang cập nhật..."}
@@ -125,7 +150,7 @@ export default function ProductDetail() {
       </Container>
 
       {/* Tabs */}
-      <Container maxWidth="lg" sx={{ pb: 10 }}>
+      <Container maxWidth="lg" sx={{ pb: { xs: 6, md: 10 } }}>
         <ProductTabs
           product={product}
           tabValue={tabValue}
@@ -136,22 +161,34 @@ export default function ProductDetail() {
       </Container>
 
       {/* Khu vực Sản phẩm liên quan */}
-      <Container maxWidth="lg">
-        <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>
-          Sản phẩm liên quan
-        </Typography>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "repeat(2, 1fr)", md: "repeat(4, 1fr)" },
-            gap: 3,
-          }}
-        >
-          {relatedProducts.map((relatedProduct) => (
-            <ProductCard key={relatedProduct.id} {...relatedProduct} />
-          ))}
-        </Box>
-      </Container>
+      {relatedProducts.length > 0 && (
+        <Container maxWidth="lg">
+          <Typography
+            variant="h5"
+            fontWeight="bold"
+            sx={{
+              mb: { xs: 2.5, md: 4 },
+              fontSize: { xs: "1.2rem", sm: "1.5rem" },
+            }}
+          >
+            Sản phẩm liên quan
+          </Typography>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "repeat(2, 1fr)",
+                md: "repeat(4, 1fr)",
+              },
+              gap: { xs: 1.5, sm: 2, md: 3 },
+            }}
+          >
+            {relatedProducts.map((relatedProduct) => (
+              <ProductCard key={relatedProduct.id} {...relatedProduct} />
+            ))}
+          </Box>
+        </Container>
+      )}
     </Box>
   );
 }

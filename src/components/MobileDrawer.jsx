@@ -32,6 +32,15 @@ export function MobileDrawer({
     fetchCategories();
   }, [fetchCategories]);
 
+  // 🛠️ LOGIC MỚI: Sắp xếp giảm dần theo số lượng sản phẩm và lấy 3 danh mục đầu tiên
+  const topCategories = [...categories]
+    .sort(
+      (a, b) =>
+        (b.itemCount || b.product_count || 0) -
+        (a.itemCount || a.product_count || 0),
+    )
+    .slice(0, 3);
+
   return (
     <Drawer
       anchor="right"
@@ -102,12 +111,12 @@ export function MobileDrawer({
             </ListItemButton>
           </ListItem>
 
-          {/* Các danh mục động từ DB */}
-          {categories.map((cat) => (
+          {/* 🛠️ Chỉ hiển thị TOP 3 danh mục động */}
+          {topCategories.map((cat) => (
             <ListItem key={cat._id} disablePadding>
               <ListItemButton
                 component={Link}
-                to={`/products?category=${cat._id}`} // 🛠️ Đã dùng ID thật thay vì tên
+                to={`/products?category=${cat._id}`} // Đã dùng ID thật thay vì tên
                 onClick={() => setIsMenuOpen(false)}
                 sx={{
                   borderRadius: 1,

@@ -81,7 +81,9 @@ export function ProductInfo({ product }) {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box
+      sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, md: 3 } }}
+    >
       {/* Badges */}
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
         {product.inStock ? (
@@ -110,14 +112,15 @@ export function ProductInfo({ product }) {
 
       {/* Product Name & Rating */}
       <Box>
+        {/* 🛠️ Thu nhỏ cỡ chữ Tên sản phẩm trên mobile */}
         <Typography
           variant="h3"
           component="h1"
           fontWeight="bold"
           sx={{
-            fontSize: { xs: "2rem", md: "2.5rem" },
-            lineHeight: 1.2,
-            mb: 1.5,
+            fontSize: { xs: "1.25rem", sm: "1.7rem", md: "2rem" },
+            lineHeight: 1.3,
+            mb: 1,
           }}
         >
           {product.name}
@@ -125,7 +128,11 @@ export function ProductInfo({ product }) {
 
         {/* BRAND */}
         {product.brand?.name && (
-          <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 1 }}>
+          <Typography
+            variant="subtitle1"
+            color="text.secondary"
+            sx={{ mb: 1, fontSize: { xs: "0.875rem", sm: "1rem" } }}
+          >
             Thương hiệu:{" "}
             <Typography component="span" fontWeight="bold" color="text.primary">
               {product.brand.name}
@@ -133,29 +140,44 @@ export function ProductInfo({ product }) {
           </Typography>
         )}
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Rating
             value={product.rating}
             precision={0.5}
             readOnly
+            size="small"
             sx={{ color: "#fbbf24" }}
           />
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ fontSize: "0.8rem" }}
+          >
             {product.rating.toFixed(1)} ({product.reviewCount} đánh giá)
           </Typography>
         </Box>
       </Box>
 
-      {/* Price */}
-      <Box sx={{ display: "flex", alignItems: "baseline", gap: 2 }}>
-        <Typography variant="h4" fontWeight="bold" color="text.primary">
+      {/* 🛠️ PRICE: Giá sau giảm IN ĐẬM, Giá trước đó KHÔNG IN ĐẬM */}
+      <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5 }}>
+        <Typography
+          variant="h4"
+          fontWeight="bold"
+          color="text.primary"
+          sx={{ fontSize: { xs: "1.35rem", sm: "1.75rem", md: "2rem" } }}
+        >
           {product.price.toLocaleString("vi-VN")} đ
         </Typography>
+
         {product.discountRate > 0 && product.originalPrice && (
           <Typography
-            variant="h6"
+            variant="body1"
             color="text.secondary"
-            sx={{ textDecoration: "line-through" }}
+            fontWeight="normal" // Không in đậm giá trước đó
+            sx={{
+              textDecoration: "line-through",
+              fontSize: { xs: "0.9rem", sm: "1.1rem" },
+            }}
           >
             {product.originalPrice.toLocaleString("vi-VN")} đ
           </Typography>
@@ -167,7 +189,11 @@ export function ProductInfo({ product }) {
       {/* Color Selection */}
       {product.colors?.length > 0 && (
         <Box>
-          <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1.5 }}>
+          <Typography
+            variant="subtitle2"
+            fontWeight="bold"
+            sx={{ mb: 1, fontSize: "0.9rem" }}
+          >
             Màu sắc:{" "}
             <Typography
               component="span"
@@ -183,8 +209,8 @@ export function ProductInfo({ product }) {
                 key={color.name}
                 onClick={() => setSelectedColor(color.name)}
                 sx={{
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   borderRadius: "50%",
                   cursor: "pointer",
                   bgcolor: color.value,
@@ -213,7 +239,11 @@ export function ProductInfo({ product }) {
       {/* Size Selection */}
       {product.sizes?.length > 0 && (
         <Box>
-          <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1.5 }}>
+          <Typography
+            variant="subtitle2"
+            fontWeight="bold"
+            sx={{ mb: 1, fontSize: "0.9rem" }}
+          >
             Kích thước:{" "}
             <Typography
               component="span"
@@ -223,13 +253,14 @@ export function ProductInfo({ product }) {
               {selectedSize}
             </Typography>
           </Typography>
-          <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
             {product.sizes.map((size) => (
               <Button
                 key={size}
                 variant={selectedSize === size ? "contained" : "outlined"}
                 onClick={() => setSelectedSize(size)}
                 disableElevation
+                size="small"
                 sx={{
                   borderRadius: 1,
                   color: selectedSize === size ? "white" : "text.primary",
@@ -246,9 +277,13 @@ export function ProductInfo({ product }) {
       )}
 
       {/* Quantity & Actions */}
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
-        <Typography variant="subtitle2" fontWeight="bold">
-          Số lượng
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 0.5 }}>
+        <Typography
+          variant="subtitle2"
+          fontWeight="bold"
+          sx={{ fontSize: "0.875rem" }}
+        >
+          Số lượng{" "}
           <Typography
             component="span"
             color="text.secondary"
@@ -262,28 +297,29 @@ export function ProductInfo({ product }) {
           </Typography>
         </Typography>
 
-        <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+        <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: 2,
+              borderRadius: 1.5,
             }}
           >
             <IconButton
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
               disabled={quantity <= 1 || !product.inStock}
-              sx={{ borderRadius: 2, p: 1.5 }}
+              sx={{ borderRadius: 1.5, p: 1 }}
             >
               <RemoveIcon fontSize="small" />
             </IconButton>
             <Typography
               sx={{
-                width: 40,
+                width: 36,
                 textAlign: "center",
                 fontWeight: "bold",
+                fontSize: "0.9rem",
                 color: product.inStock ? "text.primary" : "text.disabled",
               }}
             >
@@ -294,7 +330,7 @@ export function ProductInfo({ product }) {
                 setQuantity(Math.min(product.stock_quantity, quantity + 1))
               }
               disabled={!product.inStock || quantity >= product.stock_quantity}
-              sx={{ borderRadius: 2, p: 1.5 }}
+              sx={{ borderRadius: 1.5, p: 1 }}
             >
               <AddIcon fontSize="small" />
             </IconButton>
@@ -306,9 +342,19 @@ export function ProductInfo({ product }) {
             onClick={handleAddToCart}
             disabled={!product.inStock || isAddingToCart}
             startIcon={
-              addedToCart ? <CheckIcon color="success" /> : <ShoppingCartIcon />
+              addedToCart ? (
+                <CheckIcon color="success" />
+              ) : (
+                <ShoppingCartIcon fontSize="small" />
+              )
             }
-            sx={{ flex: 1, minWidth: 200, py: 1.5, borderRadius: 1 }}
+            sx={{
+              flex: 1,
+              minWidth: 160,
+              py: 1.2,
+              borderRadius: 1,
+              fontSize: { xs: "0.85rem", sm: "0.95rem" },
+            }}
             disableElevation
           >
             {addedToCart
@@ -326,9 +372,9 @@ export function ProductInfo({ product }) {
             sx={{
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: 2,
-              width: 52,
-              height: 52,
+              borderRadius: 1.5,
+              width: 48,
+              height: 48,
             }}
           >
             {isWishlisted ? (
@@ -343,13 +389,14 @@ export function ProductInfo({ product }) {
           variant="contained"
           size="large"
           onClick={handleBuyNow}
-          disabled={!product.inStock || isBuyingNow} // 🛠️ KHÓA NÚT MUA NGAY KHI HẾT HÀNG
+          disabled={!product.inStock || isBuyingNow}
           startIcon={<FlashOnIcon />}
           sx={{
             width: "100%",
-            py: 1.5,
+            py: 1.2,
             borderRadius: 1,
             bgcolor: "primary.main",
+            fontSize: { xs: "0.875rem", sm: "1rem" },
             "&:hover": { bgcolor: "primary.dark" },
           }}
           disableElevation
@@ -362,7 +409,7 @@ export function ProductInfo({ product }) {
         </Button>
       </Box>
 
-      <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
         SKU: {product.sku}
       </Typography>
     </Box>

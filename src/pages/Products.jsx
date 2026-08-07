@@ -38,6 +38,9 @@ export default function Products() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // 🛠️ Lấy từ khóa tìm kiếm text từ URL query parameter (ví dụ: ?search=chậu+hoa)
+  const searchParam = new URLSearchParams(location.search).get("search");
+
   const isImageSearch = location.state?.isImageSearch;
   const searchResults = location.state?.searchResults || [];
   const previewImage = location.state?.previewImage;
@@ -63,11 +66,20 @@ export default function Products() {
               Products
             </Typography>
           </Typography>
-          <Typography variant="h3" fontWeight="bold" color="text.primary">
+
+          <Typography
+            variant="h3"
+            fontWeight="bold"
+            color="text.primary"
+            sx={{ fontSize: { xs: "1.4rem", sm: "1.8rem", md: "2.5rem" } }}
+          >
             {isImageSearch
               ? "Kết quả tìm kiếm"
-              : currentCategory?.name || "All Products"}
+              : searchParam
+                ? `Kết quả tìm kiếm cho "${searchParam}"`
+                : currentCategory?.name || "All Products"}
           </Typography>
+
           <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
             {displayLoading
               ? "Loading..."
@@ -212,13 +224,22 @@ export default function Products() {
                 ))}
               </Box>
             ) : (
+              /* 🛠️ XỬ LÝ THÔNG BÁO KHI KHÔNG TÌM THẤY SẢN PHẨM */
               <Box sx={{ textAlign: "center", py: 8 }}>
                 <Search sx={{ fontSize: 60, color: "text.disabled", mb: 2 }} />
                 <Typography variant="h6" fontWeight="bold">
-                  Không tìm thấy sản phẩm tương đồng
+                  {isImageSearch
+                    ? "Không tìm thấy sản phẩm tương đồng"
+                    : searchParam
+                      ? `Không tìm thấy sản phẩm có tên "${searchParam}"`
+                      : "Không tìm thấy sản phẩm phù hợp"}
                 </Typography>
-                <Typography color="text.secondary">
-                  Vui lòng thử lại với một bức ảnh rõ nét hơn.
+                <Typography color="text.secondary" sx={{ mt: 1 }}>
+                  {isImageSearch
+                    ? "Vui lòng thử lại với một bức ảnh rõ nét hơn."
+                    : searchParam
+                      ? "Vui lòng kiểm tra lại từ khóa hoặc thử lại với tên sản phẩm khác."
+                      : "Vui lòng kiểm tra các bộ lọc đã chọn hoặc xem danh mục khác."}
                 </Typography>
               </Box>
             )}
