@@ -116,7 +116,11 @@ export default function Checkout() {
         <Typography
           variant="h4"
           fontWeight="bold"
-          sx={{ mb: 4, textAlign: "left" }}
+          sx={{
+            mb: 4,
+            textAlign: "left",
+            fontSize: { xs: "1.5rem", sm: "2rem", md: "2.5rem" },
+          }}
         >
           Thanh toán đơn hàng
         </Typography>
@@ -328,55 +332,61 @@ export default function Checkout() {
                 onChange={(e) => setPaymentMethod(e.target.value)}
               >
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  {/* BOX THANH TOÁN COD */}
                   <Box
+                    onClick={() => setPaymentMethod("cod")} // 🛠️ Bấm vào bất kỳ đâu trong Box cũng nhận
                     sx={{
                       border: "1px solid",
                       borderColor:
                         paymentMethod === "cod" ? "primary.main" : "divider",
+                      bgcolor:
+                        paymentMethod === "cod" ? "primary.50" : "transparent", // Thêm màu nền nhạt khi được chọn
                       borderRadius: 0.5,
                       p: 2,
                       display: "flex",
                       alignItems: "center",
+                      cursor: "pointer", // 🛠️ Đổi con trỏ chuột thành hình bàn tay
+                      transition: "all 0.2s", // Hiệu ứng mượt mà
+                      "&:hover": {
+                        borderColor: "primary.main",
+                      },
                     }}
                   >
-                    <Radio value="cod" />
+                    <Radio value="cod" checked={paymentMethod === "cod"} />
                     <Typography fontWeight="bold">
                       Thanh toán khi nhận hàng (COD)
                     </Typography>
                   </Box>
+
+                  {/* BOX THANH TOÁN ZALOPAY */}
                   <Box
-                    sx={{
-                      border: "1px solid",
-                      borderColor:
-                        paymentMethod === "momo" ? "primary.main" : "divider",
-                      borderRadius: 0.5,
-                      p: 2,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    <Radio value="momo" />
-                    <QrCodeScannerIcon color="error" />
-                    <Typography fontWeight="bold">
-                      Thanh toán qua Ví MoMo
-                    </Typography>
-                  </Box>
-                  <Box
+                    onClick={() => setPaymentMethod("zalopay")}
                     sx={{
                       border: "1px solid",
                       borderColor:
                         paymentMethod === "zalopay"
                           ? "primary.main"
                           : "divider",
+                      bgcolor:
+                        paymentMethod === "zalopay"
+                          ? "primary.50"
+                          : "transparent",
                       borderRadius: 0.5,
                       p: 2,
                       display: "flex",
                       alignItems: "center",
                       gap: 1,
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                      "&:hover": {
+                        borderColor: "primary.main",
+                      },
                     }}
                   >
-                    <Radio value="zalopay" />
+                    <Radio
+                      value="zalopay"
+                      checked={paymentMethod === "zalopay"}
+                    />
                     <QrCodeScannerIcon color="info" />
                     <Typography fontWeight="bold">
                       Thanh toán qua ZaloPay

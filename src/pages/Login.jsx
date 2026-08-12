@@ -138,7 +138,14 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.href = "/api/v1/auth/google";
+    const apiUrl =
+      import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
+
+    const fullUrl = apiUrl.startsWith("http")
+      ? `${apiUrl}/auth/google`
+      : `http://localhost:5000${apiUrl}/auth/google`;
+
+    window.location.href = fullUrl;
   };
 
   return (

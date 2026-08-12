@@ -25,6 +25,8 @@ import { toast } from "react-toastify";
 
 import { MobileDrawer } from "./MobileDrawer";
 
+import logo from "../assets/logo.png";
+
 import { useAuthStore } from "../store/useAuthStore";
 import { useCartStore } from "../store/useCartStore";
 import { searchByImageApi } from "../apis/product.api";
@@ -167,22 +169,25 @@ export function Navbar() {
             >
               <Box
                 sx={{
-                  width: 32,
-                  height: 32,
+                  width: 40,
+                  height: 40,
                   bgcolor: "primary.main",
                   borderRadius: 1,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  overflow: "hidden",
                 }}
               >
-                <Typography
-                  variant="subtitle2"
-                  fontWeight="bold"
-                  color="primary.contrastText"
-                >
-                  T
-                </Typography>
+                <img
+                  src={logo}
+                  alt="KaThoDe Logo"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                  }}
+                />
               </Box>
               <Typography
                 variant="h6"
@@ -190,6 +195,7 @@ export function Navbar() {
                 sx={{
                   letterSpacing: "-0.5px",
                   fontSize: { xs: "1.05rem", sm: "1.25rem" },
+                  color: "primary.main",
                 }}
               >
                 KaThoDe
@@ -286,8 +292,8 @@ export function Navbar() {
                     src={user?.avatar_url}
                     alt={user?.fullname}
                     sx={{
-                      width: 32,
-                      height: 32,
+                      width: 40,
+                      height: 40,
                       bgcolor: "primary.main",
                       fontSize: "0.9rem",
                       cursor: "pointer",

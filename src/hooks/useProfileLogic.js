@@ -188,8 +188,8 @@ export function useProfileLogic() {
         phone: res.user.phone,
         avatar_url: res.user.avatar_url,
       });
-    } catch (e) {
-      toast.error(e.response?.data?.message || "Cập nhật thất bại");
+    } catch {
+      toast.error("Cập nhật thất bại");
     }
   };
 
