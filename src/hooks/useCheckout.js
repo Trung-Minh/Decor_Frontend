@@ -221,8 +221,8 @@ export function useCheckout() {
 
       if (res.payUrl) window.location.href = res.payUrl;
       else navigate("/profile?tab=orders", { replace: true });
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Lỗi tạo đơn hàng!");
+    } catch {
+      toast.error("Lỗi tạo đơn hàng!");
     } finally {
       setIsProcessing(false);
     }

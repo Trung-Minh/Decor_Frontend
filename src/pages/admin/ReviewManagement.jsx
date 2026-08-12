@@ -20,6 +20,7 @@ import {
   MenuItem,
   Rating,
   Avatar,
+  TablePagination, // Đã thêm
 } from "@mui/material";
 import { Delete, Search, Reply, Edit } from "@mui/icons-material";
 import { toast } from "react-toastify";
@@ -49,6 +50,7 @@ export default function ReviewManagement() {
   const canEdit =
     currentUser?.role === "admin" || currentUser?.role === "staff";
 
+  // 1. LẤY DỮ LIỆU ĐÁNH GIÁ
   useEffect(() => {
     const fetchReviews = async () => {
       try {
@@ -108,6 +110,7 @@ export default function ReviewManagement() {
     }
   };
 
+  // 2. LOGIC LỌC TÌM KIẾM
   const displayedReviews = useMemo(() => {
     let result = [...reviews];
 
@@ -136,6 +139,32 @@ export default function ReviewManagement() {
     return result;
   }, [reviews, searchQuery, ratingFilter, statusFilter]);
 
+  // 3. XỬ LÝ PHÂN TRANG
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [prevFilters, setPrevFilters] = useState("");
+
+  const currentFilters = `${searchQuery}-${ratingFilter}-${statusFilter}`;
+
+  // 🛠️ FIX LỖI CASCADING RENDER
+  if (currentFilters !== prevFilters) {
+    setPrevFilters(currentFilters);
+    setPage(0);
+  }
+
+  const handleChangePage = (event, newPage) => setPage(newPage);
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  // Cắt mảng hiển thị theo trang
+  const paginatedReviews = displayedReviews.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage,
+  );
+
   if (loading) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
@@ -144,6 +173,7 @@ export default function ReviewManagement() {
     );
   }
 
+  // 4. GIAO DIỆN HIỂN THỊ
   return (
     <Box sx={{ fontFamily: "system-ui, sans-serif" }}>
       <Box sx={{ mb: 3 }}>
@@ -239,7 +269,8 @@ export default function ReviewManagement() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {displayedReviews.length === 0 ? (
+            {/* 🛠️ SỬA: Map theo mảng đã phân trang */}
+            {paginatedReviews.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={4}
@@ -250,7 +281,7 @@ export default function ReviewManagement() {
                 </TableCell>
               </TableRow>
             ) : (
-              displayedReviews.map((review) => (
+              paginatedReviews.map((review) => (
                 <TableRow key={review._id} hover>
                   {/* CỘT SẢN PHẨM */}
                   <TableCell>
@@ -390,6 +421,21 @@ export default function ReviewManagement() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* 🛠️ THANH PHÂN TRANG */}
+      <TablePagination
+        rowsPerPageOptions={[5, 10, 25]}
+        component="div"
+        count={displayedReviews.length}
+        rowsPerPage={rowsPerPage}
+        page={page}
+        onPageChange={handleChangePage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+        labelRowsPerPage="Số dòng mỗi trang:"
+        labelDisplayedRows={({ from, to, count }) =>
+          `${from}-${to} trên tổng số ${count}`
+        }
+      />
 
       <ReviewReplyDialog
         open={isDialogOpen}

@@ -19,6 +19,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  TablePagination, // Đã thêm
 } from "@mui/material";
 import { Search, Visibility } from "@mui/icons-material";
 import { toast } from "react-toastify";
@@ -38,6 +39,7 @@ export default function OrderManagement() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
 
+  // 1. LẤY DỮ LIỆU ĐƠN HÀNG
   useEffect(() => {
     const fetchOrders = async () => {
       try {
@@ -59,7 +61,7 @@ export default function OrderManagement() {
     setIsDetailOpen(true);
   };
 
-  // LOGIC LỌC TÌM KIẾM & TRẠNG THÁI
+  // 2. LOGIC LỌC TÌM KIẾM & TRẠNG THÁI
   const displayedOrders = useMemo(() => {
     let result = [...orders];
 
@@ -75,12 +77,10 @@ export default function OrderManagement() {
       );
     }
 
-    // Lọc theo trạng thái đơn hàng
     if (statusFilter !== "all") {
       result = result.filter((o) => o.status === statusFilter);
     }
 
-    // Lọc theo trạng thái thanh toán
     if (paymentFilter !== "all") {
       result = result.filter((o) => o.payment.status === paymentFilter);
     }
@@ -88,7 +88,33 @@ export default function OrderManagement() {
     return result;
   }, [orders, searchQuery, statusFilter, paymentFilter]);
 
-  // UI Helpers
+  // 3. XỬ LÝ PHÂN TRANG
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [prevFilters, setPrevFilters] = useState("");
+
+  const currentFilters = `${searchQuery}-${statusFilter}-${paymentFilter}`;
+
+  // 🛠️ FIX LỖI CASCADING RENDER
+  if (currentFilters !== prevFilters) {
+    setPrevFilters(currentFilters);
+    setPage(0);
+  }
+
+  const handleChangePage = (event, newPage) => setPage(newPage);
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  // Cắt mảng để hiển thị theo trang
+  const paginatedOrders = displayedOrders.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage,
+  );
+
+  // 4. UI Helpers
   const getStatusChip = (stt) => {
     switch (stt) {
       case "pending":
@@ -157,6 +183,7 @@ export default function OrderManagement() {
     );
   }
 
+  // 5. GIAO DIỆN HIỂN THỊ
   return (
     <Box sx={{ fontFamily: "system-ui, sans-serif" }}>
       <Box sx={{ mb: 3 }}>
@@ -251,7 +278,8 @@ export default function OrderManagement() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {displayedOrders.length === 0 ? (
+            {/* 🛠️ SỬA: Map theo mảng đã phân trang */}
+            {paginatedOrders.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={7}
@@ -262,7 +290,7 @@ export default function OrderManagement() {
                 </TableCell>
               </TableRow>
             ) : (
-              displayedOrders.map((order) => (
+              paginatedOrders.map((order) => (
                 <TableRow key={order._id} hover>
                   <TableCell>
                     <Typography
@@ -342,6 +370,21 @@ export default function OrderManagement() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* THANH PHÂN TRANG */}
+      <TablePagination
+        rowsPerPageOptions={[5, 10, 25]}
+        component="div"
+        count={displayedOrders.length}
+        rowsPerPage={rowsPerPage}
+        page={page}
+        onPageChange={handleChangePage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+        labelRowsPerPage="Số dòng mỗi trang:"
+        labelDisplayedRows={({ from, to, count }) =>
+          `${from}-${to} trên tổng số ${count}`
+        }
+      />
 
       {/* MODAL CHI TIẾT */}
       <OrderDetailDialog

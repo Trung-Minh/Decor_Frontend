@@ -1,5 +1,8 @@
 // client/src/pages/Products.jsx
 import { Link, useLocation, useNavigate } from "react-router-dom";
+
+import { useState } from "react";
+
 import {
   Box,
   Container,
@@ -7,6 +10,9 @@ import {
   CircularProgress,
   Paper,
   Button,
+  Pagination,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { Search, Close } from "@mui/icons-material";
 
@@ -38,7 +44,6 @@ export default function Products() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // 🛠️ Lấy từ khóa tìm kiếm text từ URL query parameter (ví dụ: ?search=chậu+hoa)
   const searchParam = new URLSearchParams(location.search).get("search");
 
   const isImageSearch = location.state?.isImageSearch;
@@ -47,6 +52,33 @@ export default function Products() {
 
   const displayProducts = isImageSearch ? searchResults : sortedProducts;
   const displayLoading = isImageSearch ? false : isLoading;
+
+  const theme = useTheme();
+
+  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+  const itemsPerPage = isDesktop ? 9 : 6;
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [prevFilters, setPrevFilters] = useState("");
+
+  const currentFilters = `${selectedCategory}-${searchParam}-${(priceFilters || []).join(",")}-${(ratingFilters || []).join(",")}-${sortBy}-${isImageSearch}`;
+
+  if (currentFilters !== prevFilters) {
+    setPrevFilters(currentFilters);
+    setCurrentPage(1);
+  }
+
+  const totalPages = Math.ceil(displayProducts.length / itemsPerPage);
+
+  const paginatedProducts = displayProducts.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
+
+  const handlePageChange = (event, value) => {
+    setCurrentPage(value);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleClearImageSearch = () => {
     navigate("/products", { replace: true, state: {} });
@@ -198,31 +230,57 @@ export default function Products() {
                 <CircularProgress color="primary" />
               </Box>
             ) : displayProducts.length > 0 ? (
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns:
-                    viewMode === "grid"
-                      ? { xs: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }
-                      : "1fr",
-                  gap: 3,
-                }}
-              >
-                {displayProducts.map((product) => (
-                  <ProductCard
-                    key={product._id || product.id}
-                    {...product}
-                    id={product._id || product.id}
-                    image={product.images || product.image}
-                    price={product.price || 0}
-                    rating={product.rating || 5}
-                    reviewCount={product.reviewCount || 0}
-                    discountRate={product.discountRate || 0}
-                    colors={product.colors || []}
-                    sizes={product.sizes || []}
-                  />
-                ))}
-              </Box>
+              <>
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      viewMode === "grid"
+                        ? { xs: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }
+                        : "1fr",
+                    gap: 3,
+                  }}
+                >
+                  {paginatedProducts.map((product) => (
+                    <ProductCard
+                      key={product._id || product.id}
+                      {...product}
+                      id={product._id || product.id}
+                      image={product.images || product.image}
+                      price={product.price || 0}
+                      rating={product.rating || 5}
+                      reviewCount={product.reviewCount || 0}
+                      discountRate={product.discountRate || 0}
+                      colors={product.colors || []}
+                      sizes={product.sizes || []}
+                    />
+                  ))}
+                </Box>
+
+                {totalPages > 1 && (
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      mt: 6,
+                      mb: 2,
+                    }}
+                  >
+                    <Pagination
+                      count={totalPages}
+                      page={currentPage}
+                      onChange={handlePageChange}
+                      color="primary"
+                      size="large"
+                      sx={{
+                        "& .MuiPaginationItem-root": {
+                          fontWeight: "bold",
+                        },
+                      }}
+                    />
+                  </Box>
+                )}
+              </>
             ) : (
               /* 🛠️ XỬ LÝ THÔNG BÁO KHI KHÔNG TÌM THẤY SẢN PHẨM */
               <Box sx={{ textAlign: "center", py: 8 }}>

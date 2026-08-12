@@ -21,6 +21,7 @@ import {
   MenuItem,
   TextField,
   InputAdornment,
+  TablePagination, // Đã import
 } from "@mui/material";
 import {
   Add,
@@ -59,6 +60,7 @@ export default function ProductManagement() {
   const canEdit =
     currentUser?.role === "admin" || currentUser?.role === "staff";
 
+  // 1. GỌI API LẤY DATA
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -71,10 +73,73 @@ export default function ProductManagement() {
         setLoading(false);
       }
     };
-
     fetchProducts();
   }, []);
 
+  // 2. LỌC VÀ SẮP XẾP SẢN PHẨM TỪ DATA GỐC (Dùng useMemo)
+  const uniqueCategories = useMemo(() => {
+    const cats = products.map((p) => p.category?.name).filter(Boolean);
+    return [...new Set(cats)];
+  }, [products]);
+
+  const displayedProducts = useMemo(() => {
+    let result = [...products];
+
+    if (searchQuery)
+      result = result.filter((p) =>
+        p.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      );
+    if (categoryFilter !== "all")
+      result = result.filter((p) => p.category?.name === categoryFilter);
+    if (statusFilter === "active") result = result.filter((p) => !p.is_deleted);
+    if (statusFilter === "deleted") result = result.filter((p) => p.is_deleted);
+
+    switch (sortBy) {
+      case "price_asc":
+        result.sort((a, b) => a.price - b.price);
+        break;
+      case "price_desc":
+        result.sort((a, b) => b.price - a.price);
+        break;
+      case "stock_asc":
+        result.sort((a, b) => a.stock_quantity - b.stock_quantity);
+        break;
+      case "stock_desc":
+        result.sort((a, b) => b.stock_quantity - a.stock_quantity);
+        break;
+      default:
+        break;
+    }
+    return result;
+  }, [products, searchQuery, categoryFilter, sortBy, statusFilter]);
+
+  // 3. XỬ LÝ PHÂN TRANG (Đặt dưới useMemo để dùng được displayedProducts)
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [prevFilters, setPrevFilters] = useState("");
+
+  const currentFilters = `${searchQuery}-${statusFilter}-${categoryFilter}-${sortBy}`;
+
+  // 🛠️ FIX LỖI CASCADING RENDER: Update trực tiếp trong lúc render
+  if (currentFilters !== prevFilters) {
+    setPrevFilters(currentFilters);
+    setPage(0);
+  }
+
+  const handleChangePage = (event, newPage) => setPage(newPage);
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  // Cắt mảng để hiển thị theo trang
+  const paginatedProducts = displayedProducts.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage,
+  );
+
+  // 4. CÁC HÀM XỬ LÝ SỰ KIỆN KHÁC
   const handleDelete = async (id, name) => {
     const result = await Swal.fire({
       title: "Xác nhận xóa?",
@@ -126,7 +191,6 @@ export default function ProductManagement() {
     const loadingToast = toast.loading("Đang xử lý và tải ảnh lên...");
     try {
       if (editingProduct) {
-        // FormData truyền thẳng vào api call
         await updateProductApi(editingProduct._id, formData);
         toast.success("Cập nhật sản phẩm thành công!");
       } else {
@@ -150,42 +214,6 @@ export default function ProductManagement() {
     window.open(`/productDetail?id=${id}`, "_blank");
   };
 
-  const uniqueCategories = useMemo(() => {
-    const cats = products.map((p) => p.category?.name).filter(Boolean);
-    return [...new Set(cats)];
-  }, [products]);
-
-  const displayedProducts = useMemo(() => {
-    let result = [...products];
-
-    if (searchQuery)
-      result = result.filter((p) =>
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
-    if (categoryFilter !== "all")
-      result = result.filter((p) => p.category?.name === categoryFilter);
-    if (statusFilter === "active") result = result.filter((p) => !p.is_deleted);
-    if (statusFilter === "deleted") result = result.filter((p) => p.is_deleted);
-
-    switch (sortBy) {
-      case "price_asc":
-        result.sort((a, b) => a.price - b.price);
-        break;
-      case "price_desc":
-        result.sort((a, b) => b.price - a.price);
-        break;
-      case "stock_asc":
-        result.sort((a, b) => a.stock_quantity - b.stock_quantity);
-        break;
-      case "stock_desc":
-        result.sort((a, b) => b.stock_quantity - a.stock_quantity);
-        break;
-      default:
-        break;
-    }
-    return result;
-  }, [products, searchQuery, categoryFilter, sortBy, statusFilter]);
-
   if (loading) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
@@ -194,6 +222,7 @@ export default function ProductManagement() {
     );
   }
 
+  // 5. GIAO DIỆN HIỂN THỊ
   return (
     <Box sx={{ fontFamily: "system-ui, sans-serif" }}>
       <Box
@@ -318,7 +347,8 @@ export default function ProductManagement() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {displayedProducts.length === 0 ? (
+            {/* 🛠️ SỬA: Kiểm tra dựa trên paginatedProducts */}
+            {paginatedProducts.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={6}
@@ -329,7 +359,8 @@ export default function ProductManagement() {
                 </TableCell>
               </TableRow>
             ) : (
-              displayedProducts.map((product) => {
+              /* 🛠️ SỬA: Map mảng phân trang thay vì mảng gốc */
+              paginatedProducts.map((product) => {
                 const thumbImage =
                   product.images?.find((img) => img.is_thumbnail)?.image_url ||
                   product.images?.[0]?.image_url ||
@@ -352,8 +383,8 @@ export default function ProductManagement() {
                           alignItems: "center",
                           justifyContent: "center",
                           border: "1px solid #eee",
-                          bgcolor: "white", // Thêm nền trắng
-                          p: 0.5, // Thêm khoảng cách cho ảnh
+                          bgcolor: "white",
+                          p: 0.5,
                         }}
                       >
                         <img
@@ -362,7 +393,7 @@ export default function ProductManagement() {
                           style={{
                             width: "100%",
                             height: "100%",
-                            objectFit: "contain", // Thay cover thành contain
+                            objectFit: "contain",
                             filter: product.is_deleted
                               ? "grayscale(100%)"
                               : "none",
@@ -495,6 +526,21 @@ export default function ProductManagement() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* 🛠️ THÊM: Thanh phân trang ở đáy bảng */}
+      <TablePagination
+        rowsPerPageOptions={[5, 10, 25]}
+        component="div"
+        count={displayedProducts.length}
+        rowsPerPage={rowsPerPage}
+        page={page}
+        onPageChange={handleChangePage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+        labelRowsPerPage="Số dòng mỗi trang:"
+        labelDisplayedRows={({ from, to, count }) =>
+          `${from}-${to} trên tổng số ${count}`
+        }
+      />
 
       <ProductFormDialog
         key={

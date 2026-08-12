@@ -22,6 +22,7 @@ import {
   ListItemText,
   FormControl,
   InputLabel,
+  TablePagination, // Đã thêm
 } from "@mui/material";
 import { Visibility, Close } from "@mui/icons-material";
 import { toast } from "react-toastify";
@@ -46,15 +47,16 @@ export default function UserManagement() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
-  // 🛠️ THÊM STATE CHO BỘ LỌC
+  // States Bộ lọc
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  // 1. LẤY DỮ LIỆU NGƯỜI DÙNG
   useEffect(() => {
     const fetchUsers = async () => {
       try {
         const data = await getAllUsersAdminApi();
-        setUsers(data);
+        setUsers(data || []);
       } catch {
         toast.error("Lỗi khi tải danh sách người dùng!");
       } finally {
@@ -105,12 +107,38 @@ export default function UserManagement() {
     }
   };
 
-  // 🛠️ LOGIC LỌC DỮ LIỆU
+  // 2. LOGIC LỌC DỮ LIỆU
   const filteredUsers = users.filter((user) => {
     const matchRole = roleFilter === "all" || user.role === roleFilter;
     const matchStatus = statusFilter === "all" || user.status === statusFilter;
     return matchRole && matchStatus;
   });
+
+  // 3. XỬ LÝ PHÂN TRANG
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [prevFilters, setPrevFilters] = useState("");
+
+  const currentFilters = `${roleFilter}-${statusFilter}`;
+
+  // 🛠️ FIX LỖI CASCADING RENDER
+  if (currentFilters !== prevFilters) {
+    setPrevFilters(currentFilters);
+    setPage(0);
+  }
+
+  const handleChangePage = (event, newPage) => setPage(newPage);
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  // Cắt mảng hiển thị theo trang
+  const paginatedUsers = filteredUsers.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage,
+  );
 
   if (loading) {
     return (
@@ -120,9 +148,10 @@ export default function UserManagement() {
     );
   }
 
+  // 4. GIAO DIỆN HIỂN THỊ
   return (
     <Box sx={{ fontFamily: "system-ui, sans-serif" }}>
-      {/* 🛠️ GIAO DIỆN THANH CÔNG CỤ TÌM KIẾM / LỌC */}
+      {/* GIAO DIỆN THANH CÔNG CỤ TÌM KIẾM / LỌC */}
       <Box
         sx={{
           display: "flex",
@@ -169,6 +198,7 @@ export default function UserManagement() {
         </Box>
       </Box>
 
+      {/* BẢNG DANH SÁCH */}
       <TableContainer
         component={Paper}
         elevation={0}
@@ -191,8 +221,8 @@ export default function UserManagement() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {/* 🛠️ SỬ DỤNG filteredUsers THAY VÌ users ĐỂ RENDER */}
-            {filteredUsers.length === 0 ? (
+            {/* 🛠️ MAP THEO MẢNG ĐÃ PHÂN TRANG */}
+            {paginatedUsers.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={5}
@@ -203,7 +233,7 @@ export default function UserManagement() {
                 </TableCell>
               </TableRow>
             ) : (
-              filteredUsers.map((user) => {
+              paginatedUsers.map((user) => {
                 const isMe = currentUser._id === user._id;
                 const amIAdmin = currentUser.role === "admin";
                 const amIStaff = currentUser.role === "staff";
@@ -346,6 +376,21 @@ export default function UserManagement() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* 🛠️ THANH PHÂN TRANG */}
+      <TablePagination
+        rowsPerPageOptions={[5, 10, 25]}
+        component="div"
+        count={filteredUsers.length}
+        rowsPerPage={rowsPerPage}
+        page={page}
+        onPageChange={handleChangePage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+        labelRowsPerPage="Số dòng mỗi trang:"
+        labelDisplayedRows={({ from, to, count }) =>
+          `${from}-${to} trên tổng số ${count}`
+        }
+      />
 
       {/* DRAWER XEM CHI TIẾT & LỊCH SỬ MUA HÀNG */}
       <Drawer

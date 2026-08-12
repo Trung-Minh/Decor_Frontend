@@ -1,3 +1,4 @@
+// client/src/pages/admin/CategoryManagement.jsx
 import { useState, useEffect, useMemo } from "react";
 import {
   Box,
@@ -20,6 +21,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  TablePagination,
 } from "@mui/material";
 import {
   Add,
@@ -55,6 +57,7 @@ export default function CategoryManagement() {
   const canEdit =
     currentUser?.role === "admin" || currentUser?.role === "staff";
 
+  // 1. GỌI API LẤY DATA
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -71,6 +74,54 @@ export default function CategoryManagement() {
     fetchCategories();
   }, []);
 
+  // 2. LỌC VÀ TÌM KIẾM DATA BẰNG USEMEMO
+  const displayedCategories = useMemo(() => {
+    let result = [...categories];
+
+    if (searchQuery) {
+      result = result.filter((c) =>
+        c.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      );
+    }
+
+    if (statusFilter !== "all") {
+      result = result.filter((c) => {
+        if (statusFilter === "deleted") return c.is_deleted;
+        if (statusFilter === "active") return !c.is_deleted;
+        return true;
+      });
+    }
+
+    return result;
+  }, [categories, searchQuery, statusFilter]);
+
+  // 3. XỬ LÝ PHÂN TRANG (Đặt dưới useMemo)
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [prevFilters, setPrevFilters] = useState("");
+
+  const currentFilters = `${searchQuery}-${statusFilter}`;
+
+  // 🛠️ FIX LỖI CASCADING RENDER
+  if (currentFilters !== prevFilters) {
+    setPrevFilters(currentFilters);
+    setPage(0);
+  }
+
+  const handleChangePage = (event, newPage) => setPage(newPage);
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  // Cắt mảng để hiển thị theo trang
+  const paginatedCategories = displayedCategories.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage,
+  );
+
+  // 4. CÁC HÀM XỬ LÝ SỰ KIỆN
   const handleDelete = async (id, name, itemCount) => {
     if (itemCount > 0) {
       Swal.fire({
@@ -97,7 +148,6 @@ export default function CategoryManagement() {
       try {
         await deleteCategoryApi(id);
         toast.success("Đã xóa danh mục thành công!");
-        // Đánh dấu is_deleted: true
         setCategories((prev) =>
           prev.map((c) => (c._id === id ? { ...c, is_deleted: true } : c)),
         );
@@ -107,7 +157,6 @@ export default function CategoryManagement() {
     }
   };
 
-  // 🛠️ HÀM KHÔI PHÚC DANH MỤC
   const handleRestore = async (id, name) => {
     try {
       await updateCategoryApi(id, { is_deleted: false });
@@ -150,27 +199,6 @@ export default function CategoryManagement() {
     }
   };
 
-  // 🛠️ LOGIC LỌC TÌM KIẾM & TRẠNG THÁI
-  const displayedCategories = useMemo(() => {
-    let result = [...categories];
-
-    if (searchQuery) {
-      result = result.filter((c) =>
-        c.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
-    }
-
-    if (statusFilter !== "all") {
-      result = result.filter((c) => {
-        if (statusFilter === "deleted") return c.is_deleted;
-        if (statusFilter === "active") return !c.is_deleted;
-        return true;
-      });
-    }
-
-    return result;
-  }, [categories, searchQuery, statusFilter]);
-
   if (loading) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
@@ -179,6 +207,7 @@ export default function CategoryManagement() {
     );
   }
 
+  // 5. GIAO DIỆN HIỂN THỊ
   return (
     <Box sx={{ fontFamily: "system-ui, sans-serif" }}>
       <Box
@@ -274,7 +303,7 @@ export default function CategoryManagement() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {displayedCategories.length === 0 ? (
+            {paginatedCategories.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={5}
@@ -285,7 +314,7 @@ export default function CategoryManagement() {
                 </TableCell>
               </TableRow>
             ) : (
-              displayedCategories.map((category) => {
+              paginatedCategories.map((category) => {
                 const isDeleted = category.is_deleted;
 
                 return (
@@ -383,6 +412,21 @@ export default function CategoryManagement() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* 🛠️ THANH PHÂN TRANG */}
+      <TablePagination
+        rowsPerPageOptions={[5, 10, 25]}
+        component="div"
+        count={displayedCategories.length}
+        rowsPerPage={rowsPerPage}
+        page={page}
+        onPageChange={handleChangePage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+        labelRowsPerPage="Số dòng mỗi trang:"
+        labelDisplayedRows={({ from, to, count }) =>
+          `${from}-${to} trên tổng số ${count}`
+        }
+      />
 
       <CategoryFormDialog
         key={

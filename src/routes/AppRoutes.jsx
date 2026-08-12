@@ -16,6 +16,7 @@ import Profile from "../pages/Profile";
 import Checkout from "../pages/Checkout";
 import Products from "../pages/Products";
 import Register from "../pages/Register";
+import NotFound from "../pages/NotFound";
 import ProductDetail from "../pages/ProductDetail";
 import ResetPassword from "../pages/ResetPassword";
 import ForgotPassword from "../pages/ForgotPassword";
@@ -99,7 +100,7 @@ export default function AppRoutes() {
       </Route>
 
       {/* TRANG 404 NOT FOUND */}
-      {/* <Route path="*" element={<NotFound />} /> */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

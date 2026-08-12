@@ -239,7 +239,7 @@ export default function Cart() {
           sx={{
             mb: { xs: 2, md: 4 },
             textAlign: "left",
-            fontSize: { xs: "1.2rem", sm: "1.5rem" },
+            fontSize: { xs: "1.2rem", sm: "1.5rem", md: "3rem" },
             fontWeight: "bold",
           }}
         >
