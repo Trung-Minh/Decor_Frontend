@@ -9,8 +9,9 @@ import {
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 
-import { ProductCard } from "./ProductCard";
-import { getProductsApi } from "../apis/product.api";
+import { ProductCard } from "../ProductCard";
+import { getProductsApi } from "../../apis/product.api";
+import { rainbowShimmerStyle } from "../../utils/animations";
 
 export function ProductsSection() {
   const [products, setProducts] = useState([]);
@@ -58,10 +59,7 @@ export function ProductsSection() {
   }, []);
 
   return (
-    <Box
-      component="section"
-      sx={{ py: { xs: 4, md: 8 }, bgcolor: "background.paper" }}
-    >
+    <Box component="section" sx={{ py: { xs: 4, md: 8 } }}>
       <Container maxWidth="lg">
         {/* Header Section */}
         <Box
@@ -124,8 +122,15 @@ export function ProductsSection() {
               gap: { xs: 1.5, sm: 2, md: 3 },
             }}
           >
-            {products.map((product) => (
-              <ProductCard key={product.id} {...product} />
+            {products.map((product, index) => (
+              <Box
+                key={product.id}
+                sx={{
+                  display: index >= 4 ? { xs: "none", sm: "block" } : "block",
+                }}
+              >
+                <ProductCard {...product} />
+              </Box>
             ))}
           </Box>
         )}
@@ -138,25 +143,31 @@ export function ProductsSection() {
             mt: { xs: 4, md: 6 },
           }}
         >
-          <Button
-            component={Link}
-            to="/products"
-            variant="outlined"
-            size="large"
-            sx={{
-              px: 4,
-              py: 1.2,
-              borderColor: "divider",
-              color: "text.primary",
-              fontSize: { xs: "0.875rem", sm: "1rem" },
-              "&:hover": {
-                borderColor: "primary.main",
-                bgcolor: "transparent",
-              },
-            }}
-          >
-            Xem nhiều sản phẩm hơn
-          </Button>
+          <Box sx={{ ...rainbowShimmerStyle, display: "inline-block" }}>
+            <Box className="box-content" sx={{ borderRadius: "10.5px" }}>
+              <Button
+                component={Link}
+                to="/products"
+                variant="text"
+                size="large"
+                sx={{
+                  px: 4,
+                  py: 1.2,
+                  color: "text.primary",
+                  fontSize: { xs: "0.875rem", sm: "1rem" },
+                  bgcolor: "#fff",
+                  width: "100%",
+                  borderRadius: 0,
+                  "&:hover": {
+                    bgcolor: "rgba(166, 95, 70, 0.04)",
+                    fontWeight: "bold",
+                  },
+                }}
+              >
+                Xem nhiều sản phẩm hơn
+              </Button>
+            </Box>
+          </Box>
         </Box>
       </Container>
     </Box>

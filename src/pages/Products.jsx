@@ -282,7 +282,7 @@ export default function Products() {
                 )}
               </>
             ) : (
-              /* 🛠️ XỬ LÝ THÔNG BÁO KHI KHÔNG TÌM THẤY SẢN PHẨM */
+              /* XỬ LÝ THÔNG BÁO KHI KHÔNG TÌM THẤY SẢN PHẨM */
               <Box sx={{ textAlign: "center", py: 8 }}>
                 <Search sx={{ fontSize: 60, color: "text.disabled", mb: 2 }} />
                 <Typography variant="h6" fontWeight="bold">

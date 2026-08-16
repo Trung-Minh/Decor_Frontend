@@ -7,7 +7,11 @@ export const getProfileApi = async () => {
 };
 
 export const updateProfileApi = async (payload) => {
-  const res = await axiosClient.put("/users/profile", payload);
+  const res = await axiosClient.put("/users/profile", payload, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return res;
 };
 
@@ -58,5 +62,10 @@ export const updateUserRoleApi = async (id, role) => {
 
 export const updateUserStatusApi = async (id, status) => {
   const res = await axiosClient.put(`/users/admin/${id}/status`, { status });
+  return res;
+};
+
+export const sendContactEmailApi = async (payload) => {
+  const res = await axiosClient.post("/users/contact", payload);
   return res;
 };
