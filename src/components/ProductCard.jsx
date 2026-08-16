@@ -84,6 +84,8 @@ export function ProductCard({
           position: "relative",
           overflow: "hidden",
           bgcolor: "white",
+          aspectRatio: "1/1",
+          maxHeight: { xs: 200, sm: "auto" },
         }}
       >
         <CardMedia
@@ -91,9 +93,12 @@ export function ProductCard({
           image={displayImageUrl}
           alt={name}
           sx={{
-            aspectRatio: "1/1",
+            width: "100%",
+            height: "100%",
             objectFit: "contain",
             p: 1,
+            pt: { xs: 4 },
+            pb: { xs: 2 },
             transition: "transform 0.5s ease",
             filter: !inStock ? "grayscale(80%)" : "none",
           }}
@@ -210,7 +215,6 @@ export function ProductCard({
           {name}
         </Typography>
 
-        {/* CHỈNH PHẦN GIẢI QUYẾT LỖI RỚT CHỮ GIÁ CẢ TÊN MOBILE */}
         <Box
           sx={{
             display: "flex",
@@ -247,7 +251,6 @@ export function ProductCard({
           )}
         </Box>
 
-        {/* CHỈNH PHẦN NÚT THÊM VÀO GIỎ TRÊN MOBILE */}
         <Button
           variant="contained"
           fullWidth

@@ -24,6 +24,7 @@ import {
 import { toast } from "react-toastify";
 
 import { MobileDrawer } from "./MobileDrawer";
+import { ImageCropperDialog } from "./ImageCropperDialog";
 
 import logo from "../assets/logo.png";
 
@@ -44,6 +45,78 @@ export function Navbar() {
 
   const { user, isAuthenticated, logout } = useAuthStore();
 
+  const [cropDialogOpen, setCropDialogOpen] = useState(false);
+  const [imageToCropSrc, setImageToCropSrc] = useState(null);
+  const [originalFile, setOriginalFile] = useState(null);
+  const [isSearchingImage, setIsSearchingImage] = useState(false);
+
+  // 1. Khi user chọn ảnh, mở Popup Crop
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setOriginalFile(file);
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        setImageToCropSrc(reader.result);
+        setCropDialogOpen(true);
+      });
+      reader.readAsDataURL(file);
+    }
+    // Reset value để có thể chọn lại cùng 1 file nếu cần
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  // 2. Hàm xử lý khi user bấm "Bắt đầu tìm kiếm"
+  const handleConfirmCrop = async (croppedFile) => {
+    // Tắt dialog ngay lập tức để người dùng không phải chờ
+    setCropDialogOpen(false);
+    setImageToCropSrc(null);
+    setIsMobileSearchOpen(false);
+
+    // Hiện thông báo đang xử lý
+    const loadingToast = toast.loading("Hệ thống đang phân tích hình ảnh...");
+    setIsSearchingImage(true);
+
+    const fileToUpload = croppedFile || originalFile;
+
+    try {
+      const formData = new FormData();
+      formData.append("image", fileToUpload);
+
+      // 🛠️ SỬA LẠI Ở ĐÂY: Nhận đúng mảng kết quả trả về như code cũ
+      const searchResults = await searchByImageApi(formData);
+
+      toast.dismiss(loadingToast);
+
+      // Kiểm tra xem mảng có sản phẩm nào không
+      if (searchResults && searchResults.length > 0) {
+        toast.success("Đã tìm thấy sản phẩm tương tự!");
+      } else {
+        toast.info("Không tìm thấy sản phẩm tương đồng với ảnh của bạn!");
+      }
+
+      // Chuyển hướng sang trang kết quả
+      navigate("/products", {
+        state: {
+          searchResults: searchResults, // 🛠️ Truyền nguyên mảng sang như cũ
+          isImageSearch: true,
+          previewImage: URL.createObjectURL(fileToUpload),
+        },
+      });
+    } catch (error) {
+      console.error("Lỗi tìm kiếm hình ảnh:", error);
+      toast.dismiss(loadingToast);
+      toast.error(
+        error.response?.data?.message ||
+          "Không thể tìm kiếm bằng hình ảnh lúc này!",
+      );
+    } finally {
+      setIsSearchingImage(false);
+      // Reset input file để có thể chọn lại ảnh vừa nãy nếu muốn
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   const handleLogout = () => {
     logout();
     toast.info("Đã đăng xuất tài khoản!");
@@ -54,41 +127,6 @@ export function Navbar() {
     if (e.key === "Enter" && searchQuery.trim() !== "") {
       navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
       setIsMobileSearchOpen(false);
-    }
-  };
-
-  const handleImageUpload = async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const loadingToast = toast.loading("Hệ thống đang phân tích hình ảnh...");
-
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
-
-      const searchResults = await searchByImageApi(formData);
-
-      toast.success("Đã tìm thấy sản phẩm tương tự!");
-
-      setIsMobileSearchOpen(false);
-
-      navigate("/products", {
-        state: {
-          searchResults: searchResults,
-          isImageSearch: true,
-          previewImage: URL.createObjectURL(file),
-        },
-      });
-    } catch (error) {
-      console.error("Lỗi tìm kiếm hình ảnh:", error);
-      toast.error(
-        error.response?.data?.message ||
-          "Không thể tìm kiếm bằng hình ảnh lúc này!",
-      );
-    } finally {
-      toast.dismiss(loadingToast);
-      event.target.value = null;
     }
   };
 
@@ -107,7 +145,7 @@ export function Navbar() {
           accept="image/*"
           hidden
           ref={fileInputRef}
-          onChange={handleImageUpload}
+          onChange={handleFileChange}
         />
 
         {isMobileSearchOpen ? (
@@ -169,9 +207,8 @@ export function Navbar() {
             >
               <Box
                 sx={{
-                  width: 40,
-                  height: 40,
-                  bgcolor: "primary.main",
+                  width: 90,
+                  height: 45,
                   borderRadius: 1,
                   display: "flex",
                   alignItems: "center",
@@ -275,9 +312,7 @@ export function Navbar() {
                 </Badge>
               </IconButton>
 
-              {/* Tùy chỉnh theo trạng thái đăng nhập */}
               {isAuthenticated ? (
-                /* Đã đăng nhập -> Hiện Avatar & Nút Đăng xuất trên desktop */
                 <Box
                   sx={{
                     display: "flex",
@@ -370,6 +405,17 @@ export function Navbar() {
         user={user}
         isAuthenticated={isAuthenticated}
         handleLogout={handleLogout}
+      />
+
+      <ImageCropperDialog
+        open={cropDialogOpen}
+        imageSrc={imageToCropSrc}
+        onClose={() => {
+          setCropDialogOpen(false);
+          setImageToCropSrc(null);
+        }}
+        onConfirm={handleConfirmCrop}
+        isSearching={isSearchingImage}
       />
     </AppBar>
   );

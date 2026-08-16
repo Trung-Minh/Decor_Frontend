@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   Container,
@@ -10,97 +10,24 @@ import {
   IconButton,
   Avatar,
 } from "@mui/material";
-import { keyframes } from "@mui/system";
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
-import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
-import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import { toast } from "react-toastify";
+
 import SendIcon from "@mui/icons-material/Send";
+import GitHubIcon from "@mui/icons-material/GitHub";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
-import GitHubIcon from "@mui/icons-material/GitHub";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
 
-// --- CÁC HIỆU ỨNG KEYFRAMES ---
-const fadeInUp = keyframes`
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-`;
+import { useAuthStore } from "../../store/useAuthStore";
+import { getProfileApi, sendContactEmailApi } from "../../apis/user.api";
 
-const lightSweep = keyframes`
-  0% { left: -150%; }
-  100% { left: 200%; }
-`;
-
-const rotateRainbow = keyframes`
-  0% { transform: translate(-50%, -50%) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) rotate(360deg); }
-`;
-
-// --- STYLE VIỀN 7 MÀU & VỆT SÁNG TRẮNG ---
-const rainbowShimmerStyle = {
-  position: "relative",
-  overflow: "hidden",
-  borderRadius: "12px",
-  padding: "1.5px", // Độ dày của viền
-  background: "#ded0b6", // Màu viền tĩnh ban đầu
-  transition: "box-shadow 0.3s ease",
-  zIndex: 1,
-
-  "&:hover": {
-    borderColor: "transparent",
-    boxShadow: "0 10px 30px rgba(166, 95, 70, 0.18)",
-  },
-
-  // 1. VIỀN 7 MÀU XOAY
-  "&::before": {
-    content: '""',
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    width: "250%",
-    height: "250%",
-    background:
-      "conic-gradient(#ff4545, #ff9f43, #feca57, #48dbfb, #ff9ff3, #54a0ff, #5f27cd, #ff4545)",
-    transform: "translate(-50%, -50%) rotate(0deg)",
-    zIndex: 0,
-    opacity: 0,
-    transition: "opacity 0.4s ease",
-  },
-  "&:hover::before": {
-    opacity: 1,
-    animation: `${rotateRainbow} 3s linear infinite`,
-  },
-
-  // 2. KHỐI TRẮNG CHỨA NỘI DUNG
-  "& > .box-content": {
-    position: "relative",
-    zIndex: 1,
-    width: "100%",
-    height: "100%",
-    bgcolor: "#ffffff",
-    borderRadius: "10.5px",
-    overflow: "hidden",
-  },
-
-  // 3. VỆT SÁNG TRẮNG LOÁNG QUA
-  "& > .box-content::after": {
-    content: '""',
-    position: "absolute",
-    top: 0,
-    left: "-150%",
-    width: "60%",
-    height: "100%",
-    background:
-      "linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%)",
-    transform: "skewX(-25deg)",
-    zIndex: 10,
-    pointerEvents: "none",
-  },
-  "&:hover > .box-content::after": {
-    animation: `${lightSweep} 0.85s ease-out`,
-  },
-};
+import { fadeInUp, rainbowShimmerStyle } from "../../utils/animations";
 
 const Contact = () => {
+  const { accessToken } = useAuthStore();
+
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -108,15 +35,70 @@ const Contact = () => {
     message: "",
   });
 
+  // TỰ ĐỘNG ĐIỀN THÔNG TIN PROFILE KHI CÓ ACCESSTOKEN
+  useEffect(() => {
+    const fetchUserData = async () => {
+      if (!accessToken) return;
+      try {
+        const res = await getProfileApi();
+        if (res) {
+          setFormData((prev) => ({
+            ...prev,
+            name: res.fullname || "",
+            phone: res.phone || "",
+            email: res.email || "",
+          }));
+        }
+      } catch (error) {
+        console.error("Lỗi lấy thông tin cá nhân:", error);
+      }
+    };
+
+    fetchUserData();
+  }, [accessToken]);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Dữ liệu gửi:", formData);
-    alert("Cảm ơn bạn! KaThoDe sẽ liên hệ lại sớm nhất.");
-    setFormData({ name: "", phone: "", email: "", message: "" });
+
+    // 1. Kiểm tra đăng nhập qua accessToken
+    if (!accessToken) {
+      toast.warning("Bạn cần đăng nhập để gửi tin nhắn!");
+      return;
+    }
+
+    // 2. Bắt buộc có số điện thoại
+    if (!formData.phone || formData.phone.trim() === "") {
+      toast.warning("Vui lòng nhập số điện thoại để chúng tôi tiện liên hệ!");
+      return;
+    }
+
+    // 3. Nội dung tin nhắn
+    const words = formData.message
+      .trim()
+      .split(/\s+/)
+      .filter((word) => word.length > 0);
+
+    if (words.length <= 10) {
+      toast.warning("Nội dung cần hỗ trợ quá ngắn. Vui lòng nhập chi tiết!");
+      return;
+    }
+
+    // 4. Gửi email qua Backend
+    try {
+      await sendContactEmailApi(formData);
+      toast.success("Cảm ơn bạn! Tin nhắn đã được gửi thành công!");
+      setFormData((prev) => ({ ...prev, message: "" }));
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Có lỗi xảy ra khi gửi tin nhắn, vui lòng thử lại sau!";
+      toast.error(errorMessage);
+    }
   };
 
   return (
@@ -228,7 +210,7 @@ const Contact = () => {
               </Box>
             </Paper>
 
-            {/* Box Mạng Xã Hội (Dài bằng các box trên) */}
+            {/* Box Mạng Xã Hội */}
             <Paper elevation={0} sx={{ ...rainbowShimmerStyle }}>
               <Box
                 className="box-content"
@@ -297,7 +279,7 @@ const Contact = () => {
                 variant="h5"
                 sx={{ fontWeight: 700, mb: 4, color: "#3e3636" }}
               >
-                Gửi Tin Nhắn
+                Gửi Hỗ Trợ / Phản Hồi
               </Typography>
               <form onSubmit={handleSubmit}>
                 <Stack spacing={3}>
@@ -336,7 +318,7 @@ const Contact = () => {
                   />
                   <TextField
                     fullWidth
-                    label="Nội dung cần hỗ trợ"
+                    label="Nội dung cần hỗ trợ (trên 10 từ)"
                     name="message"
                     value={formData.message}
                     onChange={handleChange}
@@ -363,7 +345,7 @@ const Contact = () => {
                       "&:hover": { bgcolor: "primary.dark" },
                     }}
                   >
-                    Gửi Tin Nhắn
+                    Gửi Hỗ Trợ
                   </Button>
                 </Stack>
               </form>

@@ -1,9 +1,19 @@
 // client/src/components/PersonalInfoTab.jsx
-import { Box, TextField, Button, Avatar } from "@mui/material";
+import {
+  Box,
+  TextField,
+  Button,
+  Avatar,
+  IconButton,
+  Badge,
+} from "@mui/material";
+import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 
 export default function PersonalInfoTab({
   profileData,
   setProfileData,
+  avatarPreview,
+  handleAvatarChange,
   handleUpdateInfo,
 }) {
   return (
@@ -16,24 +26,55 @@ export default function PersonalInfoTab({
           mb: 4,
         }}
       >
-        <Avatar
-          src={profileData.avatar_url}
-          sx={{
-            width: 100,
-            height: 100,
-            mb: 2,
-            bgcolor: "primary.main",
-            fontSize: "3rem",
-          }}
+        {/* Nút Upload ẩn */}
+        <input
+          accept="image/*"
+          id="avatar-upload"
+          type="file"
+          style={{ display: "none" }}
+          onChange={handleAvatarChange}
         />
+
+        {/* Khung Avatar có icon máy ảnh */}
+        <label htmlFor="avatar-upload" style={{ cursor: "pointer" }}>
+          <Badge
+            overlap="circular"
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            badgeContent={
+              <IconButton
+                component="span"
+                sx={{
+                  bgcolor: "white",
+                  boxShadow: 2,
+                  "&:hover": { bgcolor: "grey.200" },
+                }}
+              >
+                <PhotoCameraIcon color="primary" />
+              </IconButton>
+            }
+          >
+            <Avatar
+              src={avatarPreview || profileData.avatar_url}
+              sx={{
+                width: 120,
+                height: 120,
+                bgcolor: "primary.main",
+                fontSize: "3rem",
+                boxShadow: 2,
+              }}
+            />
+          </Badge>
+        </label>
+
         <TextField
-          fullWidth
           size="small"
+          fullWidth
           label="Đường dẫn Avatar"
           value={profileData.avatar_url || ""}
           onChange={(e) =>
             setProfileData({ ...profileData, avatar_url: e.target.value })
           }
+          sx={{ mt: 3 }}
         />
       </Box>
 

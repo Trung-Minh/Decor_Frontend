@@ -1,9 +1,18 @@
 // client/src/components/HeroSection.jsx
+import { Link } from "react-router-dom";
 import { Box, Container, Typography, Button, Chip } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import { Link } from "react-router-dom";
+
+import { rainbowShimmerStyle } from "../../utils/animations";
 
 export function HeroSection() {
+  const scrollToCategories = () => {
+    const categoriesElement = document.getElementById("categories-section");
+    if (categoriesElement) {
+      categoriesElement.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <Box
       component="section"
@@ -13,14 +22,15 @@ export function HeroSection() {
         <Box
           sx={{
             position: "relative",
-            borderRadius: 2,
+            borderRadius: 1,
             overflow: "hidden",
             bgcolor: "secondary.light",
             display: "flex",
             flexDirection: { xs: "column", lg: "row" },
-            minHeight: { xs: 400, md: 500 },
+            minHeight: { xs: "auto", md: 500 },
           }}
         >
+          {/* CỘT NỘI DUNG */}
           <Box
             sx={{
               flex: 1,
@@ -48,7 +58,6 @@ export function HeroSection() {
                 color: "text.primary",
                 lineHeight: 1.2,
                 mb: 3,
-                // 🛠️ Đã hạ cỡ chữ mobile từ 2rem xuống 1.5rem
                 fontSize: {
                   xs: "1.5rem",
                   sm: "1.8rem",
@@ -72,49 +81,82 @@ export function HeroSection() {
             </Typography>
 
             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-              <Button
-                component={Link}
-                to="/products"
-                variant="contained"
-                color="primary"
-                size="large"
-                endIcon={<ArrowForwardIcon />}
+              {/* NÚT 1: MUA SẮM NGAY */}
+              <Box
                 sx={{
-                  py: 1.5,
-                  px: 4,
-                  borderRadius: 2,
-                  transition: "transform 0.2s",
-                  "&:hover": { transform: "translateX(4px)" },
+                  ...rainbowShimmerStyle,
+                  display: "inline-block",
+                  borderRadius: "10px",
                 }}
               >
-                Mua sắm ngay
-              </Button>
-              <Button
-                component={Link}
-                to="/products"
-                variant="outlined"
-                color="inherit"
-                size="large"
+                <Box className="box-content" sx={{ borderRadius: "8.5px" }}>
+                  <Button
+                    component={Link}
+                    to="/products"
+                    variant="text"
+                    color="primary"
+                    size="large"
+                    endIcon={<ArrowForwardIcon />}
+                    sx={{
+                      py: 1.5,
+                      px: 4,
+                      borderRadius: 0,
+                      bgcolor: "primary.main",
+                      color: "primary.contrastText",
+                      fontWeight: "bold",
+                      transition: "transform 0.2s",
+                      "&:hover": {
+                        bgcolor: "primary.dark",
+                      },
+                    }}
+                  >
+                    Mua sắm ngay
+                  </Button>
+                </Box>
+              </Box>
+
+              {/* NÚT 2: KHÁM PHÁ DANH MỤC */}
+              <Box
                 sx={{
-                  py: 1.5,
-                  px: 4,
-                  borderRadius: 2,
-                  color: "text.primary",
-                  borderColor: "divider",
+                  ...rainbowShimmerStyle,
+                  display: "inline-block",
+                  borderRadius: "10px",
                 }}
               >
-                Khám phá bộ sưu tập
-              </Button>
+                <Box className="box-content" sx={{ borderRadius: "8.5px" }}>
+                  <Button
+                    onClick={scrollToCategories}
+                    variant="text"
+                    color="inherit"
+                    size="large"
+                    sx={{
+                      py: 1.5,
+                      px: 4,
+                      borderRadius: 0,
+                      bgcolor: "#fff",
+                      color: "text.primary",
+                      fontWeight: "bold",
+                      borderColor: "divider",
+                      "&:hover": {
+                        bgcolor: "rgba(166, 95, 70, 0.04)",
+                      },
+                    }}
+                  >
+                    Khám phá danh mục
+                  </Button>
+                </Box>
+              </Box>
             </Box>
           </Box>
 
-          {/* CỘT HÌNH ẢNH */}
           <Box
             sx={{
               flex: 1,
               position: "relative",
-              minHeight: { xs: 250, sm: 300, lg: "auto" },
+              minHeight: { xs: 240, sm: 320, lg: "auto" },
               order: { xs: 1, lg: 2 },
+              width: "100%",
+              overflow: "hidden",
             }}
           >
             <Box
@@ -124,7 +166,8 @@ export function HeroSection() {
               sx={{
                 width: "100%",
                 height: "100%",
-                objectFit: "contain",
+                objectFit: "cover",
+                objectPosition: "center",
                 position: "absolute",
                 top: 0,
                 left: 0,
@@ -136,7 +179,7 @@ export function HeroSection() {
                 position: "absolute",
                 inset: 0,
                 background:
-                  "linear-gradient(to top, rgba(247, 244, 239, 1) 0%, rgba(247, 244, 239, 0) 100%)",
+                  "linear-gradient(to top, rgba(247, 244, 239, 1) 0%, rgba(247, 244, 239, 0.2) 60%, rgba(247, 244, 239, 0) 100%)",
               }}
             />
           </Box>

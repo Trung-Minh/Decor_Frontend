@@ -36,6 +36,11 @@ export function useProfileLogic() {
     email: "",
     avatar_url: "",
   });
+
+  // 🛠️ STATES QUẢN LÝ UPLOAD ẢNH
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState(null);
+
   const [originalData, setOriginalData] = useState(null);
   const [addresses, setAddresses] = useState([]);
 
@@ -145,6 +150,10 @@ export function useProfileLogic() {
         setProfileData(initialData);
         setOriginalData(initialData);
         setAddresses(data.addresses || []);
+
+        // 🛠️ Reset file khi load xong data
+        setAvatarFile(null);
+        setAvatarPreview(null);
       } catch (e) {
         toast.error(
           "Lỗi khi tải thông tin: " + (e.response?.data?.message || ""),
@@ -154,7 +163,15 @@ export function useProfileLogic() {
     if (accessToken && accessToken.startsWith("ey")) fetchUserData();
   }, [accessToken]);
 
-  // --- LOGIC CẬP NHẬT THÔNG TIN ---
+  // 🛠️ HÀM BẮT SỰ KIỆN KHI CHỌN ẢNH TỪ MÁY TÍNH
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setAvatarFile(file);
+      setAvatarPreview(URL.createObjectURL(file)); // Tạo link ảo để preview ngay lập tức
+    }
+  };
+
   const handleUpdateInfo = async (e) => {
     e.preventDefault();
     if (
@@ -168,6 +185,7 @@ export function useProfileLogic() {
     )
       return toast.warning("Số điện thoại không đúng định dạng!");
     if (
+      !avatarFile && // Chỉ check url cũ nếu user KHÔNG chọn up ảnh mới
       profileData.avatar_url &&
       !/^(http|https):\/\/[^ "]+$/.test(profileData.avatar_url)
     )
@@ -175,21 +193,47 @@ export function useProfileLogic() {
     if (
       profileData.fullname === originalData?.fullname &&
       profileData.phone === originalData?.phone &&
-      profileData.avatar_url === originalData?.avatar_url
+      profileData.avatar_url === originalData?.avatar_url &&
+      !avatarFile // Kiểm tra thêm nếu user không chọn up file mới
     )
       return toast.info("Bạn chưa thay đổi thông tin nào!");
 
     try {
-      const res = await updateProfileApi(profileData);
+      // 🛠️ Khởi tạo FormData
+      const formData = new FormData();
+      formData.append("fullname", profileData.fullname);
+      formData.append("phone", profileData.phone);
+
+      if (avatarFile) {
+        formData.append("avatar_file", avatarFile);
+      } else if (profileData.avatar_url) {
+        formData.append("avatar_url", profileData.avatar_url);
+      }
+
+      toast.info("Đang cập nhật thông tin, vui lòng chờ...");
+
+      const res = await updateProfileApi(formData);
+
       toast.success("Cập nhật thông tin thành công!");
-      setOriginalData({ ...profileData });
+
+      setOriginalData({
+        ...profileData,
+        avatar_url: res.user.avatar_url,
+      });
+      setProfileData({
+        ...profileData,
+        avatar_url: res.user.avatar_url,
+      });
+      setAvatarFile(null);
+
+      // Cập nhật vào store tổng
       updateUser({
         fullname: res.user.fullname,
         phone: res.user.phone,
         avatar_url: res.user.avatar_url,
       });
-    } catch {
-      toast.error("Cập nhật thất bại");
+    } catch (e) {
+      toast.error("Cập nhật thất bại: " + (e.response?.data?.message || ""));
     }
   };
 
@@ -302,7 +346,6 @@ export function useProfileLogic() {
     }
   };
 
-  // Trả về tất cả những gì UI cần
   return {
     tabValue,
     setTabValue,
@@ -333,5 +376,7 @@ export function useProfileLogic() {
     handleSaveAddress,
     handleSetDefault,
     handleConfirmDeleteAddress,
+    avatarPreview,
+    handleAvatarChange,
   };
 }

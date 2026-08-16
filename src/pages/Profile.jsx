@@ -11,6 +11,8 @@ import {
   CardContent,
   Chip,
   IconButton,
+  useTheme,
+  useMediaQuery,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
@@ -26,12 +28,18 @@ import DeleteConfirmDialog from "../components/DeleteConfirmDialog";
 import { useProfileLogic } from "../hooks/useProfileLogic";
 
 export default function Profile() {
+  const theme = useTheme();
+  // Kiểm tra nếu là màn hình mobile (< 600px)
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
   // Lấy TOÀN BỘ state và logic từ Custom Hook
   const {
     tabValue,
     setTabValue,
     profileData,
     setProfileData,
+    avatarPreview,
+    handleAvatarChange,
     addresses,
     openDialog,
     setOpenDialog,
@@ -60,12 +68,27 @@ export default function Profile() {
   } = useProfileLogic();
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 6 }}>
+    <Box
+      sx={{
+        bgcolor: "background.default",
+        minHeight: "100vh",
+        py: { xs: 3, md: 6 },
+      }}
+    >
       <Container maxWidth="md">
-        <Typography variant="h4" fontWeight="bold" sx={{ mb: 4 }}>
+        <Typography
+          variant="h4"
+          fontWeight="bold"
+          sx={{
+            mb: { xs: 2.5, md: 4 },
+            fontSize: { xs: "1.5rem", sm: "1.85rem", md: "2.125rem" },
+          }}
+        >
           Thông tin tài khoản
         </Typography>
+
         <Paper variant="outlined" sx={{ borderRadius: 1, overflow: "hidden" }}>
+          {/* HEADER TABS - ĐÃ CĂN GIỮA MÀN TO & XÓA MŨI TÊN MÀN NHỎ */}
           <Box
             sx={{
               borderBottom: 1,
@@ -76,34 +99,42 @@ export default function Profile() {
             <Tabs
               value={tabValue}
               onChange={(e, val) => setTabValue(val)}
-              centered
+              // Màn nhỏ: scrollable | Màn to: standard
+              variant={isMobile ? "scrollable" : "standard"}
+              // Màn to: Căn giữa chính xác | Màn nhỏ: căn từ trái
+              centered={!isMobile}
+              // 🛠️ Tắt hoàn toàn 2 nút mũi tên < >
+              scrollButtons={false}
+              allowScrollButtonsMobile={false}
+              sx={{
+                "& .MuiTab-root": {
+                  fontWeight: "bold",
+                  textTransform: "none",
+                  fontSize: { xs: "0.875rem", sm: "0.95rem", md: "1rem" },
+                  px: { xs: 2, sm: 3 },
+                  minWidth: { xs: "auto", sm: 140 },
+                },
+              }}
             >
-              <Tab
-                label="Thông tin cá nhân"
-                sx={{ fontWeight: "bold", textTransform: "none" }}
-              />
-              <Tab
-                label="Địa chỉ giao hàng"
-                sx={{ fontWeight: "bold", textTransform: "none" }}
-              />
-              <Tab
-                label="Đơn hàng của tôi"
-                sx={{ fontWeight: "bold", textTransform: "none" }}
-              />
+              <Tab label="Thông tin cá nhân" />
+              <Tab label="Địa chỉ giao hàng" />
+              <Tab label="Đơn hàng của tôi" />
             </Tabs>
           </Box>
 
-          <Box sx={{ p: { xs: 3, md: 5 } }}>
-            {/* {{ Thông tin cá nhân }} */}
+          <Box sx={{ p: { xs: 2.5, sm: 3, md: 5 } }}>
+            {/* Tab 1: Thông tin cá nhân */}
             {tabValue === 0 && (
               <PersonalInfoTab
                 profileData={profileData}
                 setProfileData={setProfileData}
+                avatarPreview={avatarPreview}
+                handleAvatarChange={handleAvatarChange}
                 handleUpdateInfo={handleUpdateInfo}
               />
             )}
 
-            {/* {{ Địa chỉ giao hàng }} */}
+            {/* Tab 2: Địa chỉ giao hàng */}
             {tabValue === 1 && (
               <Box>
                 <Box
@@ -155,6 +186,7 @@ export default function Profile() {
                             display: "flex",
                             justifyContent: "space-between",
                             alignItems: "center",
+                            p: { xs: 2, sm: 2.5 },
                           }}
                         >
                           <Box>
@@ -164,6 +196,7 @@ export default function Profile() {
                                 gap: 1,
                                 mb: 0.5,
                                 alignItems: "center",
+                                flexWrap: "wrap",
                               }}
                             >
                               <Typography fontWeight="bold">
@@ -180,7 +213,7 @@ export default function Profile() {
                               )}
                             </Box>
                             <Typography variant="body2" sx={{ mb: 0.5 }}>
-                              Phone: {addr.receiver_phone}
+                              Số điện thoại: {addr.receiver_phone}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
                               {addr.street_detail}, {addr.ward?.name},{" "}
@@ -192,6 +225,7 @@ export default function Profile() {
                               display: "flex",
                               alignItems: "center",
                               gap: 1,
+                              flexShrink: 0,
                             }}
                           >
                             {!addr.is_default && (
@@ -226,13 +260,13 @@ export default function Profile() {
               </Box>
             )}
 
-            {/* {{ Đơn hàng của tôi }} */}
+            {/* Tab 3: Đơn hàng của tôi */}
             {tabValue === 2 && <OrderHistoryTab />}
           </Box>
         </Paper>
       </Container>
 
-      {/* Đính kèm các Dialogs độc lập */}
+      {/* Dialogs */}
       <AddressFormDialog
         open={openDialog}
         onClose={() => setOpenDialog(false)}
