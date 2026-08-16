@@ -21,6 +21,10 @@ import ProductDetail from "../pages/ProductDetail";
 import ResetPassword from "../pages/ResetPassword";
 import ForgotPassword from "../pages/ForgotPassword";
 
+// Footer
+import About from "../pages/footer/About";
+import Contact from "../pages/footer/Contact";
+
 // Ipmport Admin
 import AdminLayout from "../layouts/AdminLayout";
 import UserManagement from "../pages/admin/UserManagement";
@@ -82,6 +86,8 @@ export default function AppRoutes() {
         <Route path="checkout" element={<Checkout />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
       </Route>
 
       {/* KHU VỰC ADMIN (Bảo vệ bằng AdminProtectedRoute) */}
