@@ -1,6 +1,6 @@
 // client/src/pages/ForgotPassword.jsx
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Box,
   Container,
@@ -13,32 +13,64 @@ import { toast } from "react-toastify";
 
 import { forgotPasswordApi } from "../apis/auth.api";
 
+// Cấu hình thời gian chờ 5 phút
+const COOLDOWN_MINUTES = 5;
+const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
+
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validate giống bên form đăng ký
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
-    if (!emailRegex.test(email)) {
-      return toast.warning("Email không hợp lệ (phải là @gmail.com)!");
+    // 🛠️ 1. KIỂM TRA THỜI GIAN CHỜ KHI BẤM NÚT
+    const lastSentTime = localStorage.getItem("forgot_password_last_sent");
+    if (lastSentTime) {
+      const timePassed = Date.now() - parseInt(lastSentTime, 10);
+
+      if (timePassed < COOLDOWN_MS) {
+        const remainingSeconds = Math.ceil((COOLDOWN_MS - timePassed) / 1000);
+        const m = Math.floor(remainingSeconds / 60);
+        const s = remainingSeconds % 60;
+
+        return toast.info(
+          `Vui lòng đợi ${m} phút ${s} giây nữa trước khi gửi lại yêu cầu!`,
+          { toastId: "cooldown_toast" },
+        );
+      }
     }
 
+    // 2. VALIDATE EMAIL
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+    if (!emailRegex.test(email)) {
+      return toast.warning("Email không hợp lệ (phải là @gmail.com)!", {
+        toastId: "invalid_email_toast",
+      });
+    }
+
+    // 3. GỌI API GỬI EMAIL
     setIsSubmitting(true);
     try {
       await forgotPasswordApi({ email });
 
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // Lưu lại mốc thời gian vừa gửi thành công
+      localStorage.setItem("forgot_password_last_sent", Date.now().toString());
 
       toast.success(
-        "Đã gửi liên kết khôi phục! Vui lòng kiểm tra hộp thư email của bạn.",
+        "Đã gửi liên kết khôi phục! Vui lòng kiểm tra email, hệ thống đang chuyển hướng...",
+        { toastId: "success_toast" },
       );
-      setEmail("");
+
+      // Chuyển về trang Login sau 1.5 giây
+      setTimeout(() => {
+        navigate("/login");
+      }, 1500);
     } catch (error) {
       toast.error(
         error.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại!",
+        { toastId: "error_toast" },
       );
     } finally {
       setIsSubmitting(false);
@@ -93,6 +125,7 @@ export default function ForgotPassword() {
               margin="normal"
               required
               autoFocus
+              disabled={isSubmitting}
             />
 
             <Button

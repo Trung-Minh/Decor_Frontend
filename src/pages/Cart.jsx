@@ -190,7 +190,7 @@ export default function Cart() {
           <Typography
             variant="subtitle1"
             color="primary.main"
-            sx={{ lineHeight: 1.2, fontWeight: "bold" }}
+            sx={{ lineHeight: 1.5, fontWeight: "bold" }}
           >
             {total.toLocaleString("vi-VN")} đ
           </Typography>
@@ -312,7 +312,6 @@ export default function Cart() {
                           borderRadius: 1.5,
                           overflow: "hidden",
                           textDecoration: "none",
-                          bgcolor: "grey.200",
                         }}
                       >
                         <Box
@@ -322,6 +321,7 @@ export default function Cart() {
                           sx={{
                             width: "100%",
                             height: "100%",
+                            p: { xs: 1, md: 0 },
                             objectFit: "contain",
                           }}
                         />

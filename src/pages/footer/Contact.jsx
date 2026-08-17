@@ -1,3 +1,4 @@
+// client/src/pages/Contact.jsx
 import { useState, useEffect } from "react";
 import {
   Box,
@@ -22,8 +23,11 @@ import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
 
 import { useAuthStore } from "../../store/useAuthStore";
 import { getProfileApi, sendContactEmailApi } from "../../apis/user.api";
-
 import { fadeInUp, rainbowShimmerStyle } from "../../utils/animations";
+
+// 🛠️ HẰNG SỐ COOLDOWN (5 PHÚT)
+const CONTACT_COOLDOWN_MINUTES = 5;
+const CONTACT_COOLDOWN_MS = CONTACT_COOLDOWN_MINUTES * 60 * 1000;
 
 const Contact = () => {
   const { accessToken } = useAuthStore();
@@ -34,6 +38,9 @@ const Contact = () => {
     email: "",
     message: "",
   });
+
+  // 🛠️ STATE TRẠNG THÁI GỬI
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // TỰ ĐỘNG ĐIỀN THÔNG TIN PROFILE KHI CÓ ACCESSTOKEN
   useEffect(() => {
@@ -64,40 +71,74 @@ const Contact = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // 1. Kiểm tra đăng nhập qua accessToken
+    // 🛠️ 1. KIỂM TRA THỜI GIAN CHỜ (COOLDOWN) NGAY KHI CLICK
+    const lastSentTime = localStorage.getItem("contact_last_sent");
+    if (lastSentTime) {
+      const timePassed = Date.now() - parseInt(lastSentTime, 10);
+      if (timePassed < CONTACT_COOLDOWN_MS) {
+        const remainingSeconds = Math.ceil(
+          (CONTACT_COOLDOWN_MS - timePassed) / 1000,
+        );
+        const m = Math.floor(remainingSeconds / 60);
+        const s = remainingSeconds % 60;
+
+        return toast.info(
+          `Bạn vừa gửi yêu cầu gần đây. Vui lòng đợi ${m} phút ${s} giây nữa trước khi gửi tiếp!`,
+          { toastId: "contact_cooldown_toast" },
+        );
+      }
+    }
+
+    // 🛠️ 2. KIỂM TRA ĐĂNG NHẬP
     if (!accessToken) {
-      toast.warning("Bạn cần đăng nhập để gửi tin nhắn!");
-      return;
+      return toast.warning("Bạn cần đăng nhập để gửi tin nhắn!", {
+        toastId: "contact_auth_toast",
+      });
     }
 
-    // 2. Bắt buộc có số điện thoại
+    // 🛠️ 3. KIỂM TRA SỐ ĐIỆN THOẠI
     if (!formData.phone || formData.phone.trim() === "") {
-      toast.warning("Vui lòng nhập số điện thoại để chúng tôi tiện liên hệ!");
-      return;
+      return toast.warning(
+        "Vui lòng nhập số điện thoại để chúng tôi tiện liên hệ!",
+        { toastId: "contact_phone_toast" },
+      );
     }
 
-    // 3. Nội dung tin nhắn
+    // 🛠️ 4. KIỂM TRA ĐỘ DÀI NỘI DUNG
     const words = formData.message
       .trim()
       .split(/\s+/)
       .filter((word) => word.length > 0);
 
     if (words.length <= 10) {
-      toast.warning("Nội dung cần hỗ trợ quá ngắn. Vui lòng nhập chi tiết!");
-      return;
+      return toast.warning(
+        "Nội dung cần hỗ trợ quá ngắn. Vui lòng nhập chi tiết (trên 10 từ)!",
+        { toastId: "contact_length_toast" },
+      );
     }
 
-    // 4. Gửi email qua Backend
+    // 🛠️ 5. GỬI EMAIL
+    setIsSubmitting(true);
     try {
       await sendContactEmailApi(formData);
-      toast.success("Cảm ơn bạn! Tin nhắn đã được gửi thành công!");
+
+      // Lưu lại mốc thời gian vừa gửi thành công
+      localStorage.setItem("contact_last_sent", Date.now().toString());
+
+      toast.success("Cảm ơn bạn! Tin nhắn hỗ trợ đã được gửi thành công!", {
+        toastId: "contact_success_toast",
+      });
+
+      // Reset riêng ô nội dung sau khi gửi thành công
       setFormData((prev) => ({ ...prev, message: "" }));
     } catch (error) {
       const errorMessage =
         error.response?.data?.message ||
         error.message ||
         "Có lỗi xảy ra khi gửi tin nhắn, vui lòng thử lại sau!";
-      toast.error(errorMessage);
+      toast.error(errorMessage, { toastId: "contact_error_toast" });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -293,6 +334,7 @@ const Contact = () => {
                       required
                       variant="outlined"
                       color="primary"
+                      disabled={isSubmitting}
                     />
                     <TextField
                       fullWidth
@@ -303,6 +345,7 @@ const Contact = () => {
                       required
                       variant="outlined"
                       color="primary"
+                      disabled={isSubmitting}
                     />
                   </Stack>
                   <TextField
@@ -311,10 +354,9 @@ const Contact = () => {
                     name="email"
                     type="email"
                     value={formData.email}
-                    onChange={handleChange}
-                    required
                     variant="outlined"
                     color="primary"
+                    disabled={true}
                   />
                   <TextField
                     fullWidth
@@ -327,13 +369,15 @@ const Contact = () => {
                     multiline
                     rows={5}
                     color="primary"
+                    disabled={isSubmitting}
                   />
 
                   <Button
                     type="submit"
                     variant="contained"
                     size="large"
-                    endIcon={<SendIcon />}
+                    disabled={isSubmitting}
+                    endIcon={!isSubmitting && <SendIcon />}
                     sx={{
                       bgcolor: "primary.main",
                       color: "#fff",
@@ -345,7 +389,7 @@ const Contact = () => {
                       "&:hover": { bgcolor: "primary.dark" },
                     }}
                   >
-                    Gửi Hỗ Trợ
+                    {isSubmitting ? "Đang gửi hỗ trợ..." : "Gửi Hỗ Trợ"}
                   </Button>
                 </Stack>
               </form>
