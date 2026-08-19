@@ -33,7 +33,7 @@ const StatCard = ({ title, value, icon, color }) => (
       height: "100%",
       display: "flex",
       alignItems: "center",
-      p: 3,
+      p: { xs: 2, sm: 2.5 },
       boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
       borderRadius: 0.5,
       border: "1px solid",
@@ -43,13 +43,14 @@ const StatCard = ({ title, value, icon, color }) => (
     <Box
       sx={{
         bgcolor: `${color}.light`,
-        p: 2,
+        p: 1.5,
         borderRadius: 1,
         color: `${color}.main`,
-        mr: 3,
+        mr: 2,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        flexShrink: 0,
       }}
     >
       {icon}
@@ -68,7 +69,16 @@ const StatCard = ({ title, value, icon, color }) => (
       >
         {title}
       </Typography>
-      <Typography variant="h5" fontWeight="800" color="text.primary">
+
+      <Typography
+        title={String(value)}
+        sx={{
+          fontWeight: "bold",
+          fontSize: { xs: "1.15rem", sm: "1.25rem", xl: "1.4rem" },
+          whiteSpace: "nowrap",
+          lineHeight: 1,
+        }}
+      >
         {value}
       </Typography>
     </Box>
@@ -245,7 +255,7 @@ export default function DashboardOverview() {
                       sx={{
                         display: "flex",
                         alignItems: "center",
-                        gap: 3,
+                        gap: 2.5,
                         py: 2,
                       }}
                     >
@@ -253,11 +263,13 @@ export default function DashboardOverview() {
                         src={product.image || "/placeholder.jpg"}
                         alt={product.name}
                         style={{
-                          width: 56,
-                          height: 56,
-                          objectFit: "cover",
+                          width: 52,
+                          height: 52,
+                          objectFit: "contain",
                           borderRadius: 6,
                           border: "1px solid #eee",
+                          padding: 4,
+                          flexShrink: 0,
                         }}
                       />
                       <Typography variant="body1" fontWeight="500">
@@ -273,7 +285,10 @@ export default function DashboardOverview() {
                         {product.totalSold}
                       </Typography>
                     </TableCell>
-                    <TableCell align="right" sx={{ py: 2 }}>
+                    <TableCell
+                      align="right"
+                      sx={{ py: 2, whiteSpace: "nowrap" }}
+                    >
                       <Typography
                         variant="body1"
                         fontWeight="bold"

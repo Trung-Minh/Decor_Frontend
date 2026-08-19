@@ -1,3 +1,4 @@
+// client/src/pages/admin/ReviewManagement.jsx
 import { useState, useEffect, useMemo } from "react";
 import {
   Box,
@@ -20,7 +21,7 @@ import {
   MenuItem,
   Rating,
   Avatar,
-  TablePagination, // Đã thêm
+  TablePagination,
 } from "@mui/material";
 import { Delete, Search, Reply, Edit } from "@mui/icons-material";
 import { toast } from "react-toastify";
@@ -110,7 +111,7 @@ export default function ReviewManagement() {
     }
   };
 
-  // 2. LOGIC LỌC TÌM KIẾM
+  // 2. LOGIC LỌC TÌM KIẾM (ĐÃ THÊM TÌM THEO EMAIL)
   const displayedReviews = useMemo(() => {
     let result = [...reviews];
 
@@ -118,9 +119,10 @@ export default function ReviewManagement() {
       const q = searchQuery.toLowerCase();
       result = result.filter(
         (r) =>
-          r.comment.toLowerCase().includes(q) ||
+          r.comment?.toLowerCase().includes(q) ||
           r.product_info?.name?.toLowerCase().includes(q) ||
-          r.user_info?.fullname?.toLowerCase().includes(q),
+          r.user_info?.fullname?.toLowerCase().includes(q) ||
+          r.user_info?.email?.toLowerCase().includes(q), // 🛠️ Cho phép tìm kiếm bằng email khách
       );
     }
 
@@ -146,7 +148,6 @@ export default function ReviewManagement() {
 
   const currentFilters = `${searchQuery}-${ratingFilter}-${statusFilter}`;
 
-  // 🛠️ FIX LỖI CASCADING RENDER
   if (currentFilters !== prevFilters) {
     setPrevFilters(currentFilters);
     setPage(0);
@@ -159,7 +160,6 @@ export default function ReviewManagement() {
     setPage(0);
   };
 
-  // Cắt mảng hiển thị theo trang
   const paginatedReviews = displayedReviews.slice(
     page * rowsPerPage,
     page * rowsPerPage + rowsPerPage,
@@ -173,7 +173,6 @@ export default function ReviewManagement() {
     );
   }
 
-  // 4. GIAO DIỆN HIỂN THỊ
   return (
     <Box sx={{ fontFamily: "system-ui, sans-serif" }}>
       <Box sx={{ mb: 3 }}>
@@ -198,7 +197,7 @@ export default function ReviewManagement() {
       >
         <TextField
           size="small"
-          placeholder="Tìm theo SP, Tên KH, Nội dung..."
+          placeholder="Tìm theo SP, Tên KH, Email, Nội dung..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           sx={{ flexGrow: 1, minWidth: 250 }}
@@ -252,10 +251,10 @@ export default function ReviewManagement() {
         <Table>
           <TableHead sx={{ bgcolor: "grey.50" }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: "bold", width: 200 }}>
+              <TableCell sx={{ fontWeight: "bold", width: 220 }}>
                 Sản phẩm
               </TableCell>
-              <TableCell sx={{ fontWeight: "bold", width: 180 }}>
+              <TableCell sx={{ fontWeight: "bold", width: 220 }}>
                 Khách hàng
               </TableCell>
               <TableCell sx={{ fontWeight: "bold" }}>
@@ -269,7 +268,6 @@ export default function ReviewManagement() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {/* 🛠️ SỬA: Map theo mảng đã phân trang */}
             {paginatedReviews.length === 0 ? (
               <TableRow>
                 <TableCell
@@ -281,148 +279,212 @@ export default function ReviewManagement() {
                 </TableCell>
               </TableRow>
             ) : (
-              paginatedReviews.map((review) => (
-                <TableRow key={review._id} hover>
-                  {/* CỘT SẢN PHẨM */}
-                  <TableCell>
-                    <Box
-                      sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
-                    >
-                      <Avatar
-                        variant="rounded"
-                        src={
-                          review.product_info?.images?.find(
-                            (img) => img.is_thumbnail,
-                          )?.image_url ||
-                          review.product_info?.images?.[0]?.image_url
-                        }
-                        sx={{ width: 50, height: 50, border: "1px solid #eee" }}
-                      />
-                      <Typography
-                        variant="body2"
-                        fontWeight="bold"
-                        sx={{
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical",
-                        }}
+              paginatedReviews.map((review) => {
+                // Lấy tên đại diện hoặc ký tự đầu cho Avatar
+                const customerName =
+                  review.user_info?.fullname ||
+                  review.user_info?.username ||
+                  "Khách hàng";
+                const avatarSrc =
+                  review.user_info?.avatar ||
+                  review.user_info?.avatar_url ||
+                  "";
+                const firstLetter = customerName.charAt(0).toUpperCase();
+
+                return (
+                  <TableRow key={review._id} hover>
+                    {/* CỘT SẢN PHẨM */}
+                    <TableCell>
+                      <Box
+                        sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
                       >
-                        {review.product_info?.name || "Sản phẩm đã xóa"}
-                      </Typography>
-                    </Box>
-                  </TableCell>
-
-                  {/* CỘT KHÁCH HÀNG */}
-                  <TableCell>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <Avatar
-                        src={review.user_info?.avatar_url}
-                        sx={{ width: 32, height: 32 }}
-                      />
-                      <Box>
-                        <Typography variant="body2" fontWeight="bold">
-                          {review.user_info?.fullname ||
-                            review.user_info?.username ||
-                            "Ẩn danh"}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {new Date(review.created_at).toLocaleDateString(
-                            "vi-VN",
-                          )}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </TableCell>
-
-                  {/* CỘT ĐÁNH GIÁ & PHẢN HỒI */}
-                  <TableCell>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 0.5,
-                      }}
-                    >
-                      <Rating value={review.rating} readOnly size="small" />
-                      <Typography variant="body2">{review.comment}</Typography>
-
-                      {/* Hiển thị phản hồi của Shop nếu có */}
-                      {review.shop_reply && (
                         <Box
+                          component="img"
+                          src={
+                            review.product_info?.images?.find(
+                              (img) => img.is_thumbnail,
+                            )?.image_url ||
+                            review.product_info?.images?.[0]?.image_url ||
+                            "/images/placeholder.avif"
+                          }
+                          alt={review.product_info?.name}
                           sx={{
-                            mt: 1,
-                            p: 1.5,
-                            bgcolor: "grey.100",
+                            width: 50,
+                            height: 50,
                             borderRadius: 1,
-                            borderLeft: "3px solid",
-                            borderColor: "primary.main",
+                            border: "1px solid #eee",
+                            bgcolor: "#fff",
+                            objectFit: "contain",
+                            p: 0.5,
+                            flexShrink: 0,
+                          }}
+                        />
+
+                        <Typography
+                          variant="body2"
+                          fontWeight="bold"
+                          sx={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            display: "-webkit-box",
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: "vertical",
                           }}
                         >
+                          {review.product_info?.name || "Sản phẩm đã xóa"}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* CỘT KHÁCH HÀNG (ĐÃ FIX AVATAR + THÊM EMAIL) */}
+                    <TableCell>
+                      <Box
+                        sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+                      >
+                        <Avatar
+                          src={avatarSrc}
+                          alt={customerName}
+                          sx={{
+                            width: 38,
+                            height: 38,
+                            bgcolor: "primary.main",
+                            color: "primary.contrastText",
+                            fontWeight: "bold",
+                            fontSize: "0.95rem",
+                            flexShrink: 0,
+                          }}
+                        >
+                          {firstLetter}
+                        </Avatar>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography
+                            variant="body2"
+                            fontWeight="bold"
+                            sx={{
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {customerName}
+                          </Typography>
+                          {review.user_info?.email && (
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              sx={{
+                                display: "block",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {review.user_info.email}
+                            </Typography>
+                          )}
                           <Typography
                             variant="caption"
-                            fontWeight="bold"
-                            color="primary"
+                            color="text.disabled"
+                            sx={{ display: "block", fontSize: "0.72rem" }}
                           >
-                            ↳ Shop phản hồi:
-                          </Typography>
-                          <Typography variant="body2" sx={{ mt: 0.5 }}>
-                            {review.shop_reply.comment}
+                            {new Date(review.created_at).toLocaleDateString(
+                              "vi-VN",
+                            )}
                           </Typography>
                         </Box>
-                      )}
-                    </Box>
-                  </TableCell>
+                      </Box>
+                    </TableCell>
 
-                  {/* CỘT THAO TÁC */}
-                  <TableCell align="center">
-                    {canEdit && (
+                    {/* CỘT ĐÁNH GIÁ & PHẢN HỒI */}
+                    <TableCell>
                       <Box
                         sx={{
                           display: "flex",
-                          justifyContent: "center",
-                          gap: 1,
+                          flexDirection: "column",
+                          gap: 0.5,
                         }}
                       >
-                        <Tooltip
-                          title={
-                            review.shop_reply ? "Sửa phản hồi" : "Phản hồi"
-                          }
-                        >
-                          <IconButton
-                            color={review.shop_reply ? "info" : "success"}
-                            onClick={() => handleOpenReplyForm(review)}
-                            size="small"
-                          >
-                            {review.shop_reply ? (
-                              <Edit fontSize="small" />
-                            ) : (
-                              <Reply fontSize="small" />
-                            )}
-                          </IconButton>
-                        </Tooltip>
+                        <Rating value={review.rating} readOnly size="small" />
+                        <Typography variant="body2">
+                          {review.comment}
+                        </Typography>
 
-                        <Tooltip title="Xóa đánh giá">
-                          <IconButton
-                            color="error"
-                            onClick={() => handleDelete(review._id)}
-                            size="small"
+                        {/* Hiển thị phản hồi của Shop nếu có */}
+                        {review.shop_reply && (
+                          <Box
+                            sx={{
+                              mt: 1,
+                              p: 1.5,
+                              bgcolor: "grey.100",
+                              borderRadius: 1,
+                              borderLeft: "3px solid",
+                              borderColor: "primary.main",
+                            }}
                           >
-                            <Delete fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
+                            <Typography
+                              variant="caption"
+                              fontWeight="bold"
+                              color="primary"
+                            >
+                              ↳ Shop phản hồi:
+                            </Typography>
+                            <Typography variant="body2" sx={{ mt: 0.5 }}>
+                              {review.shop_reply.comment}
+                            </Typography>
+                          </Box>
+                        )}
                       </Box>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))
+                    </TableCell>
+
+                    {/* CỘT THAO TÁC */}
+                    <TableCell align="center">
+                      {canEdit && (
+                        <Box
+                          sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            gap: 1,
+                          }}
+                        >
+                          <Tooltip
+                            title={
+                              review.shop_reply ? "Sửa phản hồi" : "Phản hồi"
+                            }
+                          >
+                            <IconButton
+                              color={review.shop_reply ? "info" : "success"}
+                              onClick={() => handleOpenReplyForm(review)}
+                              size="small"
+                            >
+                              {review.shop_reply ? (
+                                <Edit fontSize="small" />
+                              ) : (
+                                <Reply fontSize="small" />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+
+                          <Tooltip title="Xóa đánh giá">
+                            <IconButton
+                              color="error"
+                              onClick={() => handleDelete(review._id)}
+                              size="small"
+                            >
+                              <Delete fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>
       </TableContainer>
 
-      {/* 🛠️ THANH PHÂN TRANG */}
+      {/* THANH PHÂN TRANG */}
       <TablePagination
         rowsPerPageOptions={[5, 10, 25]}
         component="div"

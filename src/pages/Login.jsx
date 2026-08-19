@@ -235,7 +235,12 @@ export default function Login() {
               />
               <Typography
                 component={Link}
-                to="/forgot-password"
+                to="/forgot-password1"
+                onClick={() =>
+                  toast.info(
+                    "Tính năng tạm thời bảo trì để nâng cấp, vui lòng liên hệ Admin!",
+                  )
+                }
                 variant="body2"
                 sx={{
                   textDecoration: "none",

@@ -1,3 +1,4 @@
+// client/src/components/OrderDetailDialog.jsx
 import {
   Dialog,
   DialogTitle,
@@ -147,7 +148,7 @@ export default function OrderDetailDialog({ open, onClose, order }) {
           </Typography>
         </Paper>
 
-        {/* SẢN PHẨM */}
+        {/* SẢN PHẨM ĐÃ ĐẶT */}
         <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1 }}>
           SẢN PHẨM ĐÃ ĐẶT
         </Typography>
@@ -155,30 +156,100 @@ export default function OrderDetailDialog({ open, onClose, order }) {
           <Table size="small">
             <TableHead sx={{ bgcolor: "grey.100" }}>
               <TableRow>
-                <TableCell>Sản phẩm</TableCell>
-                <TableCell align="center">Đơn giá</TableCell>
-                <TableCell align="center">SL</TableCell>
-                <TableCell align="right">Thành tiền</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Sản phẩm</TableCell>
+                <TableCell
+                  align="right"
+                  sx={{ fontWeight: "bold", width: 120, whiteSpace: "nowrap" }}
+                >
+                  Đơn giá
+                </TableCell>
+                <TableCell
+                  align="center"
+                  sx={{ fontWeight: "bold", width: 60, whiteSpace: "nowrap" }}
+                >
+                  SL
+                </TableCell>
+                <TableCell
+                  align="right"
+                  sx={{ fontWeight: "bold", width: 130, whiteSpace: "nowrap" }}
+                >
+                  Thành tiền
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {items.map((item, idx) => (
-                <TableRow key={idx}>
+                <TableRow key={idx} hover>
+                  {/* CỘT SẢN PHẨM: ẢNH + TÊN 2 DÒNG */}
                   <TableCell>
-                    <Typography variant="body2" fontWeight="bold">
-                      {item.name}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {item.color ? `Màu: ${item.color}` : ""}{" "}
-                      {item.size ? `- Size: ${item.size}` : ""}
+                    <Box
+                      sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+                    >
+                      <Box
+                        component="img"
+                        src={item.image || "/images/placeholder.avif"}
+                        alt={item.name}
+                        sx={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: 1,
+                          border: "1px solid #eee",
+                          bgcolor: "#fff",
+                          objectFit: "contain",
+                          p: 0.5,
+                          flexShrink: 0,
+                        }}
+                      />
+                      <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <Typography
+                          variant="body2"
+                          fontWeight="bold"
+                          sx={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            display: "-webkit-box",
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: "vertical",
+                            lineHeight: 1.3,
+                          }}
+                        >
+                          {item.name}
+                        </Typography>
+                        {(item.color || item.size) && (
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ display: "block", mt: 0.2 }}
+                          >
+                            {item.color ? `Màu: ${item.color}` : ""}{" "}
+                            {item.size ? `- Size: ${item.size}` : ""}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                  </TableCell>
+
+                  {/* ĐƠN GIÁ (CĂN PHẢI + KHÔNG RỚT DÒNG) */}
+                  <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                    <Typography variant="body2">
+                      {item.price.toLocaleString("vi-VN")} đ
                     </Typography>
                   </TableCell>
-                  <TableCell align="center">
-                    {item.price.toLocaleString("vi-VN")} đ
+
+                  {/* SỐ LƯỢNG */}
+                  <TableCell align="center" sx={{ whiteSpace: "nowrap" }}>
+                    <Typography variant="body2">{item.quantity}</Typography>
                   </TableCell>
-                  <TableCell align="center">{item.quantity}</TableCell>
-                  <TableCell align="right" fontWeight="bold">
-                    {(item.price * item.quantity).toLocaleString("vi-VN")} đ
+
+                  {/* THÀNH TIỀN (IN ĐẬM + KHÔNG RỚT DÒNG) */}
+                  <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                    <Typography
+                      variant="body2"
+                      fontWeight="bold"
+                      color="primary.main"
+                    >
+                      {(item.price * item.quantity).toLocaleString("vi-VN")} đ
+                    </Typography>
                   </TableCell>
                 </TableRow>
               ))}
@@ -241,7 +312,14 @@ export default function OrderDetailDialog({ open, onClose, order }) {
               <Typography variant="subtitle1" fontWeight="bold">
                 Tổng cộng:
               </Typography>
-              <Typography variant="subtitle1" fontWeight="bold" color="primary">
+              <Typography
+                variant="subtitle1"
+                sx={{
+                  fontWeight: "bold",
+                  color: "primary.main",
+                  fontSize: "1.5rem",
+                }}
+              >
                 {total_amount.toLocaleString("vi-VN")} đ
               </Typography>
             </Box>

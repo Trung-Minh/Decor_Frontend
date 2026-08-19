@@ -378,6 +378,13 @@ const Contact = () => {
                     size="large"
                     disabled={isSubmitting}
                     endIcon={!isSubmitting && <SendIcon />}
+
+                    // Tắt Email
+                    onClick={() =>
+                      toast.info(
+                        "Tính năng tạm thời bảo trì để nâng cấp, vui lòng liên hệ Admin!",
+                      )
+                    }
                     sx={{
                       bgcolor: "primary.main",
                       color: "#fff",
