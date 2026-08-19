@@ -189,7 +189,7 @@ export default function Products() {
                       fontWeight="bold"
                       color="primary.main"
                     >
-                      Top {displayProducts.length} sản phẩm khớp nhất
+                      Tìm thấy {displayProducts.length} sản phẩm khớp với ảnh
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                       Hệ thống đã trích xuất đặc trưng ảnh và tìm ra các sản
