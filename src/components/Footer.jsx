@@ -327,9 +327,8 @@ export function Footer() {
             sx={{ flexWrap: "wrap", justifyContent: "center" }}
           >
             {[
-              { text: "Chính sách đổi trả", path: "/chinh-sach-doi-tra" },
-              { text: "Chính sách bảo mật", path: "/chinh-sach-bao-mat" },
-              { text: "Điều khoản dịch vụ", path: "/dieu-khoan-dich-vu" },
+              { text: "Chính sách bảo mật", path: "/policy" },
+              { text: "Điều khoản dịch vụ", path: "/service" },
             ].map((item) => (
               <Box
                 component={Link}

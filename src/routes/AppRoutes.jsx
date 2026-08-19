@@ -25,7 +25,9 @@ import ForgotPassword from "../pages/ForgotPassword";
 import About from "../pages/footer/About";
 import Contact from "../pages/footer/Contact";
 import PaymentGuide from "../pages/footer/PaymentGuide";
+import PrivacyPolicy from "../pages/footer/PrivacyPolicy";
 import ShoppingGuide from "../pages/footer/ShoppingGuide";
+import TermsOfService from "../pages/footer/TermsOfService";
 
 // Ipmport Admin
 import AdminLayout from "../layouts/AdminLayout";
@@ -90,6 +92,8 @@ export default function AppRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/policy" element={<PrivacyPolicy />} />
+        <Route path="/service" element={<TermsOfService />} />
         <Route path="/payment-guide" element={<PaymentGuide />} />
         <Route path="/shopping-guide" element={<ShoppingGuide />} />
       </Route>

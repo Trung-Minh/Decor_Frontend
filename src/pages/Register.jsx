@@ -38,7 +38,7 @@ export default function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    // 🛠️ KIỂM TRA ĐIỀU KHOẢN TẠI ĐÂY NẾU CHƯA TICK
+    // 🛠️ KIỂM TRA ĐIỀU KHOẢN NẾU CHƯA TICK
     if (!agreeTerms) {
       return toast.warning(
         "Vui lòng đọc và đồng ý với Chính sách & Điều khoản!",
@@ -105,7 +105,6 @@ export default function Register() {
       }}
     >
       <Container maxWidth="sm">
-        {/* 🛠️ THÊM BORDER TOP MÀU CHỦ ĐẠO ĐỂ TẠO ĐIỂM NHẤN */}
         <Paper
           elevation={4}
           sx={{
@@ -116,7 +115,6 @@ export default function Register() {
           }}
         >
           <Box mb={4}>
-            {/* 🛠️ TÔ MÀU TIÊU ĐỀ NỔI BẬT */}
             <Typography
               variant="h4"
               fontWeight="bold"
@@ -179,7 +177,6 @@ export default function Register() {
                       <IconButton
                         onClick={() => setShowPassword(!showPassword)}
                         edge="end"
-                        sx={{ color: "p" }}
                       >
                         {showPassword ? (
                           <VisibilityOff sx={{ color: "primary.main" }} />
@@ -217,22 +214,41 @@ export default function Register() {
                   <Typography variant="body2" color="text.secondary">
                     Tôi đồng ý với{" "}
                     <Typography
-                      component="span"
-                      fontWeight="bold"
+                      component={Link}
+                      to="/policy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                       sx={{
+                        fontWeight: "bold",
                         color: "primary.main",
-                        cursor: "pointer",
                         textDecoration: "underline",
+                        "&:hover": { color: "primary.dark" },
                       }}
                     >
-                      Chính sách & Điều khoản
+                      Chính sách
+                    </Typography>{" "}
+                    &{" "}
+                    <Typography
+                      component={Link}
+                      to="/service"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      sx={{
+                        fontWeight: "bold",
+                        color: "primary.main",
+                        textDecoration: "underline",
+                        "&:hover": { color: "primary.dark" },
+                      }}
+                    >
+                      Điều khoản
                     </Typography>
                   </Typography>
                 }
               />
             </Box>
 
-            {/* 🛠️ BỎ DISABLED NÊN NÚT BẤM SẼ LUÔN GIỮ MÀU RỰC RỠ */}
             <Button
               type="submit"
               variant="contained"
